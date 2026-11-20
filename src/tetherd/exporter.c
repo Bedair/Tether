@@ -1050,12 +1050,29 @@ static int drop_to(const char *user, const char *peer)
         tlog(LOG_ERR, "peer %s: map_user '%s' has uid or gid 0: refusing (root is never forwarded)", peer, user);
         return -1;
     }
-    if (setgroups(0, NULL) != 0 || setgid(pw->pw_gid) != 0 || setuid(pw->pw_uid) != 0) {
-        tlog(LOG_ERR, "peer %s: cannot switch to user %s (uid %d): %s. fix: start tetherd as root or with the setuid/setgid abilities",
-             peer, user, (int)pw->pw_uid, strerror(errno));
+    /* Replace the supplementary groups with only the mapped user's own group. (An empty list is checked
+     * against gid 0 on QNX 8.0, so a non-root listener would need the setgid ability for gid 0; a list
+     * with the mapped gid needs only that gid. Measured in M3.2.) */
+    const char *step = "setgroups";
+    gid_t only = pw->pw_gid;
+    int r = setgroups(1, &only);
+    if (r == 0) {
+        step = "setgid";
+        r = setgid(pw->pw_gid);
+    }
+    if (r == 0) {
+        step = "setuid";
+        r = setuid(pw->pw_uid);
+    }
+    if (r != 0) {
+        tlog(LOG_ERR, "peer %s: cannot switch to user %s (uid %d): %s failed: %s. fix: start tetherd as root, or with "
+                      "on -A nonroot,allow,setuid:<uid>-<uid> -A nonroot,allow,setgid:<gid>-<gid> (docs/INSTALL.md)",
+             peer, user, (int)pw->pw_uid, step, strerror(errno));
         return -1;
     }
-    if (setuid(0) == 0 || getuid() == 0 || geteuid() == 0) {
+    gid_t gl[4];
+    int ng = getgroups(4, gl);
+    if (setuid(0) == 0 || setgid(0) == 0 || getuid() == 0 || geteuid() == 0 || getgid() == 0 || ng != 1 || gl[0] != only) {
         tlog(LOG_ERR, "peer %s: still able to regain root after dropping to %s: refusing", peer, user);
         return -1;
     }

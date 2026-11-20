@@ -60,7 +60,7 @@ re-verification. Fix it, re-run the check, and leave the tick to the reviewer.
       `PROCMGR_AID_PATHSPACE` added). Check: `pidin -p tetherd` shows a non-zero uid; attach works; a run
       without the ability fails with a clear message naming the fix. Error semantics (spec 4.1): the client's
       own timeout or signal -> `EINTR`; Tether's deadline -> `ETIMEDOUT`; test both.
-- [ ] [QNX] Exporter: export allowlists, devctl allowlist, per-peer worker as mapped user, limits.
+- [x] [QNX] Exporter: export allowlists, devctl allowlist, per-peer worker as mapped user, limits.
       Non-root listener: verify which abilities the fork-and-setuid step needs (`setuid`/`setgid` limited to
       the mapped uid range with `procmgr_ability` subranges) and run with only those; if it cannot work
       non-root, document why in DECISIONS.md and keep the M0.7 root-listener design.

@@ -19,6 +19,9 @@ finish() { echo "== result: $fails failure(s)"; exit "$fails"; }
 TETHERD=/data/tether/bin/tetherd
 POLICY=/data/tether/etc/policy.yaml
 NET=/net/qnxqemu-b
+# Non-root exporter (M3.2): uid tether, may only become the mapped users 901-902. setgid must include the
+# listener's own gid 900, because QNX also checks the supplementary group being dropped.
+EXPORTER_ABILITIES="-A nonroot,allow,setuid:901-902 -A nonroot,allow,setgid:900-902"
 tether_stop() {
     ta 'sudo -n slay -f -Q tetherd >/dev/null 2>&1; true'
     tb 'sudo -n slay -f -Q tetherd >/dev/null 2>&1; for p in demo_dev demo-sensor; do sudo -n slay -f -Q $p >/dev/null 2>&1; done; true'
@@ -29,7 +32,7 @@ tether_start() {  # $1: extra tetherd options on A (e.g. -v)
     tb "cd spike && sudo -n sh -c 'nohup ./demo_dev > /tmp/demo.log 2>&1 &'
         sudo -n sh -c 'nohup ./demo_dev -n spike_slow -d 5000 > /tmp/slow.log 2>&1 &'
         [ -x /data/tether/bin/demo-sensor ] && sudo -n sh -c 'nohup /data/tether/bin/demo-sensor > /tmp/sensor.log 2>&1 &'
-        sudo -n sh -c 'nohup $TETHERD -c $POLICY > /tmp/tetherd.log 2>&1 &'; sleep 0.7; tail -1 /tmp/tetherd.log"
+        sudo -n sh -c 'nohup on -u tether $EXPORTER_ABILITIES $TETHERD -c $POLICY > /tmp/tetherd.log 2>&1 &'; sleep 0.7; tail -1 /tmp/tetherd.log"
     ta "sudo -n sh -c 'nohup on -u tether -A nonroot,allow,pathspace $TETHERD -c $POLICY ${1:-} > /tmp/tetherd.log 2>&1 &'
         i=0; while [ \$i -lt 30 ] && ! grep -q 'link up' /tmp/tetherd.log; do sleep 0.1; i=\$((i+1)); done; tail -1 /tmp/tetherd.log"
 }

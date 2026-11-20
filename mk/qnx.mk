@@ -17,7 +17,7 @@ TETHERD_SRCS = src/tetherd/main.c src/tetherd/proxy.c src/tetherd/exporter.c src
 LIBS         = -lssl -lcrypto -lsocket
 
 .PHONY: all spike
-all: $(BIN)/tether $(BIN)/tetherd spike
+all: $(BIN)/tether $(BIN)/tetherd $(BIN)/demo-sensor $(BIN)/demo-client spike
 	@echo "build: $(ARCH) -> $(BIN): $(notdir $(filter-out spike,$^))"
 
 $(BIN):
@@ -28,6 +28,12 @@ $(BIN)/tether: $(TETHER_SRCS) src/tether/cli.h $(PORTABLE_SRCS) $(PORTABLE_HDRS)
 
 $(BIN)/tetherd: $(TETHERD_SRCS) $(wildcard src/tetherd/*.h) $(PORTABLE_SRCS) $(NET_SRCS) | $(BIN)
 	$(CC) $(CFLAGS) -o $@ $(TETHERD_SRCS) $(PORTABLE_SRCS) $(NET_SRCS) $(LIBS)
+
+$(BIN)/demo-sensor: examples/demo-sensor/demo_sensor.c examples/demo-sensor/demo_sensor.h | $(BIN)
+	$(CC) $(CFLAGS) -o $@ examples/demo-sensor/demo_sensor.c -lm
+
+$(BIN)/demo-client: examples/demo-sensor/demo_client.c examples/demo-sensor/demo_sensor.h | $(BIN)
+	$(CC) $(CFLAGS) -o $@ examples/demo-sensor/demo_client.c
 
 # M0 spike, kept for the record and as a regression of the M0 results.
 spike:

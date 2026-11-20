@@ -133,3 +133,9 @@ Format: date, decision, reason, alternatives considered.
 - 2026-11-20: Binaries are installed in /data/tether/bin (root-owned, 0755) because the daemon users cannot
   read /data/home/qnxuser. Users tether (900), tether_a (901), tether_b (902) and keys are created on the
   nodes by scripts/node_setup.sh; `tether keygen` runs on each node so private keys never leave it.
+- 2026-11-20: M3.2 non-root exporter listener: `on -u tether -A nonroot,allow,setuid:901-902
+  -A nonroot,allow,setgid:900-902 tetherd ...`. Measured on QNX 8.0: `on -u tether` leaves the supplementary
+  group 900; `setgroups()` is refused unless the setgid subrange also covers the group being dropped (900),
+  and an empty group list is checked against gid 0 (works only with setgid:0-902, rejected: it would let the
+  daemon join group root). So the worker sets its groups to exactly its own gid and verifies afterwards that
+  uid, gid and groups are the mapped ones and that setuid(0)/setgid(0) fail. Root-listener remains possible.
