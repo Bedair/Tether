@@ -1,0 +1,32 @@
+
+$ tests/qnx/M3.5.sh
+node_setup: OK
+2026-11-20T20:49:03.144Z tetherd-exporter[30126109] info: exporter listening on 0.0.0.0:7755, 7 export(s), 1 peer(s)
+2026-11-20T20:49:04.818Z tetherd[47964189] info: /net/qnxqemu-b: link up to qnxqemu-b (192.168.122.147:7755, TLS 1.3, generation 1) in 11 ms
+== on B, locally
+crw-rw-rw-  1 root root 0,   1 2026-11-20 20:49 /dev/demo_sensor
+demo_sensor seq=1 temp_c=21.962 rate_hz=10
+counters reset
+rate set to 20 Hz
+calibration offset set to 0 milli-C
+stats: reads=0 devctls=4 rate_hz=20 last_temp_c=21.962
+PASS: demo-sensor serves /dev/demo_sensor on B
+PASS: local devctls: reset, rate, calibrate, stats
+PASS: cat prints one reading, then EOF
+== on A, through /net/qnxqemu-b
+0: demo_sensor seq=3 temp_c=21.951 rate_hz=20 (6.44 ms)
+1: demo_sensor seq=4 temp_c=22.072 rate_hz=20 (6.48 ms)
+2: demo_sensor seq=5 temp_c=21.961 rate_hz=20 (6.02 ms)
+3: demo_sensor seq=6 temp_c=21.955 rate_hz=20 (5.61 ms)
+4: demo_sensor seq=7 temp_c=21.962 rate_hz=20 (6.23 ms)
+PASS: 5 remote readings (watch)
+rate set to 100 Hz
+stats: reads=6 devctls=6 rate_hz=100 last_temp_c=21.962
+PASS: remote SET_RATE and GET_STATS
+calibrate: Permission denied (errno 13)
+PASS: remote CALIBRATE refused by B's policy
+rtt /net/qnxqemu-b/dev/demo_sensor n=200 open+read+close us: p50=4765 p99=6930 p99.9=6981 max=6981
+PASS: 200 remote open+read+close round trips (QEMU, not representative)
+rtt /dev/demo_sensor n=200 open+read+close us: p50=23 p99=130 p99.9=131 max=131
+== result: 0 failure(s)
+[exit 0]

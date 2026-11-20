@@ -64,12 +64,12 @@ re-verification. Fix it, re-run the check, and leave the tick to the reviewer.
       Non-root listener: verify which abilities the fork-and-setuid step needs (`setuid`/`setgid` limited to
       the mapped uid range with `procmgr_ability` subranges) and run with only those; if it cannot work
       non-root, document why in DECISIONS.md and keep the M0.7 root-listener design.
-- [ ] [QNX] FIFO/blocking open (M0 lesson 5): an exported FIFO with no writer must not hold an exporter
+- [x] [QNX] FIFO/blocking open (M0 lesson 5): an exported FIFO with no writer must not hold an exporter
       worker forever. Opens run on their own bounded thread, count toward `max_inflight_per_peer`, and a late
       handle is closed. Check: 20 such opens get `ETIMEDOUT` at the deadline while a normal read on the same
       peer still answers within 50 ms; after the writer appears nothing leaks.
-- [ ] [QNX] Unchanged tools work across nodes: `ls`, `cat`, `dd`, and the demo client.
-- [ ] [QNX] `examples/demo-sensor` resource manager and demo client.
+- [x] [QNX] Unchanged tools work across nodes: `ls`, `cat`, `dd`, and the demo client.
+- [x] [QNX] `examples/demo-sensor` resource manager and demo client.
 
 ## M4 Security
 
