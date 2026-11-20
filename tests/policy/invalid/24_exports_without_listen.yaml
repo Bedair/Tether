@@ -1,0 +1,9 @@
+# expect: :7: exports: listed but 'listen' is not set
+node: b
+identity: { cert: /etc/tether/node.crt, key: /etc/tether/node.key }
+peers:
+  a: { cert_fingerprint: "sha256:00000000000000000000000000000000000000000000000000000000000000aa", map_user: tether_a }
+exports:
+  - path: /dev/x
+    ops: [open]
+    peers: [a]

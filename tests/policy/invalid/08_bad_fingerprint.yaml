@@ -1,0 +1,6 @@
+# expect: :6: peers.a.cert_fingerprint: 'sha256:abcd' is not a SHA-256
+node: b
+listen: 0.0.0.0:7755
+identity: { cert: /etc/tether/node.crt, key: /etc/tether/node.key }
+peers:
+  a: { cert_fingerprint: "sha256:abcd", map_user: tether_a }

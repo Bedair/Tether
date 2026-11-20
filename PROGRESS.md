@@ -20,3 +20,4 @@ Label results `host-verified` or `qnx-verified`. Never write `qnx-verified` with
 2026-11-20 21:10 | M1.4 make verify-host: shellcheck, no-TODO, unit tests, host script tests, fuzz smoke | make verify-host | host-verified | evidence/M1.4/
 2026-11-20 21:10 | M1.5 docs: LIMITATIONS, PROTOCOL (placeholder until M2); PROGRESS, BLOCKERS, DECISIONS, SOURCES exist; make docs-check | make docs-check | host-verified | evidence/M1.5/
 2026-11-20 21:40 | M2.1 protocol v1 encoder/decoder (big-endian, strict bounds, round-trip), docs/PROTOCOL.md | make -s -f mk/host.mk unit | host-verified, 274 checks; also compiles with qcc x86_64 + aarch64 | evidence/M2.1/
+2026-11-20 22:00 | M2.3 policy parser/validator + tether check-policy, 28 invalid fixtures, docs/POLICY.md | bash tests/host/test_check_policy.sh; make verify-qnx TESTS=M2.3 | host-verified (132 checks) and qnx-verified (qcc build on node A, 30/30, output identical to host) | evidence/M2.3-host/, evidence/M2.3/

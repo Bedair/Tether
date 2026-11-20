@@ -4,7 +4,7 @@ include mk/sources.mk
 HOST_CC   ?= gcc
 OUT        = build/host
 CFLAGS     = -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -Wpedantic -Wshadow -Wconversion \
-             -O1 -g -fno-omit-frame-pointer -Isrc/tetherd
+             -O1 -g -fno-omit-frame-pointer $(PORTABLE_INC)
 SAN        = -fsanitize=address,undefined -fno-sanitize-recover=all
 CLANG     ?= $(HOME)/.local/llvm20/bin/clang
 UNIT_SRCS  = $(wildcard tests/unit/test_*.c)
@@ -33,3 +33,8 @@ $(OUT)/fuzz_%_replay: fuzz/fuzz_%.c fuzz/replay_main.c $(PORTABLE_SRCS) $(PORTAB
 
 $(OUT):
 	mkdir -p $(OUT)
+
+# Host build of the tether CLI (portable commands only), used by tests/host/test_check_policy.sh.
+CLI_PORTABLE = src/tether/main.c src/tether/check_policy.c
+$(OUT)/tether: $(CLI_PORTABLE) src/tether/cli.h $(PORTABLE_SRCS) $(PORTABLE_HDRS) | $(OUT)
+	$(HOST_CC) $(CFLAGS) $(SAN) -Isrc/tether -o $@ $(CLI_PORTABLE) $(PORTABLE_SRCS)

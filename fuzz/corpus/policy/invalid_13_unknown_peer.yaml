@@ -1,0 +1,11 @@
+# expect: :11: exports[0].peers: 'c' is not defined under peers
+node: b
+listen: 0.0.0.0:7755
+identity: { cert: /etc/tether/node.crt, key: /etc/tether/node.key }
+peers:
+  a: { cert_fingerprint: "sha256:00000000000000000000000000000000000000000000000000000000000000aa", map_user: tether_a }
+exports:
+  - path: /dev/x
+    ops: [open, read]
+    peers:
+      - c

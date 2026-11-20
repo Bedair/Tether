@@ -102,3 +102,13 @@ Format: date, decision, reason, alternatives considered.
 - 2026-11-20: Fuzzing uses the official LLVM release tarball in `~/.local` (no host sudo). LLVM 18.1.8
   needs `libtinfo.so.5`, which Ubuntu 24.04 lacks (symbol versions differ, so a symlink does not work);
   switched to LLVM 20.1.8 (`LLVM-20.1.8-Linux-X64.tar.xz`).
+- 2026-11-20: Policy format extends the spec example: `identity` (cert/key paths), per-peer `address`
+  (this node uses the peer, attaches /net/<peer>) and/or `map_user` (the peer uses this node), optional
+  `priority: [min, max]`, `heartbeat`, `audit`. One file per node covers both roles. Own strict YAML-subset
+  parser (no libyaml in the SDK target tree; a small parser is easier to fuzz). Unknown keys are errors so a
+  typo cannot weaken a policy; `devctl` without `devctl_allow` is an error (deny by default); exporting `/`
+  and mapping a peer to root/uid 0 are errors. Default `max_msg_bytes` is 65600, not 65536: a full 64 KiB
+  write is 24 header bytes + 65536 data (spec example updated).
+- 2026-11-20: Demo sensor devctl codes are written as numbers in a portable header
+  (`examples/demo-sensor/demo_sensor.h`) so the policy can resolve `DCMD_DEMO_*` names on any host; the
+  sensor checks them against the QNX `__DIOT/__DIOF/__DION` macros at compile time.

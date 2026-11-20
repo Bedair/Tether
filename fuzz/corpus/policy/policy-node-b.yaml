@@ -1,0 +1,27 @@
+# Example policy for the exporting node B of the two-node QEMU demo.
+# Nothing is exported unless it is listed under exports. See docs/POLICY.md.
+node: qnxqemu-b
+listen: 0.0.0.0:7755
+identity:
+  cert: /data/home/qnxuser/tether/etc/node.crt
+  key: /data/home/qnxuser/tether/etc/node.key
+
+peers:
+  # Node A may use exports here; its requests run as the unprivileged local user "tether_a".
+  qnxqemu-a: { cert_fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000001", map_user: tether_a }
+
+exports:
+  - path: /dev/demo_sensor
+    ops: [open, read, devctl, stat]
+    devctl_allow: [DCMD_DEMO_GET_STATS, DCMD_DEMO_SET_RATE]   # not DCMD_DEMO_CALIBRATE
+    peers: [qnxqemu-a]
+    timeout_ms: 500
+    reopen: stateless
+    priority: [10, 40]
+  - path: /data/share
+    ops: [open, read, lseek, stat, readdir]
+    peers: [qnxqemu-a]
+
+limits: { max_open_per_peer: 32, max_inflight_per_peer: 16, max_msg_bytes: 65600, rate_per_s: 2000 }
+heartbeat: { interval_ms: 200, misses: 3 }
+audit: { file: /data/home/qnxuser/tether/audit.log }

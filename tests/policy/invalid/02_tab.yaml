@@ -1,0 +1,3 @@
+# expect: :3: tab character
+node: b
+	listen: 1

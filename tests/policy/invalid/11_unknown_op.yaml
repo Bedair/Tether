@@ -1,0 +1,10 @@
+# expect: :9: exports[0].ops: unknown operation 'exec'
+node: b
+listen: 0.0.0.0:7755
+identity: { cert: /etc/tether/node.crt, key: /etc/tether/node.key }
+peers:
+  a: { cert_fingerprint: "sha256:00000000000000000000000000000000000000000000000000000000000000aa", map_user: tether_a }
+exports:
+  - path: /dev/x
+    ops: [open, exec]
+    peers: [a]

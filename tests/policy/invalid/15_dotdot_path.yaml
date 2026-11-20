@@ -1,0 +1,10 @@
+# expect: :8: path: '/dev/../etc' is not a clean absolute path
+node: b
+listen: 0.0.0.0:7755
+identity: { cert: /etc/tether/node.crt, key: /etc/tether/node.key }
+peers:
+  a: { cert_fingerprint: "sha256:00000000000000000000000000000000000000000000000000000000000000aa", map_user: tether_a }
+exports:
+  - path: /dev/../etc
+    ops: [open, read]
+    peers: [a]

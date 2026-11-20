@@ -1,0 +1,2 @@
+# expect: :1: node: missing
+identity: { cert: /a, key: /b }

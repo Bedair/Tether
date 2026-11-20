@@ -1,0 +1,10 @@
+# Example policy for the client node A: it uses node B's exports through /net/qnxqemu-b and exports nothing.
+node: qnxqemu-a
+identity:
+  cert: /data/home/qnxuser/tether/etc/node.crt
+  key: /data/home/qnxuser/tether/etc/node.key
+peers:
+  qnxqemu-b:
+    address: 192.168.122.147:7755
+    cert_fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000002"
+    timeout_ms: 2000

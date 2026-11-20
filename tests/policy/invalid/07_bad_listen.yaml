@@ -1,0 +1,4 @@
+# expect: :3: listen: '0.0.0.0' is not host:port
+node: b
+listen: 0.0.0.0
+identity: { cert: /a, key: /b }

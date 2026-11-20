@@ -76,7 +76,7 @@ Pure user space. No kernel changes, no network-stack modules, ordinary sockets.
     - path: /dev/ser1
       ops: [open, read, write]
       peers: [pi-a]
-  limits: { max_open_per_peer: 32, max_inflight_per_peer: 16, max_msg_bytes: 65536, rate_per_s: 2000 }
+  limits: { max_open_per_peer: 32, max_inflight_per_peer: 16, max_msg_bytes: 65600, rate_per_s: 2000 }
   ```
 - The peer identity comes from the authenticated certificate, never from a user ID the peer claims.
 - Each peer is served by a worker process running as its mapped unprivileged local user, so the normal local

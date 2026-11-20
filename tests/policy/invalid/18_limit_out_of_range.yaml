@@ -1,0 +1,7 @@
+# expect: :7: limits.max_msg_bytes: '100' is not a whole number from 4096 to 65600
+node: b
+listen: 0.0.0.0:7755
+identity: { cert: /etc/tether/node.crt, key: /etc/tether/node.key }
+peers:
+  a: { cert_fingerprint: "sha256:00000000000000000000000000000000000000000000000000000000000000aa", map_user: tether_a }
+limits: { max_msg_bytes: 100 }
