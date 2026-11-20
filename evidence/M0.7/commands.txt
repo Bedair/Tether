@@ -1,0 +1,4 @@
+date -Is
+scripts/spike_deploy.sh $(scripts/qemu_b.sh ip)
+scripts/spike_deploy.sh
+spike/tests/m07_host.sh

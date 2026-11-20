@@ -1,0 +1,58 @@
+
+$ date -Is
+2026-11-20T19:41:33+01:00
+[exit 0]
+
+$ scripts/spike_deploy.sh $(scripts/qemu_b.sh ip)
+deployed spike to 192.168.122.147
+[exit 0]
+
+$ scripts/spike_deploy.sh
+deployed spike to 192.168.122.146
+[exit 0]
+
+$ spike/tests/m07_host.sh
+== setup on B: three demo devices, mode 0600, owned by root, qnxuser (1000) and user1 (1001)
+demo_dev: serving /dev/spike_root mode 600 owner 0 delay 0 ms
+demo_dev: serving /dev/spike_qnxuser mode 600 owner 1000 delay 0 ms
+demo_dev: serving /dev/spike_user1 mode 600 owner 1001 delay 0 ms
+crw-------  1 qnxuser qnxuser 0,   1 2026-11-20 18:41 /dev/spike_qnxuser
+crw-------  1 root    root    0,   1 2026-11-20 18:41 /dev/spike_root
+crw-------  1 user1   user1   0,   1 2026-11-20 18:41 /dev/spike_user1
+drwx--x---+ 9 root root 4096 2026-09-02 22:30 /data/home/root
+uid=1001(user1) gid=1001(user1) groups=1001(user1)
+QNX qnxqemu-b 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+== 1. exporter maps peer A to uid 1000 (qnxuser)
+[exporter] listening on port 7755, workers run as uid 1000
+open-read /net/b/dev/spike_root: EACCES (Permission denied)
+PASS: root-only device (0600 root) is refused: EACCES
+open-read /net/b/dev/spike_qnxuser: ok (31 bytes)
+PASS: device owned by the mapped user is allowed
+open-read /net/b/dev/spike_user1: EACCES (Permission denied)
+PASS: device owned by another user is refused
+ls: /net/b/data/home/root: Permission denied
+PASS: root's home directory (0710 root) cannot be listed
+12492833 exporter                    0
+12533779 exporter                 1000
+PASS: listener runs as root (accept + fork only); the worker serving A runs as uid 1000
+[exporter] listening on port 7755, workers run as uid 1000
+[exporter] 192.168.122.146:10018: worker pid 12533779 serving as uid 1000 gid 1000
+== 2. the same exporter mapping peer A to uid 1001 (user1)
+[exporter] listening on port 7755, workers run as uid 1001
+open-read /net/b/dev/spike_user1: ok (31 bytes)
+PASS: user1's device now allowed
+open-read /net/b/dev/spike_qnxuser: EACCES (Permission denied)
+PASS: qnxuser's device now refused
+open-read /net/b/dev/spike_root: EACCES (Permission denied)
+PASS: root-only device still refused
+== 3. control: without the drop the worker runs as root and root-only access succeeds
+   (this is the Qnet-style failure Tether forbids: root must never be forwarded)
+[exporter] listening on port 7755, workers run as uid 0
+open-read /net/b/dev/spike_root: ok (31 bytes)
+PASS: control: an un-dropped worker can open the root-only device
+bin
+lib
+tmp
+== restore: exporter with -u 1000
+== result: 0 failure(s)
+[exit 0]

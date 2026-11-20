@@ -1,7 +1,8 @@
 /*
  * M0 spike: demo device. Serves /dev/<name>: each open reads one line with a simulated reading,
  * devctl sets the rate, returns statistics, or echoes text upper-cased.
- * Options: -n name (default spike_demo), -d delay_ms per read (a slow device), -m octal mode.
+ * Options: -n name (default spike_demo), -d delay_ms per read (a slow device), -m octal mode,
+ * -o uid (owner and group of the device node, default root).
  */
 #include <ctype.h>
 #include <errno.h>
@@ -106,14 +107,16 @@ int main(int argc, char **argv)
 {
     const char *name = "spike_demo";
     unsigned mode = 0666;
+    int owner = 0;
     int opt;
-    while ((opt = getopt(argc, argv, "n:d:m:")) != -1) {
+    while ((opt = getopt(argc, argv, "n:d:m:o:")) != -1) {
         switch (opt) {
         case 'n': name = optarg; break;
         case 'd': delay_ms = (unsigned)strtoul(optarg, NULL, 10); break;
         case 'm': mode = (unsigned)strtoul(optarg, NULL, 8); break;
+        case 'o': owner = atoi(optarg); break;
         default:
-            (void)fprintf(stderr, "usage: demo_dev [-n name] [-d delay_ms] [-m mode]\n");
+            (void)fprintf(stderr, "usage: demo_dev [-n name] [-d delay_ms] [-m mode] [-o uid]\n");
             return 2;
         }
     }
@@ -131,6 +134,8 @@ int main(int argc, char **argv)
     iof.read = demo_read;
     iof.devctl = demo_devctl;
     iofunc_attr_init(&attr, S_IFCHR | mode, NULL, NULL);
+    attr.uid = (uid_t)owner;
+    attr.gid = (gid_t)owner;
     resmgr_attr_t ra;
     memset(&ra, 0, sizeof(ra));
     ra.nparts_max = 1;
@@ -140,7 +145,7 @@ int main(int argc, char **argv)
                       path, strerror(errno));
         return 1;
     }
-    (void)fprintf(stderr, "demo_dev: serving %s mode %03o delay %u ms\n", path, mode, delay_ms);
+    (void)fprintf(stderr, "demo_dev: serving %s mode %03o owner %d delay %u ms\n", path, mode, owner, delay_ms);
     dispatch_context_t *ctp = dispatch_context_alloc(dpp);
     if (ctp == NULL) {
         perror("dispatch_context_alloc");
