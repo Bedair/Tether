@@ -1,0 +1,80 @@
+
+$ date -Is
+2026-11-20T19:37:07+01:00
+[exit 0]
+
+$ scripts/spike_deploy.sh $(scripts/qemu_b.sh ip)
+deployed spike to 192.168.122.147
+[exit 0]
+
+$ scripts/spike_deploy.sh
+deployed spike to 192.168.122.146
+[exit 0]
+
+$ SCRATCH=/tmp/claude-1000/-home-bedair-workspace-Tether/58696a00-e29a-4268-9161-db80433d57f9/scratchpad spike/tests/m05_host.sh
+== setup: A=192.168.122.146 B=192.168.122.147
+[exporter] listening on port 7755, workers run as uid 1000
+[proxy 3602747] attached /net/b (backend tcp, deadline 2000 ms, uid 1000)
+QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+QNX qnxqemu-b 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+== 1. node A reads node B's files and devices with unchanged tools
+this file lives on qnxqemu-b
+PASS: cat of a file that exists only on B
+PASS: ls /net/b/dev on A equals ls /dev on B (56 entries)
+-rw-r--r--  1 qnxuser qnxuser     29 2026-11-20 18:37 /data/home/qnxuser/node.txt
+crw-rw-rw-  1 root    root    1,   6 2026-11-20 18:37 /dev/zero
+PASS: ls -l (combined open+stat) matches B
+ 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+PASS: head -c 16 /net/b/dev/zero
+echo: sent='across-nodes' got='ACROSS-NODES' ret_val=12
+PASS: devctl (DIOTF) across nodes
+B: stats: reads=0 devctls=5 rate_hz=77 last=0
+A: stats: reads=0 devctls=4 rate_hz=10 last=0
+PASS: devctl through /net/b changed B's device, not A's
+reading=20.37 rate_hz=77 seq=1
+PASS: cat /net/b/dev/spike_demo
+dd: 4194304 bytes
+PASS: dd 4 MiB from B
+== 2. round-trip time (QEMU, not representative)
+round-trip min/avg/max/stddev = 1.017/1.942/3.791/0.995 ms
+rtt open+read+close n=500 p50_us=124 p99_us=367 max_us=517
+rtt open+read+close n=500 p50_us=4382 p99_us=6578 max_us=7023
+throughput /net/b/dev/zero 64 KiB reads: 44.1 MiB/s (16777216 bytes in 0.36 s)
+== 3. network cut on B for 8 s
+cut at 19:37:23.194
+open-read /net/b/dev/spike_demo: ETIMEDOUT (Connection timed out) in 2001.5 ms
+PASS: new open during the cut fails with ETIMEDOUT within the 2 s deadline (+100 ms)
+ls: /net/b/dev: Connection timed out
+ls exit status 1
+network back at about 19:37:35
+first successful open after the link returned: 3.078380650 s later (TCP retransmission back-off; M5 adds heartbeats and reconnect)
+PASS: requests succeed again after the link returns (same TCP connection)
+t=0.0s held fd read: ok (2.3 ms)
+t=3.5s held fd read: ETIMEDOUT (2001.1 ms)
+t=6.0s held fd read: ETIMEDOUT (2001.1 ms)
+t=8.5s held fd read: ETIMEDOUT (2000.0 ms)
+t=11.0s held fd read: ETIMEDOUT (2000.6 ms)
+t=13.5s held fd read: ETIMEDOUT (2000.8 ms)
+t=16.0s held fd read: ETIMEDOUT (2000.8 ms)
+t=16.5s held fd read: ok (7.8 ms)
+PASS: held fd reads during the cut fail with ETIMEDOUT at about 2 s
+== 4. exporter killed on B (peer process dies, TCP reset)
+exporter killed
+open-read /net/b/dev/spike_demo: EHOSTDOWN (Host is down) in 1.8 ms
+PASS: new open with the exporter down fails fast with EHOSTDOWN
+exporter restarted
+open-read /net/b/dev/spike_demo: ok (33 bytes) in 10.3 ms
+PASS: after the exporter restarts, a new open reconnects and works
+t=0.0s held fd read: ok (2.1 ms)
+t=1.5s held fd read: ENOTCONN (0.1 ms)
+PASS: a handle opened before the reset fails with ENOTCONN and stays failed after reconnect
+== 5. proxy state after the tests
+stats: live_ocbs=0 jobs_in_use=0 total_jobs=1988 replied_by_worker=1985 by_deadline=2 by_unblock=0 late_results=2 busy_rejects=0
+stats: tcp 192.168.122.147:7755 state=up gen=2 connects=2 connect_failures=1 link_losses=1 timeouts=9 stale_handles=35
+PASS: no OCB or job leaks on A
+[exporter] listening on port 7755, workers run as uid 1000
+[exporter] 192.168.122.146:34823: worker pid 8314899 serving as uid 1000 gid 1000
+[exporter] listening on port 7755, workers run as uid 1000
+[exporter] 192.168.122.146:22338: worker pid 8974355 serving as uid 1000 gid 1000
+== result: 0 failure(s)
+[exit 0]

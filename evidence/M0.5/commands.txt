@@ -1,0 +1,4 @@
+date -Is
+scripts/spike_deploy.sh $(scripts/qemu_b.sh ip)
+scripts/spike_deploy.sh
+SCRATCH=/tmp/claude-1000/-home-bedair-workspace-Tether/58696a00-e29a-4268-9161-db80433d57f9/scratchpad spike/tests/m05_host.sh
