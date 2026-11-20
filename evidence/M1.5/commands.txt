@@ -1,0 +1,1 @@
+ls PROGRESS.md BLOCKERS.md docs/DECISIONS.md docs/SOURCES.md docs/LIMITATIONS.md docs/PROTOCOL.md && make docs-check

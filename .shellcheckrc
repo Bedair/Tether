@@ -1,0 +1,2 @@
+# The test scripts use "[ cond ]; check $? desc" on purpose: $? is the condition result.
+disable=SC2319

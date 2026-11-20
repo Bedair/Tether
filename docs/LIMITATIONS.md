@@ -1,0 +1,28 @@
+# Limitations
+
+Tether forwards resource-manager operations on paths. It is not a full replacement for Qnet and does
+not try to be. These limits are deliberate (spec section 11) unless marked otherwise.
+
+## Not supported, by design
+
+- **No mmap or shared memory across nodes.** `mmap()` on a `/net/<node>/...` file returns `ENOSYS`.
+- **No interrupts** and no hardware access other than through the exported device's own resource manager.
+- **No forwarding of arbitrary kernel messages.** Only the operations listed in `docs/PROTOCOL.md`
+  (open, close, read, write, lseek, devctl, stat, readdir) cross the link. Raw `MsgSend()` to a remote
+  channel, pulses, `ConnectAttach()` to a remote node ID and similar Qnet features do not exist.
+- **No real-time guarantee over the network.** Every request has a deadline and fails with `ETIMEDOUT`
+  when it passes, but latency depends on the network. Measured numbers in this repository come from QEMU
+  on a laptop and are labelled "QEMU, not representative".
+- **No remote `ionotify()`/`select()` readiness in v1** (stretch goal M7). Programs that wait for
+  readiness on a remote fd get `ENOSYS` for the notify request.
+- **No broadcast discovery.** Peers are configured statically in the policy file.
+- **Stateful handles do not survive a link loss.** An fd opened before the link dropped fails with
+  `ENOTCONN` until it is closed, unless the export is marked `reopen: stateless`.
+- **devctl payloads are limited to 16 KB** in each direction; larger requests get `E2BIG`.
+- **No certification claims** (functional safety or security).
+
+## Current state (updated as milestones land)
+
+- M0 spike (`spike/`) only: plain TCP, no policy, host byte order. Never expose it outside the test bridge.
+- Tested only on two QEMU x86_64 nodes running the QNX 8.0 quick-start image. The aarch64 build is a
+  compile check; no Raspberry Pi run (decided 2026-11-20).

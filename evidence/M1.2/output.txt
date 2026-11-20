@@ -1,0 +1,28 @@
+
+$ make doctor
+disk: OK 833 GB free
+doctor: OK   SDP environment /home/bedair/qnx800/qnxsdp-env.sh (QNX_TARGET=/home/bedair/qnx800/target/qnx)
+doctor: OK   qcc: Toolchain:  12.2.0	Version:  gcc_ntox86_64
+doctor: OK   SDK OpenSSL headers (3.0.22)
+doctor: OK   QEMU emulator version 10.1.2
+doctor: OK   KVM available
+doctor: OK   tmux
+doctor: OK   python3
+doctor: OK   ssh
+doctor: OK   scp
+doctor: OK   shellcheck 0.11.0
+doctor: WARN clang not found at /home/bedair/.local/llvm18/bin/clang: make verify-host replays the fuzz corpus without coverage-guided fuzzing
+        fix: download the LLVM 18.1.8 release tarball into ~/.local/llvm18 (see docs/VERSIONS.md)
+doctor: OK   node a (192.168.122.146): QNX 8.0.0
+doctor: OK   node a clock within 0 s of the host
+doctor: OK   node b (192.168.122.147): QNX 8.0.0
+doctor: OK   node b clock within 1 s of the host
+doctor: all checks passed
+[exit 0]
+
+$ MIN_GB=1000000 WARN_GB=1000001 make doctor; echo "doctor exit $?"
+disk: FAIL only 833 GB free on / (minimum 1000000 GB).
+  fix: delete build/ output and logs/, old QEMU images (~/qnx800/images), or release/ drafts.
+make: *** [Makefile:16: doctor] Error 2
+doctor exit 2
+[exit 0]

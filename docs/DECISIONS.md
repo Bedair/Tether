@@ -76,3 +76,19 @@ Format: date, decision, reason, alternatives considered.
   reverted. Reason: the human asked for zero manual work, so verification must not rely on the worker alone.
 - 2026-11-20: Free disk 834 GB, so node B's 48 GB copy was kept as is (no thin copy needed). The disk check
   stops the run below 10 GB.
+- 2026-11-20: M1 build layout: `make build` runs `mk/qnx.mk` through `scripts/with_qnx.sh` (loads the SDP
+  environment if needed); output in `build/<arch>/`. Portable modules (no QNX headers) are listed in
+  `mk/sources.mk` and also built on the host by `mk/host.mk` with `-std=c17 -Wpedantic -Wconversion` and
+  ASan/UBSan for unit tests and fuzzing. QNX code uses `-std=gnu17` (C17 plus the GNU extensions some
+  QNX headers need). Reason: one source of truth for what is portable; host tests catch UB early.
+- 2026-11-20: `make verify-qnx` runs every `tests/qnx/<task-id>.sh` and writes `$EVIDENCE_ROOT/<task-id>/`
+  (commands, output, uname of both nodes, date). Each test prints PASS/FAIL lines and exits with the failure
+  count. It syncs both node clocks first: node B drifted 3 s within minutes of `nodes_up.sh` (found by the
+  new doctor check). Reason: evidence tied to plan task ids, reproducible by the reviewer into logs/review/.
+- 2026-11-20: Lint = shellcheck (pip `shellcheck-py`, no host sudo) at warning level, with SC2319 disabled in
+  `.shellcheckrc` because the tests use `[ cond ]; check $?` deliberately. No clang/cppcheck on the host:
+  the official LLVM 18.1.8 release tarball is unpacked into `~/.local/llvm18` for libFuzzer; without it
+  verify-host still replays the committed corpus with gcc + sanitizers. The M0 spike is not linted (kept
+  for the record).
+- 2026-11-20: `make docs-check` checks backticked repository paths and `make` targets in user-facing docs;
+  planning/history docs (PLAN, PROJECT_SPEC, CONTEST_CHECKLIST, DECISIONS) name future files and are skipped.

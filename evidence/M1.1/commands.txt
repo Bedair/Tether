@@ -1,0 +1,1 @@
+ls LICENSE NOTICE Makefile .gitignore && head -2 LICENSE && grep -c "" LICENSE && git check-ignore -v build/x86_64/spike/proxy logs/ip_a x.pem k_ed25519 .env some.qlic

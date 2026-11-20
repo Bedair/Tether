@@ -1,0 +1,2 @@
+make doctor
+MIN_GB=1000000 WARN_GB=1000001 make doctor; echo "doctor exit $?"

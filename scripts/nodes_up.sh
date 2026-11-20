@@ -11,6 +11,7 @@ QEMU_A_DIR=${QEMU_A_DIR:-$HOME/qnx800/images/qemu/qemu}
 SSH_OPTS="-i $HOME/.ssh/qnx_qemu_ed25519 -o UserKnownHostsFile=$HOME/.ssh/known_hosts_qnxqemu -o ConnectTimeout=5 -o BatchMode=yes"
 log() { echo "[$(date '+%F %T')] nodes_up: $*"; }
 
+# shellcheck source=/dev/null
 ip_a() { (source ~/qnx800/qnxsdp-env.sh >/dev/null 2>&1 && cd "$QEMU_A_DIR" && mkqnximage --getip 2>/dev/null); }
 ip_b() { scripts/qemu_b.sh ip 2>/dev/null; }
 start_a() { tmux new -s qnxqemu -d "cd ~/qnx800 && source qnxsdp-env.sh && cd '$QEMU_A_DIR' && mkqnximage --run"; }

@@ -37,15 +37,15 @@ re-verification. Fix it, re-run the check, and leave the tick to the reviewer.
 
 ## M1 Foundations
 
-- [ ] [HOST] Repo scaffold: LICENSE (Apache-2.0), NOTICE, .gitignore (SDK files, keys, build output), Makefile.
-- [ ] [HOST] `make doctor`: SDK env, qcc, QEMU, targets reachable, free disk space, with fix hints.
+- [x] [HOST] Repo scaffold: LICENSE (Apache-2.0), NOTICE, .gitignore (SDK files, keys, build output), Makefile.
+- [x] [HOST] `make doctor`: SDK env, qcc, QEMU, targets reachable, free disk space, with fix hints.
       Extend the existing `scripts/doctor.sh`; keep its disk check (`scripts/check_disk.sh`: exit 2 and stop
       the run below 10 GB free). Check both nodes' clocks are within 2 s of the host (fix: `scripts/nodes_up.sh`).
-- [ ] [QNX] `make build` and `make verify-qnx` deploy over SSH (IPs from `scripts/nodes_up.sh`: `logs/ip_a`,
+- [x] [QNX] `make build` and `make verify-qnx` deploy over SSH (IPs from `scripts/nodes_up.sh`: `logs/ip_a`,
       `logs/ip_b`) and store evidence. `verify-qnx` takes `EVIDENCE_ROOT=` (default `evidence/`) so the
       reviewer can re-run it into `logs/review/` without overwriting evidence. Both must stay non-interactive.
-- [ ] [HOST] `make verify-host`: lint, unit tests, short fuzz smoke. Required by the pre-push gate.
-- [ ] [HOST] Create PROGRESS, BLOCKERS, DECISIONS, SOURCES, LIMITATIONS, PROTOCOL docs.
+- [x] [HOST] `make verify-host`: lint, unit tests, short fuzz smoke. Required by the pre-push gate.
+- [x] [HOST] Create PROGRESS, BLOCKERS, DECISIONS, SOURCES, LIMITATIONS, PROTOCOL docs.
 
 ## M2 Protocol and policy
 

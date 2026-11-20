@@ -1,0 +1,35 @@
+# Host build (gcc, or clang for fuzzing): portable Tether modules, unit tests and fuzzers.
+# Used by scripts/verify_host.sh. The same portable sources are built with qcc in mk/qnx.mk.
+include mk/sources.mk
+HOST_CC   ?= gcc
+OUT        = build/host
+CFLAGS     = -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -Wpedantic -Wshadow -Wconversion \
+             -O1 -g -fno-omit-frame-pointer -Isrc/tetherd
+SAN        = -fsanitize=address,undefined -fno-sanitize-recover=all
+CLANG     ?= $(HOME)/.local/llvm18/bin/clang
+UNIT_SRCS  = $(wildcard tests/unit/test_*.c)
+UNIT_BINS  = $(patsubst tests/unit/%.c,$(OUT)/%,$(UNIT_SRCS))
+FUZZ_SRCS  = $(wildcard fuzz/fuzz_*.c)
+FUZZ_NAMES = $(patsubst fuzz/%.c,%,$(FUZZ_SRCS))
+
+.PHONY: unit fuzz-bins replay-bins print-fuzzers
+unit: $(UNIT_BINS)
+	@set -e; for t in $(UNIT_BINS); do echo "unit: $$t"; $$t; done; echo "unit: $(words $(UNIT_BINS)) test program(s) passed"
+
+$(OUT)/test_%: tests/unit/test_%.c $(PORTABLE_SRCS) $(PORTABLE_HDRS) tests/unit/unit.h | $(OUT)
+	$(HOST_CC) $(CFLAGS) $(SAN) -Itests/unit -o $@ $< $(PORTABLE_SRCS)
+
+# libFuzzer builds (clang) and corpus-replay builds (gcc + sanitizers, no clang needed).
+fuzz-bins: $(patsubst %,$(OUT)/%,$(FUZZ_NAMES))
+replay-bins: $(patsubst %,$(OUT)/%_replay,$(FUZZ_NAMES))
+print-fuzzers:
+	@echo $(FUZZ_NAMES)
+
+$(OUT)/fuzz_%: fuzz/fuzz_%.c $(PORTABLE_SRCS) $(PORTABLE_HDRS) | $(OUT)
+	$(CLANG) $(filter-out -Wconversion,$(CFLAGS)) -fsanitize=fuzzer,address,undefined -fno-sanitize-recover=all -o $@ $< $(PORTABLE_SRCS)
+
+$(OUT)/fuzz_%_replay: fuzz/fuzz_%.c fuzz/replay_main.c $(PORTABLE_SRCS) $(PORTABLE_HDRS) | $(OUT)
+	$(HOST_CC) $(CFLAGS) $(SAN) -o $@ $< fuzz/replay_main.c $(PORTABLE_SRCS)
+
+$(OUT):
+	mkdir -p $(OUT)

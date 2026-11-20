@@ -14,3 +14,8 @@ Label results `host-verified` or `qnx-verified`. Never write `qnx-verified` with
 2026-11-20 19:41 | M0.7 worker drops to mapped uid | spike/tests/m07_host.sh | qnx-verified, 9/9 | evidence/M0.7/
 2026-11-20 19:43 | M0.8 docs/M0_RESULT.md: GO | n/a | host-verified (document) | docs/M0_RESULT.md
 2026-11-20 20:57 | Unattended-run setup: repo private, pre-push gate + hook, nodes_up (cold start of B tested), disk check, overnight reviewer loop, M0 lessons folded into PLAN/SPEC | scripts/prepush_check.sh negative test; scripts/nodes_up.sh | host-verified (gate caught key, deleted key, ELF, 6 MB file, SDK file) | n/a
+2026-11-20 21:10 | M1.1 repo scaffold: LICENSE (Apache-2.0), NOTICE, .gitignore, Makefile | evidence/M1.1/commands.txt | host-verified | evidence/M1.1/
+2026-11-20 21:10 | M1.2 make doctor: SDK, qcc 12.2.0, OpenSSL headers, QEMU, KVM, tools, both nodes QNX 8.0.0, clock skew <= 2 s, disk stop | make doctor | host-verified (reads both targets over SSH; caught B 3 s off before resync) | evidence/M1.2/
+2026-11-20 21:08 | M1.3 make build (qcc) + make verify-qnx (deploy, sha256 match on both nodes, cross-node read) | make verify-qnx | qnx-verified, 26/26 | evidence/M1.3/
+2026-11-20 21:10 | M1.4 make verify-host: shellcheck, no-TODO, unit tests, host script tests, fuzz smoke | make verify-host | host-verified | evidence/M1.4/
+2026-11-20 21:10 | M1.5 docs: LIMITATIONS, PROTOCOL (placeholder until M2); PROGRESS, BLOCKERS, DECISIONS, SOURCES exist; make docs-check | make docs-check | host-verified | evidence/M1.5/

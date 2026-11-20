@@ -1,0 +1,16 @@
+
+$ make verify-host
+verify-host: == lint: shellcheck
+verify-host: shellcheck OK (20 files)
+verify-host: == lint: no TODO/FIXME markers
+verify-host: no markers
+verify-host: == unit tests
+unit: 0 test program(s) passed
+verify-host: == host script tests
+verify-host: tests/host/test_check_disk.sh OK
+verify-host: tests/host/test_verify_qnx_evidence_root.sh OK
+verify-host: 2 host script test(s) run
+verify-host: == fuzz smoke
+verify-host: no fuzz targets yet
+verify-host: OK
+[exit 0]

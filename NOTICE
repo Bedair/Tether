@@ -1,0 +1,16 @@
+Tether
+Copyright 2026 Bedair
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Third-party software used at run time or build time (not included in this repository):
+
+- QNX Software Development Platform 8.0 (qcc, headers, libraries) and the QNX 8.0 QEMU quick-start
+  image. Used under the QNX non-commercial licence. Referenced through QNX_HOST and QNX_TARGET; no SDK
+  files are part of this repository.
+- OpenSSL 3 (libssl, libcrypto) as shipped with QNX SDP 8.0. Apache License 2.0.
+  https://www.openssl.org/source/license.html
+- LLVM/Clang libFuzzer (host-side fuzzing only, not linked into Tether). Apache License 2.0 with LLVM
+  exceptions. https://llvm.org/LICENSE.txt
+- ShellCheck (host-side lint only, installed with pip as shellcheck-py). GPL-3.0; used as a tool, not
+  distributed. https://github.com/koalaman/shellcheck

@@ -1,0 +1,16 @@
+
+$ ls LICENSE NOTICE Makefile .gitignore && head -2 LICENSE && grep -c "" LICENSE && git check-ignore -v build/x86_64/spike/proxy logs/ip_a x.pem k_ed25519 .env some.qlic
+.gitignore
+LICENSE
+Makefile
+NOTICE
+
+                                 Apache License
+202
+.gitignore:11:build/	build/x86_64/spike/proxy
+.gitignore:15:logs/	logs/ip_a
+.gitignore:7:*.pem	x.pem
+.gitignore:5:*_ed25519	k_ed25519
+.gitignore:9:.env	.env
+.gitignore:4:*.qlic	some.qlic
+[exit 0]

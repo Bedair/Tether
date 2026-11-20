@@ -1,0 +1,10 @@
+
+$ ls PROGRESS.md BLOCKERS.md docs/DECISIONS.md docs/SOURCES.md docs/LIMITATIONS.md docs/PROTOCOL.md && make docs-check
+BLOCKERS.md
+PROGRESS.md
+docs/DECISIONS.md
+docs/LIMITATIONS.md
+docs/PROTOCOL.md
+docs/SOURCES.md
+docs-check: OK
+[exit 0]
