@@ -25,7 +25,10 @@ Deadline 15 Dec 2026 20:00 Berlin time. Feature freeze 10 Dec. Release candidate
 - Target A: QEMU quick-start image, booted with `mkqnximage --run` from `~/qnx800/images/qemu/qemu`,
   normally in tmux session `qnxqemu`. Get the IP with `mkqnximage --getip` (it can change; never hard-code it).
   SSH: `ssh -i ~/.ssh/qnx_qemu_ed25519 qnxuser@<ip>`. Root login is disabled.
-- Target B (second node) does not exist yet; task M0.4 creates it.
+- Target B: second QEMU node (`scripts/qemu_b.sh start|stop|ip`, tmux session `qnxqemu-b`). `scripts/nodes_up.sh`
+  starts whichever node is down, waits for SSH, syncs both clocks to the host and sets B's hostname.
+  `source scripts/qnxenv.sh` gives `ta`/`tb` helpers. Details in `docs/VERSIONS.md`.
+- Raspberry Pi tasks are skipped: QEMU only (decided 2026-11-20).
 - The image has no graphics. Disk: watch free space on the WSL disk; delete old images and build output.
 
 ## Non-negotiable rules
@@ -43,8 +46,9 @@ Deadline 15 Dec 2026 20:00 Berlin time. Feature freeze 10 Dec. Release candidate
 6. **Honest scope.** State the limits in `docs/LIMITATIONS.md` and the README: no mmap or shared memory,
    no interrupts, no arbitrary kernel-message forwarding, no real-time guarantee over the network.
 7. **Licence:** Apache-2.0, LICENSE file at the root, third-party notices in NOTICE.
-8. **Sandbox.** Work only in this repository and the QEMU runtime folders. Ask before any `sudo` step;
-   if no human answers, record it in `BLOCKERS.md` and continue with other tasks. Never touch Windows files
+8. **Sandbox.** Work only in this repository and the QEMU runtime folders. `sudo -n` on the QNX targets is
+   approved (passwordless for `qnxuser`). Never run `sudo` on the WSL host: record the need in `BLOCKERS.md`
+   and continue with other tasks (install host tools with `pip --user` or into `~/.local` instead). Never touch Windows files
    outside WSL. No credentials in the repository; `.env` is git-ignored.
 9. **Check APIs against the QNX 8.0 docs** before relying on them. Record surprises in `docs/DECISIONS.md`.
 10. **The human is the author of record.** Log every design decision with a reason in `docs/DECISIONS.md`.
@@ -52,9 +56,9 @@ Deadline 15 Dec 2026 20:00 Berlin time. Feature freeze 10 Dec. Release candidate
 
 ## Work loop
 
-1. Read `PROGRESS.md`, `BLOCKERS.md`, `docs/PLAN.md`. Run `make doctor`. Make sure target A is up
-   (start it in tmux if not, then get the IP).
-2. Take the first unchecked task whose prerequisites are met. **Respect the M0 gate:** do not start M2 or
+1. Read `PROGRESS.md`, `BLOCKERS.md`, `REVIEW.md`, `docs/PLAN.md`. Run `make doctor` (it stops below 10 GB
+   free disk). Run `scripts/nodes_up.sh` so both targets are up.
+2. Fix open `[REVIEW]` items in `docs/PLAN.md` first. Then take the first unchecked task whose prerequisites are met. **Respect the M0 gate:** do not start M2 or
    later until `docs/M0_RESULT.md` says GO.
 3. Write the test first, then implement. Run `make verify-host`, and `make verify-qnx` for QNX tasks.
 4. Tick the task, add one dated line to `PROGRESS.md`, commit.
@@ -85,7 +89,11 @@ SSH, run integration tests, save evidence), `make bench` (latency and failure-de
 ## Conventions
 
 C17, `-Wall -Wextra -Werror`, check every return value, bounded buffers everywhere, no unbounded waits.
-Small, frequent commits with clear messages; never force-push. **Never `git push`**: the remote
-(https://github.com/Bedair/Tether) is public, so the human pushes after reviewing each morning.
+Small, frequent commits with clear messages; never force-push. **Pushing** to https://github.com/Bedair/Tether
+(private since 2026-11-20; the human makes it public on 13 Dec) is allowed only through the pre-push gate
+`scripts/prepush_check.sh`, installed as `.git/hooks/pre-push` by `scripts/install_hooks.sh`. It refuses
+private keys, QNX SDK or licence files, ELF binaries, files over 5 MB, and any push where `make verify-host`
+fails. Never bypass it (`--no-verify`), never force-push. In unattended runs only `overnight.sh` pushes,
+after the independent review in `REVIEW.md` says `Verdict: PASS`.
 Prefer boring, readable code.
 Error messages say what is wrong and how to fix it.

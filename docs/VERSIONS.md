@@ -62,3 +62,20 @@ Written from real checks on 2026-11-20. Evidence: `evidence/00-smoke/` (setup), 
 - Hostname is `qnxqemu` from the image; after each boot run `tb 'sudo -n hostname qnxqemu-b'` (runtime only)
   so the nodes can be told apart. `uname -a`: `QNX qnxqemu-b 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64`.
 - A and B reach each other over ICMP and TCP (evidence `evidence/M0.4/`).
+
+## Windows power settings (changed 2026-11-20 for unattended runs; restore on 15 Dec)
+
+Queried with `powercfg.exe /query SCHEME_CURRENT SUB_SLEEP <setting>` from WSL before changing.
+
+| Setting | Original (AC) | Now (AC) | Restore command (run from WSL) |
+|---|---|---|---|
+| Sleep after (`STANDBYIDLE`) | `0x00000000` = never (already off) | 0 = never | `powercfg.exe /change standby-timeout-ac 0` (no change needed) |
+| Hibernate after (`HIBERNATEIDLE`) | `0x00002a30` = 10800 s = 180 min | 0 = never | `powercfg.exe /change hibernate-timeout-ac 180` |
+
+DC (battery) values were not changed (sleep on battery: `0x708` = 30 min). The display still turns off after
+5 min on AC; that does not stop the VMs.
+
+## Node clocks
+
+The QEMU nodes run no NTP. `scripts/nodes_up.sh` sets both clocks from the host before every unattended
+iteration with `sudo -n toybox date -u -s @<host epoch>` (on 2026-11-20 B was about 2 min ahead of the host).

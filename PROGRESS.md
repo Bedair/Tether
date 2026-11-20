@@ -13,3 +13,4 @@ Label results `host-verified` or `qnx-verified`. Never write `qnx-verified` with
 2026-11-20 19:40 | M0.6 TLS 1.3 mutual auth, pinned | spike/tests/m06_host.sh | qnx-verified, 5/5 | evidence/M0.6/
 2026-11-20 19:41 | M0.7 worker drops to mapped uid | spike/tests/m07_host.sh | qnx-verified, 9/9 | evidence/M0.7/
 2026-11-20 19:43 | M0.8 docs/M0_RESULT.md: GO | n/a | host-verified (document) | docs/M0_RESULT.md
+2026-11-20 20:57 | Unattended-run setup: repo private, pre-push gate + hook, nodes_up (cold start of B tested), disk check, overnight reviewer loop, M0 lessons folded into PLAN/SPEC | scripts/prepush_check.sh negative test; scripts/nodes_up.sh | host-verified (gate caught key, deleted key, ELF, 6 MB file, SDK file) | n/a

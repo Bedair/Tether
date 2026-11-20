@@ -15,3 +15,10 @@ build/
 logs/
 STOP
 DONE
+# release output (MP4 is over the 5 MB push limit; casts, captions and build notes are committed)
+release/*.mp4
+release/frames/
+*.p12
+*.pfx
+id_rsa*
+id_ecdsa*

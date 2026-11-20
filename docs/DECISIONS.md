@@ -47,3 +47,32 @@ Format: date, decision, reason, alternatives considered.
 - 2026-11-20: M0.7: exporter = root listener that only accepts and forks; each peer's worker process calls
   `setgroups(0)`, `setgid`, `setuid` to the mapped user and verifies `setuid(0)` fails before serving.
 - 2026-11-20: M0 result: **GO** (docs/M0_RESULT.md).
+- 2026-11-20: Repository made **private** (`gh repo edit --visibility private`, requested by the human) and
+  pushing allowed only through `scripts/prepush_check.sh` as a pre-push hook (no keys, no SDK/licence files, no
+  ELF, no file over 5 MB, `make verify-host` must pass). The gate scans every blob in the pushed range, so a key
+  committed and later deleted still blocks the push. Reason: unattended runs push, so the check must be
+  automatic. The human makes the repo public on 13 Dec.
+- 2026-11-20: Default `tetherd` start is non-root with only `PROCMGR_AID_PATHSPACE` added
+  (`on -u tether -A nonroot,allow,pathspace`). Root-then-drop stays as the fallback. Reason: least privilege;
+  both were measured to work in M0.1. Alternative rejected: running as root (Qnet's failure class).
+- 2026-11-20: Client unblock (own `TimerTimeout` or signal) returns `EINTR`; Tether's deadline returns
+  `ETIMEDOUT`. Reason: the server sees only an unblock request and cannot tell timer from signal; `EINTR` is
+  the convention of `iofunc_unblock_default()` and what M0.3 measured. Alternative rejected: `ETIMEDOUT` for
+  both, which would hide whether the client or Tether gave up.
+- 2026-11-20: Node clocks synced from the host by `scripts/nodes_up.sh` before every unattended iteration
+  (`sudo -n toybox date -u -s @<host epoch>`; B was 2 min ahead today). Reason: M0.6 first run failed on
+  certificate validity because of skew. NTP not used: the test bridge has no NTP server.
+- 2026-11-20: FIFO/blocking open handling moved into M3 (bounded open thread counted toward in-flight limits)
+  and fast reconnect into M5 (reconnect at once on down verdict, target first success within 1 s).
+- 2026-11-20: Raspberry Pi tasks skipped (QEMU only), requested by the human. The aarch64 build is kept as a
+  compile-only check.
+- 2026-11-20: The demo video is produced unattended from asciinema recordings of real runs, rendered to MP4
+  with burned-in captions, no music. The MP4 is git-ignored (over the 5 MB push limit); casts, captions and
+  build commands are committed. Only the upload stays with the human.
+- 2026-11-20: `overnight.sh` now runs preflight (disk check, `scripts/nodes_up.sh`), the worker session, a
+  separate reviewer session that re-runs verify-host/verify-qnx and checks every PROGRESS claim against
+  evidence (writes `REVIEW.md`; failures become `[REVIEW]` tasks in PLAN.md), and pushes only when the worker
+  succeeded and the verdict is PASS. The reviewer may change only REVIEW.md and PLAN.md; other changes are
+  reverted. Reason: the human asked for zero manual work, so verification must not rely on the worker alone.
+- 2026-11-20: Free disk 834 GB, so node B's 48 GB copy was kept as is (no thin copy needed). The disk check
+  stops the run below 10 GB.

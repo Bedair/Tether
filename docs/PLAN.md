@@ -5,7 +5,14 @@ evidence. **[HUMAN]** only the human can do it. Tick only after the check passed
 
 Calendar (Berlin time): M0 by 22 Nov (GO/NO-GO). M1-M3 by 28 Nov. M4-M5 by 3 Dec. M6-M7 by 7 Dec.
 M8 by 10 Dec (feature freeze). Release candidate 12 Dec. Submit 14 Dec. Deadline 15 Dec 20:00.
-If behind: drop M7 stretch items first, then the priority feature (M5.3), then the Pi 5 demo (keep QEMU).
+If behind: drop M7 stretch items first, then the priority feature (M5.3). The Pi 5 demo is skipped (QEMU only).
+
+## Review fixes (do first)
+
+Written by the independent reviewer in `overnight.sh` (see `REVIEW.md`). Each line is a claim that failed
+re-verification. Fix it, re-run the check, and leave the tick to the reviewer.
+
+(none yet)
 
 ## M0 Feasibility spike (gate) — see `spike/SPIKE.md`
 
@@ -32,7 +39,12 @@ If behind: drop M7 stretch items first, then the priority feature (M5.3), then t
 
 - [ ] [HOST] Repo scaffold: LICENSE (Apache-2.0), NOTICE, .gitignore (SDK files, keys, build output), Makefile.
 - [ ] [HOST] `make doctor`: SDK env, qcc, QEMU, targets reachable, free disk space, with fix hints.
-- [ ] [QNX] `make build` and `make verify-qnx` deploy over SSH (IP from `mkqnximage --getip`) and store evidence.
+      Extend the existing `scripts/doctor.sh`; keep its disk check (`scripts/check_disk.sh`: exit 2 and stop
+      the run below 10 GB free). Check both nodes' clocks are within 2 s of the host (fix: `scripts/nodes_up.sh`).
+- [ ] [QNX] `make build` and `make verify-qnx` deploy over SSH (IPs from `scripts/nodes_up.sh`: `logs/ip_a`,
+      `logs/ip_b`) and store evidence. `verify-qnx` takes `EVIDENCE_ROOT=` (default `evidence/`) so the
+      reviewer can re-run it into `logs/review/` without overwriting evidence. Both must stay non-interactive.
+- [ ] [HOST] `make verify-host`: lint, unit tests, short fuzz smoke. Required by the pre-push gate.
 - [ ] [HOST] Create PROGRESS, BLOCKERS, DECISIONS, SOURCES, LIMITATIONS, PROTOCOL docs.
 
 ## M2 Protocol and policy
@@ -44,7 +56,18 @@ If behind: drop M7 stretch items first, then the priority feature (M5.3), then t
 ## M3 Core proxy and exporter
 
 - [ ] [QNX] Proxy: directory attach per peer, all v1 operations, combined messages, deferred replies, deadlines.
+      Default start is non-root: `sudo on -u tether -A nonroot,allow,pathspace tetherd ...` (uid `tether`, only
+      `PROCMGR_AID_PATHSPACE` added). Check: `pidin -p tetherd` shows a non-zero uid; attach works; a run
+      without the ability fails with a clear message naming the fix. Error semantics (spec 4.1): the client's
+      own timeout or signal -> `EINTR`; Tether's deadline -> `ETIMEDOUT`; test both.
 - [ ] [QNX] Exporter: export allowlists, devctl allowlist, per-peer worker as mapped user, limits.
+      Non-root listener: verify which abilities the fork-and-setuid step needs (`setuid`/`setgid` limited to
+      the mapped uid range with `procmgr_ability` subranges) and run with only those; if it cannot work
+      non-root, document why in DECISIONS.md and keep the M0.7 root-listener design.
+- [ ] [QNX] FIFO/blocking open (M0 lesson 5): an exported FIFO with no writer must not hold an exporter
+      worker forever. Opens run on their own bounded thread, count toward `max_inflight_per_peer`, and a late
+      handle is closed. Check: 20 such opens get `ETIMEDOUT` at the deadline while a normal read on the same
+      peer still answers within 50 ms; after the writer appears nothing leaks.
 - [ ] [QNX] Unchanged tools work across nodes: `ls`, `cat`, `dd`, and the demo client.
 - [ ] [QNX] `examples/demo-sensor` resource manager and demo client.
 
@@ -59,6 +82,10 @@ If behind: drop M7 stretch items first, then the priority feature (M5.3), then t
 ## M5 Robustness and performance
 
 - [ ] [QNX] Heartbeats, down detection, reconnect with back-off, `/net/<node>/.status`.
+      Fast recovery (M0 lesson 6: plain TCP took 3.1-20 s): on a missed-heartbeat verdict close the socket
+      and reconnect at once (back-off 100 ms doubling to 2 s, reset on success), never wait for TCP
+      retransmission. Check: down detected within 3 heartbeats + 100 ms; first successful request within 1 s
+      after the link returns (10 runs, raw data committed).
 - [ ] [QNX] Failure tests: link cut, peer kill, tetherd restart on either side, 64 concurrent clients.
 - [ ] [QNX] M5.3 Priority across nodes, with a measured before/after.
 - [ ] [QNX] `make bench`: latency percentiles per operation, throughput, failure-detection time; raw data committed.
@@ -72,8 +99,9 @@ If behind: drop M7 stretch items first, then the priority feature (M5.3), then t
 
 ## M7 Hardware and stretch
 
-- [ ] [QNX] aarch64 build for Raspberry Pi 5 (`-Vgcc_ntoaarch64le`); check struct layout across x86_64 and aarch64.
-- [ ] [HUMAN] Pi 5 with the QNX image; a real I2C device read from the QEMU node or a second Pi. Save evidence.
+- [ ] [HOST] aarch64 build (`-Vgcc_ntoaarch64le`) compiles cleanly; the wire format is checked for layout
+      independence by unit tests (no running Pi: QEMU only, decided 2026-11-20).
+- [-] [HUMAN] SKIPPED (QEMU only): Pi 5 with the QNX image and a real I2C device.
 - [ ] [QNX] Stretch: security-policy confinement of tetherd; remote readiness notifications (`select`).
 
 ## M8 Documentation and submission
@@ -82,4 +110,13 @@ If behind: drop M7 stretch items first, then the priority feature (M5.3), then t
 - [ ] [HOST] `docs/DEVPOST.md` draft (under 600 words) built from verified facts and `docs/SOURCES.md`.
 - [ ] [HOST] `docs/DEMO_SCRIPT.md` updated to match what works, with exact commands.
 - [ ] [HOST] Clean-checkout test: follow the README from scratch; licence, secret and SDK-file scans.
-- [ ] [HUMAN] Record the video, upload to YouTube, review all claims, make the repo public, submit on Devpost.
+- [ ] [HOST] Demo video, produced unattended: record each scene of `docs/DEMO_SCRIPT.md` from real runs on
+      the two QEMU nodes with asciinema (`pip install --user asciinema`; casts committed under `release/casts/`),
+      render to MP4 (no host sudo: e.g. `agg` binary or a pyte+Pillow renderer, `ffmpeg` from
+      `pip install --user imageio-ffmpeg` or a static build in `~/.local/bin`), burn in captions from the
+      script's text, title cards as plain text frames, no music, no QNX logos, 1080p, total 2:45 (+/- 5 s).
+      Output `release/tether-demo.mp4` (git-ignored: over the 5 MB push limit) plus `release/captions.srt` and
+      `release/BUILD_VIDEO.md` with the exact commands. Check: `ffprobe` duration and resolution logged.
+      If a tool cannot be installed without host sudo, record it in BLOCKERS.md.
+- [ ] [HUMAN] Watch the video, upload it to YouTube, review all claims, make the repo public (13 Dec), submit
+      on Devpost (14 Dec) using `docs/DEVPOST.md`.

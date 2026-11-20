@@ -36,10 +36,20 @@ Pure user space. No kernel changes, no network-stack modules, ordinary sockets.
 ## 4. Proxy (client side)
 
 - `resmgr_attach()` with the directory flag at `/net/<node>` for every configured peer; the handler receives the
-  remainder path. Needs the path-space ability (`PROCMGR_AID_PATHSPACE`); document the exact abilities needed.
+  remainder path. Needs the path-space ability (`PROCMGR_AID_PATHSPACE`), measured in M0.1.
+- Default start is **non-root with only the path-space ability added**:
+  `on -u tether -A nonroot,allow,pathspace tetherd ...` (run by root, for example from the boot script or
+  `sudo`). An unprivileged caller cannot grant itself the ability, so `tetherd` refuses to start without it and
+  says how to fix it. Starting as root and dropping privileges after the attach is the documented fallback.
 - Supported operations (v1): open, close, read, write, lseek, devctl, stat, readdir (reading a directory),
   plus correct handling of combined messages. Everything else returns `ENOSYS` with a clear log line.
 - Every request gets a deadline (per-export, default 2 s). On expiry the client gets `ETIMEDOUT`.
+- Error semantics for a held request (decided after M0.3):
+  - Tether's own deadline expired -> `ETIMEDOUT`.
+  - The client unblocked itself (its own `TimerTimeout()` or a signal) -> `EINTR`. The server only sees an
+    unblock request and cannot tell a timer from a signal; `EINTR` is the QNX convention of
+    `iofunc_unblock_default()` and what M0.3 measured. Documented in `docs/PROTOCOL.md` and the README.
+  - Link lost -> `ENOTCONN` on existing handles; peer unreachable at open -> `EHOSTDOWN`.
 - Replies are deferred (`_RESMGR_NOREPLY` then `MsgReply`/`MsgError`), so one slow remote never blocks others.
 - Client unblocks (signals, `TimerTimeout`) are honoured using the documented unblock handler and the
   `_NTO_MI_UNBLOCK_REQ` check, then the remote request is cancelled.
@@ -73,6 +83,9 @@ Pure user space. No kernel changes, no network-stack modules, ordinary sockets.
   permission checks of the exported device apply. Root is never forwarded.
 - Optional (stretch): confine `tetherd` with a QNX security policy; verify availability first.
 - Every request is checked against the export's operation and devctl allowlists before it touches the device.
+- `open()` can block in the exported server (a FIFO without a writer), and `TimerTimeout()` only bounds path
+  resolution (M0 lesson 5). Each open therefore runs on its own bounded thread that counts toward
+  `max_inflight_per_peer`; the client gets `ETIMEDOUT` at the deadline and a late handle is closed at once.
 - Audit log (slog2 plus a file): time, peer, path, operation, result, duration. Denials are always logged.
 
 ## 6. Transport and protocol
@@ -85,6 +98,11 @@ Pure user space. No kernel changes, no network-stack modules, ordinary sockets.
 - Heartbeat PING every 200 ms by default; a peer is declared down after 3 missed heartbeats. Failure-detection
   time is measured and published.
 - Reconnect with exponential back-off. Link status at `/net/<node>/.status` (readable text: state, RTT, errors).
+  Fast recovery: plain TCP took 3.1 s to 20 s to recover after a cut in M0.5, so on a down verdict the socket is
+  closed and a new connection is tried at once (back-off 100 ms doubling to 2 s, reset on success). Target:
+  first successful request within 1 s after the link returns (measured in M5).
+- Clocks: certificate validity needs roughly synced clocks. `tether keygen` backdates `notBefore` by 24 h; the
+  QEMU test nodes have no NTP, so `scripts/nodes_up.sh` sets both clocks from the host at boot.
 - No broadcast discovery. Peers are configured statically.
 
 ## 7. Priority across nodes (QNX-specific extra)
@@ -103,7 +121,7 @@ Measure it: a high-priority remote read keeps its latency while low-priority rem
 
 Use what works on QEMU first: a small demo resource manager `examples/demo-sensor` that serves `/dev/demo_sensor`
 (read returns a simulated reading; devctl sets the rate and returns statistics), an unchanged client tool, and
-standard utilities (`cat`, `ls`, `dd`). Later on a Raspberry Pi 5: a real I2C device and the standard I2C tools.
+standard utilities (`cat`, `ls`, `dd`). QEMU only: the Raspberry Pi 5 demo is skipped (decided 2026-11-20).
 
 ## 10. Testing
 
