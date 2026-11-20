@@ -3,7 +3,7 @@ ARCH   ?= gcc_ntox86_64
 CC      = qcc -V$(ARCH)
 CFLAGS  = -std=gnu17 -Wall -Wextra -Werror -O2 -g
 OUT    ?= ../build/spike
-PROGS   = proxy exporter demo_dev demo_client ability_probe readdir_probe
+PROGS   = proxy exporter demo_dev demo_client ability_probe readdir_probe tls_probe
 
 all: $(addprefix $(OUT)/,$(PROGS))
 
@@ -32,3 +32,6 @@ clean:
 
 $(OUT)/readdir_probe: readdir_probe.c | $(OUT)
 	$(CC) $(CFLAGS) -o $@ readdir_probe.c
+
+$(OUT)/tls_probe: tls_probe.c | $(OUT)
+	$(CC) $(CFLAGS) -o $@ tls_probe.c -lssl -lcrypto -lsocket

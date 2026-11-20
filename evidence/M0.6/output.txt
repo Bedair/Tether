@@ -1,0 +1,114 @@
+
+$ date -Is
+2026-11-20T19:40:08+01:00
+[exit 0]
+
+$ scripts/spike_deploy.sh $(scripts/qemu_b.sh ip)
+deployed spike to 192.168.122.147
+[exit 0]
+
+$ scripts/spike_deploy.sh
+deployed spike to 192.168.122.146
+[exit 0]
+
+$ source ~/qnx800/qnxsdp-env.sh >/dev/null; ntox86_64-readelf -d build/spike/tls_probe | grep NEEDED
+ 0x0000000000000001 (NEEDED)             Shared library: [libssl.so.3]
+ 0x0000000000000001 (NEEDED)             Shared library: [libcrypto.so.3]
+ 0x0000000000000001 (NEEDED)             Shared library: [libsocket.so.4]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: [libgcc_s.so.1]
+[exit 0]
+
+$ date -u +%T; ssh $SSH_OPTS qnxuser@192.168.122.146 'toybox date -u +%T'; ssh $SSH_OPTS qnxuser@192.168.122.147 'toybox date -u +%T'   # clocks: host, A, B
+18:40:11
+18:40:14
+18:40:29
+[exit 0]
+
+$ SCRATCH=/tmp/claude-1000/-home-bedair-workspace-Tether/58696a00-e29a-4268-9161-db80433d57f9/scratchpad spike/tests/m06_host.sh
+== OpenSSL versions
+SDK headers: # define OPENSSL_VERSION_TEXT "OpenSSL 3.0.22 25 Aug 2026"
+libcrypto.so.3
+libssl.so.3
+A: OpenSSL 3.0.20 7 Apr 2026 (Library: OpenSSL 3.6.3 9 Jun 2026)
+-rwxr-xr-x  1 root root 4376160 2026-08-11 18:45 /usr/lib/libcrypto.so.3
+-r-xr-xr-x  1 root root  904936 2026-09-02 22:25 /usr/lib/libssl.so.3
+B: OpenSSL 3.0.20 7 Apr 2026 (Library: OpenSSL 3.6.3 9 Jun 2026)
+TLS_AES_256_GCM_SHA384:TLS_CHACHA20_POLY1305_SHA256:TLS_AES_128_GCM_SHA256
+== node keys (generated on each node; private keys never leave it)
+-rw-r--r-- 1 qnxuser qnxuser 489 2026-11-20 18:39 qnxqemu-a.crt
+-rw------- 1 qnxuser qnxuser 119 2026-11-20 18:39 qnxqemu-a.key
+-rw-r--r-- 1 qnxuser qnxuser 477 2026-11-20 18:39 rogue.crt
+-rw------- 1 qnxuser qnxuser 119 2026-11-20 18:39 rogue.key
+-rw-r--r-- 1 qnxuser qnxuser 489 2026-11-20 18:39 qnxqemu-b.crt
+-rw------- 1 qnxuser qnxuser 119 2026-11-20 18:39 qnxqemu-b.key
+A  sha256:17:96:BE:5F:7E:08:20:32:20:83:EC:04:D0:9D:76:9E:F8:D3:D8:71:24:AB:BE:BF:EE:BE:3D:C3:99:3F:8F:67
+B  sha256:30:A9:68:B3:F8:A0:30:6F:6B:AF:64:56:4E:0F:22:3B:DF:4E:7A:41:54:49:E6:29:AA:37:14:17:01:41:94:2C
+rogue sha256:BE:FB:BB:98:16:32:4A:46:B2:2D:35:E6:D4:DC:C9:DC:37:D4:99:D8:B0:FF:DA:EB:67:9A:2B:4D:75:8B:89:29
+subject=CN = qnxqemu-a
+notBefore=Nov 20 18:39:19 2026 GMT
+notAfter=Nov 20 18:39:19 2027 GMT
+            Public Key Algorithm: ED25519
+== 1. mutual TLS 1.3 with pinned fingerprints
+--- A <-> B, both pinned
+[client on A]
+OpenSSL runtime: OpenSSL 3.6.3 9 Jun 2026 (built with headers OpenSSL 3.0.22 25 Aug 2026)
+client: handshake OK, TLSv1.3, cipher TLS_AES_256_GCM_SHA384, peer CN=qnxqemu-b sha256:30:A9:68:B3:F8:A0:30:6F:6B:AF:64:56:4E:0F:22:3B:DF:4E:7A:41:54:49:E6:29:AA:37:14:17:01:41:94:2C, verify=ok
+client: received 'pong: ping over mutual TLS'
+[server on B]
+OpenSSL runtime: OpenSSL 3.6.3 9 Jun 2026 (built with headers OpenSSL 3.0.22 25 Aug 2026)
+server: listening on 7760
+server: handshake OK, TLSv1.3, cipher TLS_AES_256_GCM_SHA384, peer CN=qnxqemu-a sha256:17:96:BE:5F:7E:08:20:32:20:83:EC:04:D0:9D:76:9E:F8:D3:D8:71:24:AB:BE:BF:EE:BE:3D:C3:99:3F:8F:67, verify=ok
+server: echoed 'ping over mutual TLS'
+PASS: TLS 1.3 handshake, each side sees the other's pinned certificate, data round trip
+== 2. unknown client certificate (rogue key on A)
+--- rogue client
+[client on A]
+client: first read (server verdict on our certificate) failed
+  error:0A000412:SSL routines::ssl/tls alert bad certificate
+OpenSSL runtime: OpenSSL 3.6.3 9 Jun 2026 (built with headers OpenSSL 3.0.22 25 Aug 2026)
+client: handshake OK, TLSv1.3, cipher TLS_AES_256_GCM_SHA384, peer CN=qnxqemu-b sha256:30:A9:68:B3:F8:A0:30:6F:6B:AF:64:56:4E:0F:22:3B:DF:4E:7A:41:54:49:E6:29:AA:37:14:17:01:41:94:2C, verify=ok
+client: REFUSED by server after handshake
+[server on B]
+OpenSSL runtime: OpenSSL 3.6.3 9 Jun 2026 (built with headers OpenSSL 3.0.22 25 Aug 2026)
+server: listening on 7760
+peer certificate REJECTED: fingerprint sha256:BE:FB:BB:98:16:32:4A:46:B2:2D:35:E6:D4:DC:C9:DC:37:D4:99:D8:B0:FF:DA:EB:67:9A:2B:4D:75:8B:89:29 is not the pinned sha256:17:96:BE:5F:7E:08:20:32:20:83:EC:04:D0:9D:76:9E:F8:D3:D8:71:24:AB:BE:BF:EE:BE:3D:C3:99:3F:8F:67
+server: TLS handshake failed
+  error:0A000086:SSL routines::certificate verify failed
+server: handshake REFUSED
+PASS: server refuses a certificate it has not pinned
+== 3. client pins the wrong server fingerprint
+--- wrong pin on client
+[client on A]
+peer certificate REJECTED: fingerprint sha256:30:A9:68:B3:F8:A0:30:6F:6B:AF:64:56:4E:0F:22:3B:DF:4E:7A:41:54:49:E6:29:AA:37:14:17:01:41:94:2C is not the pinned sha256:BE:FB:BB:98:16:32:4A:46:B2:2D:35:E6:D4:DC:C9:DC:37:D4:99:D8:B0:FF:DA:EB:67:9A:2B:4D:75:8B:89:29
+client: TLS handshake failed
+  error:0A000086:SSL routines::certificate verify failed
+OpenSSL runtime: OpenSSL 3.6.3 9 Jun 2026 (built with headers OpenSSL 3.0.22 25 Aug 2026)
+client: handshake REFUSED
+[server on B]
+OpenSSL runtime: OpenSSL 3.6.3 9 Jun 2026 (built with headers OpenSSL 3.0.22 25 Aug 2026)
+server: listening on 7760
+server: TLS handshake failed
+  error:0A000412:SSL routines::ssl/tls alert bad certificate
+server: handshake REFUSED
+PASS: client refuses a server whose fingerprint does not match
+== 4. TLS 1.2 client
+--- TLS 1.2 only client
+[client on A]
+client: TLS handshake failed
+  error:0A00042E:SSL routines::tlsv1 alert protocol version
+OpenSSL runtime: OpenSSL 3.6.3 9 Jun 2026 (built with headers OpenSSL 3.0.22 25 Aug 2026)
+client: handshake REFUSED
+[server on B]
+OpenSSL runtime: OpenSSL 3.6.3 9 Jun 2026 (built with headers OpenSSL 3.0.22 25 Aug 2026)
+server: listening on 7760
+server: TLS handshake failed
+  error:0A000102:SSL routines::unsupported protocol
+server: handshake REFUSED
+PASS: server accepts TLS 1.3 only
+== 5. key files
+-rw------- /data/home/qnxuser/tether-keys/qnxqemu-a.key
+-rw------- /data/home/qnxuser/tether-keys/rogue.key
+PASS: private key mode 0600
+== result: 0 failure(s)
+[exit 0]
