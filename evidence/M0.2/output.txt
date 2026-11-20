@@ -1,0 +1,78 @@
+
+$ date -Is
+2026-11-20T19:24:22+01:00
+[exit 0]
+
+$ ssh $SSH_OPTS qnxuser@192.168.122.146 'uname -a'
+QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+[exit 0]
+
+$ scripts/spike_deploy.sh
+deployed spike to 192.168.122.146
+[exit 0]
+
+$ scp -q $SSH_OPTS spike/tests/m02_target.sh qnxuser@192.168.122.146:spike/tests/ && echo copied
+copied
+[exit 0]
+
+$ scripts/spike_start_a.sh
+demo_dev: serving /dev/spike_demo mode 666 delay 0 ms
+demo_dev: serving /dev/spike_slow mode 666 delay 3000 ms
+[proxy 2835075] attached /net/local (backend local, deadline 2000 ms, uid 1000)
+[exit 0]
+
+$ ssh $SSH_OPTS qnxuser@192.168.122.146 'sh spike/tests/m02_target.sh'
+== proxy process (uid after privilege drop)
+ 6627360 proxy                    1000
+== 1. ls /net/local/dev equals ls /dev
+57
+PASS: ls /net/local/dev lists the same 57 entries as ls /dev
+== 2. head -c 16 /net/local/dev/zero | od
+ 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+PASS: 16 zero bytes
+== 3. combined message: ls -l (open/stat) through the proxy
+crw-rw-rw-  1 root root 1,   6 2026-11-20 18:24 /dev/zero
+crw-rw-rw-  1 root root 1,   6 2026-11-20 18:24 /dev/zero
+PASS: ls -l /net/local/dev/zero matches ls -l /dev/zero
+-rwxr-xr-x  1 1000 1000 135888 2026-11-20 18:24 /data/home/qnxuser/spike/proxy
+-rwxr-xr-x  1 1000 1000 135888 2026-11-20 18:24 /data/home/qnxuser/spike/proxy
+PASS: ls -l of a regular file matches
+== 4. devctl round trips on the demo device
+echo: sent='hello-qnx' got='HELLO-QNX' ret_val=9
+PASS: DIOTF devctl (echo) returns transformed data and ret_val
+devctl SET_RATE 25: ok
+PASS: DIOT devctl (set rate)
+stats: reads=0 devctls=3 rate_hz=25 last=0
+PASS: DIOF devctl (stats) sees the rate set through the proxy
+PASS: direct access agrees
+devctl 20000 bytes: Arg list too long
+PASS: devctl over 16 KB refused (E2BIG)
+== 5. unchanged tools: cat, dd, write
+reading=20.37 rate_hz=25 seq=1
+PASS: cat /net/local/dev/spike_demo
+dd read 1048576 bytes
+PASS: dd 1 MiB in 64 KiB reads
+PASS: write through the proxy lands in the local file
+== 6. 20 concurrent cat clients
+completed ok: 20/20
+PASS: 20 concurrent cat clients all complete
+== 7. a slow request does not block a fast one
+fast cat took 83 ms (includes ~2 python3 timer startups) while the slow read (3 s device, 2 s deadline) is held
+slow cat finished after 2136 ms: cat: /net/local/dev/spike_slow: Connection timed out
+PASS: fast request served in 83 ms (< 500 ms)
+PASS: slow request answered at the 2 s deadline with ETIMEDOUT
+== 8. no leaks after the tests
+[proxy 2842988] stats: live_ocbs=0 jobs_in_use=0 total_jobs=167 replied_by_worker=165 by_deadline=1 by_unblock=0 late_results=1 busy_rejects=0
+[proxy 2842990] stats: local backend open handles=0
+PASS: no live OCBs or jobs left
+PASS: no backend handles left
+== result: 0 failure(s)
+[exit 0]
+
+$ ssh $SSH_OPTS qnxuser@192.168.122.146 'cat spike/proxy.log | grep -v "request [0-9]*:" | tail -5'
+
+
+[proxy 2839321] deadline: request 195 answered ETIMEDOUT
+[proxy 2842988] stats: live_ocbs=0 jobs_in_use=0 total_jobs=167 replied_by_worker=165 by_deadline=1 by_unblock=0 late_results=1 busy_rejects=0
+[proxy 2842990] stats: local backend open handles=0
+[exit 0]

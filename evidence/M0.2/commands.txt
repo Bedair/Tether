@@ -1,0 +1,7 @@
+date -Is
+ssh $SSH_OPTS qnxuser@192.168.122.146 'uname -a'
+scripts/spike_deploy.sh
+scp -q $SSH_OPTS spike/tests/m02_target.sh qnxuser@192.168.122.146:spike/tests/ && echo copied
+scripts/spike_start_a.sh
+ssh $SSH_OPTS qnxuser@192.168.122.146 'sh spike/tests/m02_target.sh'
+ssh $SSH_OPTS qnxuser@192.168.122.146 'cat spike/proxy.log | grep -v "request [0-9]*:" | tail -5'

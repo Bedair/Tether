@@ -1,0 +1,110 @@
+
+$ date -Is
+2026-11-20T19:02:56+01:00
+[exit 0]
+
+$ uname -a   # host
+Linux DESKTOP-GPVA8HU 6.18.58.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Tue Oct 27 00:24:11 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+[exit 0]
+
+$ source ~/qnx800/qnxsdp-env.sh >/dev/null; echo QNX_HOST=$QNX_HOST; echo QNX_TARGET=$QNX_TARGET
+QNX_HOST=/home/bedair/qnx800/host/linux/x86_64
+QNX_TARGET=/home/bedair/qnx800/target/qnx
+[exit 0]
+
+$ source ~/qnx800/qnxsdp-env.sh >/dev/null; qcc -V 2>&1; ntox86_64-gcc --version | head -1
+cc: targets available in /home/bedair/qnx800/host/linux/x86_64/etc/qcc:
+	12.2.0,gcc_ntox86_64_gpp
+	12.2.0,gcc_ntoaarch64le_cxx
+	12.2.0,gcc_ntoaarch64le_gpp
+	12.2.0,gcc_ntox86_64	(default)
+	12.2.0,gcc_ntox86_64_cxx
+	12.2.0,gcc_ntoaarch64le
+ntox86_64-gcc (QNX8.0.0-ra7e8d3cd2255b7b0fd7ed75b5fd7082edd813c9d-1008) 12.2.0
+[exit 0]
+
+$ qemu-system-x86_64 --version; ls -l /dev/kvm
+QEMU emulator version 10.1.2
+Copyright (c) 2003-2025 Fabrice Bellard and the QEMU Project developers
+crw-rw---- 1 root kvm 10, 232 Nov 20 18:37 /dev/kvm
+[exit 0]
+
+$ source ~/qnx800/qnxsdp-env.sh >/dev/null; cd ~/qnx800/images/qemu/qemu && mkqnximage --options 2>&1 | head -40
+Target type: qemu
+Architecture: x86_64
+Security: no
+Repositories:
+    
+    /fonts/build/stage
+    
+    /nto
+    /nto/
+    
+    /stage/nto
+    /stage/nto/
+    
+    /home/bedair/qnx800/target/qnx
+
+Options with default values:
+
+--aarch64-version='8'
+--ablelock='yes'
+--arch='x86_64'
+--aslr='yes'
+--assumed-ip='none'
+--boot-mode='default'
+--build='all'
+--certicom='no'
+--copy='all'
+--copy-dest='none'
+--cryptodev='no'
+--graphics='no'
+--guest='none'
+--io-sock-diag='no'
+--ip='dhcp'
+--nfs='no'
+--part-sizes='full'
+--pathtrust='no'
+--perl='no'
+--pkcs11='no'
+--policy='none'
+--proc='no'
+--python='no'
+[exit 0]
+
+$ grep -E "^OPT_(ARCH|CPU|RAM|IP|HOSTNAME|ROOT|USERS|GRAPHICS|SECPOL|MACADDR)=" ~/qnx800/images/qemu/qemu/output/options
+OPT_ARCH='x86_64'
+OPT_CPU='4'
+OPT_GRAPHICS='no'
+OPT_HOSTNAME='qnxqemu'
+OPT_IP='dhcp'
+OPT_MACADDR='52:54:00:cf:bf:ed'
+OPT_RAM='4G'
+OPT_ROOT='no'
+OPT_SECPOL='no'
+OPT_USERS='root:qnxuser:user1:user2:user3:user4:user5:user6'
+[exit 0]
+
+$ tmux ls; ps -o pid,args -p $(cat ~/qnx800/images/qemu/qemu/output/qemu.pid) | cut -c1-400
+qnxqemu: 1 windows (created Fri Nov 20 18:37:09 2026)
+    PID COMMAND
+   1211 qemu-system-x86_64 -smp 4 --enable-kvm --cpu host -m 4G -drive file=output/disk-qemu.vmdk,if=ide,id=drv0 -netdev bridge,br=virbr0,id=net0 -device virtio-net-pci,netdev=net0,mac=52:54:00:cf:bf:ed -pidfile output/qemu.pid -nographic -kernel output/ifs.bin -serial mon:stdio -object rng-random,filename=/dev/urandom,id=rng0 -device virtio-rng-pci,rng=rng0 -nographic -smp 8 -vga none -device vir
+[exit 0]
+
+$ source ~/qnx800/qnxsdp-env.sh >/dev/null; cd ~/qnx800/images/qemu/qemu && mkqnximage --getip
+192.168.122.146
+[exit 0]
+
+$ ssh $SSH_OPTS qnxuser@192.168.122.146 'uname -a; id; toybox date 2>/dev/null || true'
+QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+uid=1000(qnxuser) gid=1000(qnxuser) groups=1000(qnxuser),27(sudo),2001(abuild),36(screen),521(sensor)
+Fri Nov 20 18:02:57 UTC 2026
+[exit 0]
+
+$ source ~/qnx800/qnxsdp-env.sh >/dev/null; qcc -Vgcc_ntox86_64 -std=c17 -Wall -Wextra -Werror -o build/smoke/hello spike/smoke/hello.c && file build/smoke/hello
+build/smoke/hello: ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /usr/lib/ldqnx-64.so.2, BuildID[md5/uuid]=98e80b67f73aa508e69a0441ec8866c5, with debug_info, not stripped
+[exit 0]
+
+$ scp -q $SSH_OPTS build/smoke/hello qnxuser@192.168.122.146:/data/home/qnxuser/hello && ssh $SSH_OPTS qnxuser@192.168.122.146 /data/home/qnxuser/hello
+hello from QNX 8.0.0 2026/06/05-16:26:03EDT x86pc
+[exit 0]

@@ -1,0 +1,12 @@
+date -Is
+uname -a   # host
+source ~/qnx800/qnxsdp-env.sh >/dev/null; echo QNX_HOST=$QNX_HOST; echo QNX_TARGET=$QNX_TARGET
+source ~/qnx800/qnxsdp-env.sh >/dev/null; qcc -V 2>&1; ntox86_64-gcc --version | head -1
+qemu-system-x86_64 --version; ls -l /dev/kvm
+source ~/qnx800/qnxsdp-env.sh >/dev/null; cd ~/qnx800/images/qemu/qemu && mkqnximage --options 2>&1 | head -40
+grep -E "^OPT_(ARCH|CPU|RAM|IP|HOSTNAME|ROOT|USERS|GRAPHICS|SECPOL|MACADDR)=" ~/qnx800/images/qemu/qemu/output/options
+tmux ls; ps -o pid,args -p $(cat ~/qnx800/images/qemu/qemu/output/qemu.pid) | cut -c1-400
+source ~/qnx800/qnxsdp-env.sh >/dev/null; cd ~/qnx800/images/qemu/qemu && mkqnximage --getip
+ssh $SSH_OPTS qnxuser@192.168.122.146 'uname -a; id; toybox date 2>/dev/null || true'
+source ~/qnx800/qnxsdp-env.sh >/dev/null; qcc -Vgcc_ntox86_64 -std=c17 -Wall -Wextra -Werror -o build/smoke/hello spike/smoke/hello.c && file build/smoke/hello
+scp -q $SSH_OPTS build/smoke/hello qnxuser@192.168.122.146:/data/home/qnxuser/hello && ssh $SSH_OPTS qnxuser@192.168.122.146 /data/home/qnxuser/hello

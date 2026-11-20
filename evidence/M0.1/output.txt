@@ -1,0 +1,44 @@
+
+$ date -Is
+2026-11-20T19:04:52+01:00
+[exit 0]
+
+$ ssh $SSH_OPTS qnxuser@192.168.122.146 'uname -a; id'
+QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+uid=1000(qnxuser) gid=1000(qnxuser) groups=1000(qnxuser),27(sudo),2001(abuild),36(screen),521(sensor)
+[exit 0]
+
+$ source ~/qnx800/qnxsdp-env.sh >/dev/null; qcc -Vgcc_ntox86_64 -std=gnu17 -Wall -Wextra -Werror -o build/spike/ability_probe spike/ability_probe.c && echo built
+built
+[exit 0]
+
+$ scp -q $SSH_OPTS build/spike/ability_probe qnxuser@192.168.122.146:/data/home/qnxuser/
+[exit 0]
+
+$ ssh $SSH_OPTS qnxuser@192.168.122.146 './ability_probe /net/probe'   # 1. plain qnxuser
+uid=1000 euid=1000
+resmgr_attach(/net/probe, _RESMGR_FLAG_DIR) FAILED: errno=1 (Operation not permitted)
+[exit 2]
+
+$ ssh $SSH_OPTS qnxuser@192.168.122.146 'on -A nonroot,allow,pathspace ./ability_probe /net/probe'   # 2. qnxuser tries to grant itself
+unable to apply requested abilities: Operation not permitted
+[exit 255]
+
+$ ssh $SSH_OPTS qnxuser@192.168.122.146 'sudo -n -l | tail -4'   # 3. qnxuser has passwordless sudo
+    (ALL : ALL) ALL
+    (ALL : ALL) NOPASSWD: ALL
+    (ALL) NOPASSWD: /usr/bin/shutdown -S reboot
+    (ALL) NOPASSWD: /usr/bin/shutdown -S system
+[exit 0]
+
+$ ssh $SSH_OPTS qnxuser@192.168.122.146 'sudo -n ./ability_probe /net/probe'   # 4. root
+uid=0 euid=0
+resmgr_attach(/net/probe, _RESMGR_FLAG_DIR) OK id=0
+detached
+[exit 0]
+
+$ ssh $SSH_OPTS qnxuser@192.168.122.146 'sudo -n on -u qnxuser -A nonroot,allow,pathspace ./ability_probe /net/probe'   # 5. uid 1000 with only PATHSPACE added
+uid=1000 euid=1000
+resmgr_attach(/net/probe, _RESMGR_FLAG_DIR) OK id=0
+detached
+[exit 0]

@@ -1,0 +1,9 @@
+date -Is
+ssh $SSH_OPTS qnxuser@192.168.122.146 'uname -a; id'
+source ~/qnx800/qnxsdp-env.sh >/dev/null; qcc -Vgcc_ntox86_64 -std=gnu17 -Wall -Wextra -Werror -o build/spike/ability_probe spike/ability_probe.c && echo built
+scp -q $SSH_OPTS build/spike/ability_probe qnxuser@192.168.122.146:/data/home/qnxuser/
+ssh $SSH_OPTS qnxuser@192.168.122.146 './ability_probe /net/probe'   # 1. plain qnxuser
+ssh $SSH_OPTS qnxuser@192.168.122.146 'on -A nonroot,allow,pathspace ./ability_probe /net/probe'   # 2. qnxuser tries to grant itself
+ssh $SSH_OPTS qnxuser@192.168.122.146 'sudo -n -l | tail -4'   # 3. qnxuser has passwordless sudo
+ssh $SSH_OPTS qnxuser@192.168.122.146 'sudo -n ./ability_probe /net/probe'   # 4. root
+ssh $SSH_OPTS qnxuser@192.168.122.146 'sudo -n on -u qnxuser -A nonroot,allow,pathspace ./ability_probe /net/probe'   # 5. uid 1000 with only PATHSPACE added
