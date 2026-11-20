@@ -1,0 +1,117 @@
+
+$ date -Is
+2026-11-20T19:32:54+01:00
+[exit 0]
+
+$ cat scripts/qemu_b.sh | sed -n "1,30p"
+#!/bin/bash
+# Node B: a second QEMU instance of the QNX 8.0 quick-start image, on the same bridge as node A.
+# Runtime folder ~/qnx800/images/qemu-b/qemu (an unpacked copy of the quick-start tarball, own disk).
+# No image rebuild and no host sudo: the setuid qemu-bridge-helper attaches it to virbr0.
+#   scripts/qemu_b.sh start   boot in tmux session qnxqemu-b
+#   scripts/qemu_b.sh stop    stop the VM
+#   scripts/qemu_b.sh ip      print B's DHCP address (looked up by MAC in the libvirt lease file)
+set -eu
+DIR=${QEMU_B_DIR:-$HOME/qnx800/images/qemu-b/qemu}
+MAC=52:54:00:cf:bf:ee            # A uses ...:ed; the tarball default would collide with A
+SESSION=qnxqemu-b
+LEASES=/var/lib/libvirt/dnsmasq/virbr0.status
+
+case "${1:-}" in
+start)
+    if tmux has-session -t "$SESSION" 2>/dev/null; then
+        echo "node B already running (tmux session $SESSION)"; exit 0
+    fi
+    [ -f "$DIR/output/disk-qemu.vmdk" ] || { echo "no image in $DIR (unpack the quick-start tarball there)"; exit 1; }
+    tmux new -s "$SESSION" -d "cd '$DIR' && qemu-system-x86_64 -smp 2 --enable-kvm --cpu host -m 2G \
+        -drive file=output/disk-qemu.vmdk,if=ide,id=drv0 \
+        -netdev bridge,br=virbr0,id=net0 -device virtio-net-pci,netdev=net0,mac=$MAC \
+        -pidfile output/qemu.pid -nographic -serial mon:stdio -vga none \
+        -kernel output/ifs.bin \
+        -object rng-random,filename=/dev/urandom,id=rng0 -device virtio-rng-pci,rng=rng0"
+    echo "node B starting in tmux session $SESSION (console: tmux attach -t $SESSION, exit with Ctrl-a x)"
+    ;;
+stop)
+    if [ -f "$DIR/output/qemu.pid" ] && kill "$(cat "$DIR/output/qemu.pid")" 2>/dev/null; then
+        echo "node B stopped"
+[exit 0]
+
+$ tmux ls
+qnxqemu: 1 windows (created Fri Nov 20 18:37:09 2026)
+qnxqemu-b: 1 windows (created Fri Nov 20 19:28:24 2026)
+[exit 0]
+
+$ ps -o pid,args -p $(cat ~/qnx800/images/qemu-b/qemu/output/qemu.pid) | cut -c1-300
+    PID COMMAND
+   5096 qemu-system-x86_64 -smp 2 --enable-kvm --cpu host -m 2G -drive file=output/disk-qemu.vmdk,if=ide,id=drv0 -netdev bridge,br=virbr0,id=net0 -device virtio-net-pci,netdev=net0,mac=52:54:00:cf:bf:ee -pidfile output/qemu.pid -nographic -serial mon:stdio -vga none -kernel output/ifs.bin -object rn
+[exit 0]
+
+$ cat /var/lib/libvirt/dnsmasq/virbr0.status
+[
+  {
+    "ip-address": "192.168.122.146",
+    "mac-address": "52:54:00:cf:bf:ed",
+    "client-id": "ff:00:cf:bf:ed:00:01:00:01:32:93:35:01:52:54:00:cf:bf:ed",
+    "expiry-time": 1795201639
+  },
+  {
+    "ip-address": "192.168.122.147",
+    "mac-address": "52:54:00:cf:bf:ee",
+    "client-id": "ff:00:cf:bf:ee:00:01:00:01:32:93:4d:cb:52:54:00:cf:bf:ee",
+    "expiry-time": 1795202912
+  }
+]
+[exit 0]
+
+$ scripts/qemu_b.sh ip; cd ~/qnx800/images/qemu/qemu && source ~/qnx800/qnxsdp-env.sh >/dev/null && mkqnximage --getip
+192.168.122.147
+192.168.122.146
+[exit 0]
+
+$ ssh $SSH_OPTS qnxuser@192.168.122.146 'uname -a; ifconfig vtnet0 | grep inet'
+QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+	inet6 fe80::5054:ff:fecf:bfed%vtnet0 prefixlen 64 scopeid 0x5
+	inet 192.168.122.146 netmask 0xffffff00 broadcast 192.168.122.255
+[exit 0]
+
+$ ssh $SSH_OPTS qnxuser@192.168.122.147 'uname -a; ifconfig vtnet0 | grep inet'
+QNX qnxqemu-b 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+	inet6 fe80::5054:ff:fecf:bfee%vtnet0 prefixlen 64 scopeid 0x5
+	inet 192.168.122.147 netmask 0xffffff00 broadcast 192.168.122.255
+[exit 0]
+
+$ ssh $SSH_OPTS qnxuser@192.168.122.146 'ping -c 3 192.168.122.147'
+PING 192.168.122.147 (192.168.122.147): 56 data bytes
+64 bytes from 192.168.122.147: icmp_seq=0 ttl=64 time=1.066 ms
+64 bytes from 192.168.122.147: icmp_seq=1 ttl=64 time=1.385 ms
+64 bytes from 192.168.122.147: icmp_seq=2 ttl=64 time=1.421 ms
+
+--- 192.168.122.147 ping statistics ---
+3 packets transmitted, 3 packets received, 0.0% packet loss
+round-trip min/avg/max/stddev = 1.066/1.290/1.421/0.159 ms
+[exit 0]
+
+$ ssh $SSH_OPTS qnxuser@192.168.122.147 'ping -c 3 192.168.122.146'
+PING 192.168.122.146 (192.168.122.146): 56 data bytes
+64 bytes from 192.168.122.146: icmp_seq=0 ttl=64 time=1.363 ms
+64 bytes from 192.168.122.146: icmp_seq=1 ttl=64 time=1.674 ms
+64 bytes from 192.168.122.146: icmp_seq=2 ttl=64 time=1.017 ms
+
+--- 192.168.122.146 ping statistics ---
+3 packets transmitted, 3 packets received, 0.0% packet loss
+round-trip min/avg/max/stddev = 1.017/1.351/1.674/0.268 ms
+[exit 0]
+
+$ scp -q $SSH_OPTS spike/tests/tcp_echo.py qnxuser@192.168.122.146:spike/tests/ && scp -q $SSH_OPTS spike/tests/tcp_echo.py qnxuser@192.168.122.147: && echo copied
+copied
+[exit 0]
+
+$ ssh $SSH_OPTS qnxuser@192.168.122.147 'python3 tcp_echo.py server 7756' & sleep 2; ssh $SSH_OPTS qnxuser@192.168.122.146 'python3 spike/tests/tcp_echo.py client 192.168.122.147 7756'; wait
+served 192.168.122.146
+echo from qnxqemu-b: hello from qnxqemu | round trip incl. connect: 105.63 ms
+[exit 0]
+
+$ ssh $SSH_OPTS qnxuser@192.168.122.146 'python3 spike/tests/tcp_echo.py server 7756' & sleep 2; ssh $SSH_OPTS qnxuser@192.168.122.147 'python3 tcp_echo.py client 192.168.122.146 7756'; wait
+served 192.168.122.147
+echo from qnxqemu: hello from qnxqemu-b | round trip incl. connect: 71.72 ms
+[exit 0]

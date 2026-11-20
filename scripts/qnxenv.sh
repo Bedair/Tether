@@ -8,3 +8,8 @@ ta() { ssh $SSH_OPTS "qnxuser@$TA_IP" "$@"; }
 ta_put() { scp -q $SSH_OPTS "$@" "qnxuser@$TA_IP:/data/home/qnxuser/"; }
 export TA_IP SSH_OPTS
 export -f ta ta_put
+# Node B (scripts/qemu_b.sh): same key, same known_hosts (the image copy has the same host key).
+TB_IP=${TB_IP:-$("$(dirname "${BASH_SOURCE[0]}")/qemu_b.sh" ip 2>/dev/null)}
+tb() { ssh $SSH_OPTS "qnxuser@$TB_IP" "$@"; }
+export TB_IP
+export -f tb

@@ -1,0 +1,18 @@
+date -Is
+cat scripts/qemu_b.sh | sed -n "1,30p"
+tmux ls
+ps -o pid,args -p $(cat ~/qnx800/images/qemu-b/qemu/output/qemu.pid) | cut -c1-300
+cat /var/lib/libvirt/dnsmasq/virbr0.status
+scripts/qemu_b.sh ip; cd ~/qnx800/images/qemu/qemu && source ~/qnx800/qnxsdp-env.sh >/dev/null && mkqnximage --getip
+ssh $SSH_OPTS qnxuser@192.168.122.146 'uname -a; ifconfig vtnet0 | grep inet'
+ssh $SSH_OPTS qnxuser@192.168.122.147 'uname -a; ifconfig vtnet0 | grep inet'
+ssh $SSH_OPTS qnxuser@192.168.122.146 'ping -c 3 192.168.122.147'
+ssh $SSH_OPTS qnxuser@192.168.122.147 'ping -c 3 192.168.122.146'
+scp -q $SSH_OPTS spike/tests/tcp_echo.py qnxuser@192.168.122.146:spike/tests/ && scp -q $SSH_OPTS spike/tests/tcp_echo.py qnxuser@192.168.122.147: && echo copied
+ssh $SSH_OPTS qnxuser@192.168.122.147 'python3 tcp_echo.py server 7756' & sleep 2; ssh $SSH_OPTS qnxuser@192.168.122.146 'python3 spike/tests/tcp_echo.py client 192.168.122.147 7756'; wait
+ssh $SSH_OPTS qnxuser@192.168.122.146 'python3 spike/tests/tcp_echo.py server 7756' & sleep 2; ssh $SSH_OPTS qnxuser@192.168.122.147 'python3 tcp_echo.py client 192.168.122.146 7756'; wait
+# Manual step (not scriptable, done once on 2026-11-20): install the public key for qnxuser on node B
+# through B's serial console (tmux session qnxqemu-b), logged in with the documented quick-start default
+# password; the command typed was:
+#   mkdir -p ~/.ssh && chmod 700 ~/.ssh && echo '<contents of ~/.ssh/qnx_qemu_ed25519.pub>' >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys
+# Runtime-only hostname so the two nodes can be told apart: ssh ... qnxuser@<B> 'sudo -n hostname qnxqemu-b'

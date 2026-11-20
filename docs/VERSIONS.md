@@ -49,4 +49,16 @@ Written from real checks on 2026-11-20. Evidence: `evidence/00-smoke/` (setup), 
 
 ## Target B (second QEMU node, M0.4)
 
-See the M0.4 section below once it is created.
+- Runtime folder `~/qnx800/images/qemu-b/qemu`: a second unpack of the same quick-start tarball
+  (`cat ../qemu/qnx_sdp8.0_qemu_quickstart_20260902.tar.gz.* | tar -xzf -` in `~/qnx800/images/qemu-b`), with
+  its own 48 GB disk. No image rebuild (approved by the human on 2026-11-20).
+- Start/stop/IP: `scripts/qemu_b.sh start|stop|ip`. It runs QEMU directly (2 CPUs, 2 GB, KVM) in tmux session
+  `qnxqemu-b` on `virbr0` with MAC `52:54:00:cf:bf:ee`. The tarball's default MAC equals A's, so
+  `mkqnximage --getip` in B's folder would report A's address; `scripts/qemu_b.sh ip` reads the libvirt lease
+  file `/var/lib/libvirt/dnsmasq/virbr0.status` by B's MAC instead. IP on 2026-11-20: 192.168.122.147.
+- SSH: same key and known_hosts file as A (the image copy has the same pregenerated host key). The public key
+  was installed once for `qnxuser` from B's serial console (documented quick-start default login).
+  Helper: `source scripts/qnxenv.sh` gives `tb <cmd>` and `$TB_IP`.
+- Hostname is `qnxqemu` from the image; after each boot run `tb 'sudo -n hostname qnxqemu-b'` (runtime only)
+  so the nodes can be told apart. `uname -a`: `QNX qnxqemu-b 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64`.
+- A and B reach each other over ICMP and TCP (evidence `evidence/M0.4/`).
