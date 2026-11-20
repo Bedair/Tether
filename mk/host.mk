@@ -6,7 +6,7 @@ OUT        = build/host
 CFLAGS     = -std=c17 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -Wpedantic -Wshadow -Wconversion \
              -O1 -g -fno-omit-frame-pointer -Isrc/tetherd
 SAN        = -fsanitize=address,undefined -fno-sanitize-recover=all
-CLANG     ?= $(HOME)/.local/llvm18/bin/clang
+CLANG     ?= $(HOME)/.local/llvm20/bin/clang
 UNIT_SRCS  = $(wildcard tests/unit/test_*.c)
 UNIT_BINS  = $(patsubst tests/unit/%.c,$(OUT)/%,$(UNIT_SRCS))
 FUZZ_SRCS  = $(wildcard fuzz/fuzz_*.c)

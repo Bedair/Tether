@@ -92,3 +92,13 @@ Format: date, decision, reason, alternatives considered.
   for the record).
 - 2026-11-20: `make docs-check` checks backticked repository paths and `make` targets in user-facing docs;
   planning/history docs (PLAN, PROJECT_SPEC, CONTEST_CHECKLIST, DECISIONS) name future files and are skipped.
+- 2026-11-20: Protocol v1 (docs/PROTOCOL.md): 20-byte big-endian header with a priority byte (for M5.3),
+  one IO type with six ops instead of one type per op, and fixed wire values for errno, open flags and stat
+  mode (QNX and Linux errno numbers differ). REPLY bodies depend on the request, so the client decodes them
+  with the request type it remembers by id. The decoder rejects bad paths (`..`, `.`, `//`, NUL) itself,
+  so the policy never sees them. Any framing error closes the connection. Alternatives rejected: raw
+  structs (layout-dependent, the M0 spike's risk); a self-describing encoding such as CBOR (more parser
+  surface to fuzz for no gain).
+- 2026-11-20: Fuzzing uses the official LLVM release tarball in `~/.local` (no host sudo). LLVM 18.1.8
+  needs `libtinfo.so.5`, which Ubuntu 24.04 lacks (symbol versions differ, so a symlink does not work);
+  switched to LLVM 20.1.8 (`LLVM-20.1.8-Linux-X64.tar.xz`).

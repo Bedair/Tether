@@ -10,7 +10,7 @@
 set -u
 cd "$(dirname "$0")/.." || exit 1
 FUZZ_SECONDS=${FUZZ_SECONDS:-20}
-CLANG=${CLANG:-$HOME/.local/llvm18/bin/clang}
+CLANG=${CLANG:-$HOME/.local/llvm20/bin/clang}
 mkdir -p build/host logs
 fail=0
 step() { echo "verify-host: == $*"; }

@@ -1,0 +1,19 @@
+
+$ make -s -f mk/host.mk unit
+unit: build/host/test_proto
+test_proto: 274 checks, 0 failed
+unit: 1 test program(s) passed
+[exit 0]
+
+$ build/host/fuzz_proto_replay fuzz/corpus/proto
+replay: 26 input(s), no crash
+[exit 0]
+
+$ scripts/with_qnx.sh sh -c "qcc -Vgcc_ntox86_64 -std=gnu17 -Wall -Wextra -Werror -c src/tetherd/proto.c -o /tmp/proto_x86.o && qcc -Vgcc_ntoaarch64le -std=gnu17 -Wall -Wextra -Werror -c src/tetherd/proto.c -o /tmp/proto_a64.o && file /tmp/proto_x86.o /tmp/proto_a64.o"
+/tmp/proto_x86.o: ELF 64-bit LSB relocatable, x86-64, version 1 (SYSV), not stripped
+/tmp/proto_a64.o: ELF 64-bit LSB relocatable, ARM aarch64, version 1 (SYSV), not stripped
+[exit 0]
+
+$ make docs-check
+docs-check: OK
+[exit 0]

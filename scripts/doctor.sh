@@ -48,10 +48,10 @@ for t in tmux python3 ssh scp; do
 done
 if command -v shellcheck >/dev/null; then ok "shellcheck $(shellcheck --version | sed -n 's/^version: //p')"; else
     fail "shellcheck not found (needed by make verify-host)" "pip install --user --break-system-packages shellcheck-py"; fi
-CLANG=${CLANG:-$HOME/.local/llvm18/bin/clang}
+CLANG=${CLANG:-$HOME/.local/llvm20/bin/clang}
 if [ -x "$CLANG" ]; then ok "clang for libFuzzer: $("$CLANG" --version | head -1)"; else
     warn "clang not found at $CLANG: make verify-host replays the fuzz corpus without coverage-guided fuzzing" \
-         "download the LLVM 18.1.8 release tarball into ~/.local/llvm18 (see docs/VERSIONS.md)"; fi
+         "download the LLVM 20.1.8 release tarball (LLVM-20.1.8-Linux-X64.tar.xz) into ~/.local/llvm20 (see docs/VERSIONS.md)"; fi
 
 # 4. Targets: reachable over SSH, QNX 8.0, clocks within 2 s of the host.
 if [ ! -f "$HOME/.ssh/qnx_qemu_ed25519" ]; then

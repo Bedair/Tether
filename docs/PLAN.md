@@ -49,7 +49,7 @@ re-verification. Fix it, re-run the check, and leave the tick to the reviewer.
 
 ## M2 Protocol and policy
 
-- [ ] [HOST] Protocol encoder/decoder with strict bounds; unit tests; `docs/PROTOCOL.md`.
+- [x] [HOST] Protocol encoder/decoder with strict bounds; unit tests; `docs/PROTOCOL.md`.
 - [ ] [HOST] Fuzz the decoder on the host for at least 30 minutes; fix every finding; commit the corpus and result.
 - [ ] [HOST] Policy parser and validator (`tether check-policy`) with actionable errors; 20 invalid fixtures.
 
