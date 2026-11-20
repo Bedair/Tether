@@ -3,5 +3,7 @@
 #define TETHER_CLI_H
 
 int cmd_check_policy(int argc, char **argv);
+int cmd_keygen(int argc, char **argv);
+int cmd_fingerprint(int argc, char **argv);
 
 #endif

@@ -12,17 +12,22 @@ CFLAGS  = -std=gnu17 -Wall -Wextra -Werror -O2 -g $(PORTABLE_INC) -Isrc/tether
 OUT     = build/$(ARCH)
 BIN     = $(OUT)/bin
 
-TETHER_SRCS = src/tether/main.c src/tether/check_policy.c
+TETHER_SRCS  = src/tether/main.c src/tether/check_policy.c src/tether/keygen.c
+TETHERD_SRCS = src/tetherd/main.c src/tetherd/proxy.c src/tetherd/exporter.c src/tetherd/log.c
+LIBS         = -lssl -lcrypto -lsocket
 
 .PHONY: all spike
-all: $(BIN)/tether spike
+all: $(BIN)/tether $(BIN)/tetherd spike
 	@echo "build: $(ARCH) -> $(BIN): $(notdir $(filter-out spike,$^))"
 
 $(BIN):
 	mkdir -p $@
 
-$(BIN)/tether: $(TETHER_SRCS) src/tether/cli.h $(PORTABLE_SRCS) $(PORTABLE_HDRS) | $(BIN)
-	$(CC) $(CFLAGS) -o $@ $(TETHER_SRCS) $(PORTABLE_SRCS)
+$(BIN)/tether: $(TETHER_SRCS) src/tether/cli.h $(PORTABLE_SRCS) $(PORTABLE_HDRS) $(NET_SRCS) $(NET_HDRS) | $(BIN)
+	$(CC) $(CFLAGS) -o $@ $(TETHER_SRCS) $(PORTABLE_SRCS) $(NET_SRCS) $(LIBS)
+
+$(BIN)/tetherd: $(TETHERD_SRCS) $(wildcard src/tetherd/*.h) $(PORTABLE_SRCS) $(NET_SRCS) | $(BIN)
+	$(CC) $(CFLAGS) -o $@ $(TETHERD_SRCS) $(PORTABLE_SRCS) $(NET_SRCS) $(LIBS)
 
 # M0 spike, kept for the record and as a regression of the M0 results.
 spike:

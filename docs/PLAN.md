@@ -55,7 +55,7 @@ re-verification. Fix it, re-run the check, and leave the tick to the reviewer.
 
 ## M3 Core proxy and exporter
 
-- [ ] [QNX] Proxy: directory attach per peer, all v1 operations, combined messages, deferred replies, deadlines.
+- [x] [QNX] Proxy: directory attach per peer, all v1 operations, combined messages, deferred replies, deadlines.
       Default start is non-root: `sudo on -u tether -A nonroot,allow,pathspace tetherd ...` (uid `tether`, only
       `PROCMGR_AID_PATHSPACE` added). Check: `pidin -p tetherd` shows a non-zero uid; attach works; a run
       without the ability fails with a clear message naming the fix. Error semantics (spec 4.1): the client's

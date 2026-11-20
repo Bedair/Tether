@@ -3,6 +3,7 @@
 #   build/<arch>/bin/*      -> ~/tether/bin/
 #   tests/qnx/target/*      -> ~/tether/tests/
 #   build/<arch>/spike/*    -> ~/spike/   (M0 spike, plus spike/tests/*.sh -> ~/spike/tests/)
+#   ~/tether/bin/*          -> /data/tether/bin/ (root-owned copy the daemon users can run)
 # Stops running Tether and spike processes on the node first. Files are staged and then renamed, so a
 # binary that is still running does not block the copy.
 # Usage: scripts/deploy.sh [ip...]
@@ -32,6 +33,10 @@ for ip in "$@"; do
     scp -q $SSH_OPTS spike/tests/*.sh spike/tests/*.py "qnxuser@$ip:spike/tests/"
     # shellcheck disable=SC2086
     ssh $SSH_OPTS "qnxuser@$ip" 'for d in bin tests; do for f in tether/.new/$d/*; do [ -e "$f" ] && mv -f "$f" tether/$d/; done; done
-        for f in spike/.new/*; do mv -f "$f" spike/; done; rm -rf tether/.new spike/.new'
+        for f in spike/.new/*; do mv -f "$f" spike/; done; rm -rf tether/.new spike/.new
+        # System copy for the daemon users (they cannot read the qnxuser home folder).
+        sudo -n mkdir -p /data/tether/bin && for f in tether/bin/*; do [ -e "$f" ] || continue
+            sudo -n rm -f "/data/tether/bin/${f##*/}"; sudo -n cp "$f" /data/tether/bin/; done
+        sudo -n chmod 0755 /data/tether/bin /data/tether/bin/* 2>/dev/null; true'
     echo "deploy: $ip done"
 done

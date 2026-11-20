@@ -1,0 +1,6 @@
+# Test policy for node A (client). @FP_B@ and @IP_B@ are replaced with node B's fingerprint and address.
+node: qnxqemu-a
+identity: { cert: /data/tether/etc/node.crt, key: /data/tether/etc/node.key }
+peers:
+  qnxqemu-b: { address: "@IP_B@:7755", cert_fingerprint: "@FP_B@", timeout_ms: 2000 }
+heartbeat: { interval_ms: 200, misses: 3 }

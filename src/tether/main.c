@@ -1,6 +1,8 @@
 /*
  * tether: command-line tool for Tether nodes.
- *   tether check-policy <file>   validate a policy and show what it allows
+ *   tether check-policy <file>         validate a policy and show what it allows
+ *   tether keygen <node> <dir> [days]  create this node's key and certificate, print the fingerprint
+ *   tether fingerprint <cert>          print a certificate's SHA-256 fingerprint
  */
 #include <stdio.h>
 #include <string.h>
@@ -12,7 +14,9 @@ static const struct {
     int (*fn)(int, char **);
     const char *help;
 } cmds[] = {
-    { "check-policy", cmd_check_policy, "check-policy <file>   validate a policy and show what it allows" },
+    { "check-policy", cmd_check_policy, "check-policy <file>         validate a policy and show what it allows" },
+    { "keygen", cmd_keygen, "keygen <node> <dir> [days]  create this node's key and certificate" },
+    { "fingerprint", cmd_fingerprint, "fingerprint <cert>          print a certificate's SHA-256 fingerprint" },
 };
 
 static int usage(void)

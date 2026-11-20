@@ -112,3 +112,24 @@ Format: date, decision, reason, alternatives considered.
 - 2026-11-20: Demo sensor devctl codes are written as numbers in a portable header
   (`examples/demo-sensor/demo_sensor.h`) so the policy can resolve `DCMD_DEMO_*` names on any host; the
   sensor checks them against the QNX `__DIOT/__DIOF/__DION` macros at compile time.
+- 2026-11-20: TLS from the start in M3 (not plain TCP first): the M0.6 probe already proved TLS 1.3 on the
+  targets, and retrofitting it later would rework the transport. M4 keeps the negative tests and audit.
+- 2026-11-20: One I/O thread per link owns the SSL object (OpenSSL forbids concurrent use of one SSL);
+  other threads queue frames (bounded send queue, wake pipe). Both sides send PING every interval and treat
+  any frame as liveness. The proxy answers clients directly from the link thread (MsgReply/MsgError are
+  non-blocking), so it needs no worker threads; the exporter runs each admitted request on its own thread.
+- 2026-11-20: Exporter deadline: at the deadline the exporter replies ETIMEDOUT and interrupts the blocked
+  call with SIGUSR2 (no SA_RESTART), repeated every 10 ms until it lets go; this also bounds `open()` of a
+  FIFO, which TimerTimeout() cannot (M0 lesson 5). TimerTimeout() is still armed for read/write/devctl.
+- 2026-11-20: Every request gets exactly one reply from the exporter (ECANCELED after a CANCEL). Found by the
+  M3.1 leak check: without it the proxy kept cancelled jobs, and the OCBs they reference, until the 30 s
+  backstop. With it a late open is closed by the exporter itself (it sees the request was answered).
+- 2026-11-20: Client TimerTimeout() on open() cannot interrupt Tether: it bounds only open()'s first kernel
+  call (path resolution by procnto); Tether's deadline answers instead (ETIMEDOUT at 2 s, measured). Signals
+  do interrupt a held open (EINTR, 501 ms). Documented in the README limits.
+- 2026-11-20: Ancestor folders of exports (/, /dev, /data) are synthetic on the exporter: they list only the
+  next component of exports this peer may use, so `ls /net/<peer>/dev` shows what the peer may open and
+  nothing else. Opening a device for write needs the `write` op even if only devctl is used (O_RDWR opens).
+- 2026-11-20: Binaries are installed in /data/tether/bin (root-owned, 0755) because the daemon users cannot
+  read /data/home/qnxuser. Users tether (900), tether_a (901), tether_b (902) and keys are created on the
+  nodes by scripts/node_setup.sh; `tether keygen` runs on each node so private keys never leave it.

@@ -16,6 +16,9 @@ FUZZ_NAMES = $(patsubst fuzz/%.c,%,$(FUZZ_SRCS))
 unit: $(UNIT_BINS)
 	@set -e; for t in $(UNIT_BINS); do echo "unit: $$t"; $$t; done; echo "unit: $(words $(UNIT_BINS)) test program(s) passed"
 
+$(OUT)/test_net_%: tests/unit/test_net_%.c $(PORTABLE_SRCS) $(NET_SRCS) $(PORTABLE_HDRS) $(NET_HDRS) tests/unit/unit.h | $(OUT)
+	$(HOST_CC) $(CFLAGS) $(SAN) -Itests/unit -o $@ $< $(PORTABLE_SRCS) $(NET_SRCS) -lssl -lcrypto -lpthread
+
 $(OUT)/test_%: tests/unit/test_%.c $(PORTABLE_SRCS) $(PORTABLE_HDRS) tests/unit/unit.h | $(OUT)
 	$(HOST_CC) $(CFLAGS) $(SAN) -Itests/unit -o $@ $< $(PORTABLE_SRCS)
 
@@ -35,6 +38,6 @@ $(OUT):
 	mkdir -p $(OUT)
 
 # Host build of the tether CLI (portable commands only), used by tests/host/test_check_policy.sh.
-CLI_PORTABLE = src/tether/main.c src/tether/check_policy.c
-$(OUT)/tether: $(CLI_PORTABLE) src/tether/cli.h $(PORTABLE_SRCS) $(PORTABLE_HDRS) | $(OUT)
-	$(HOST_CC) $(CFLAGS) $(SAN) -Isrc/tether -o $@ $(CLI_PORTABLE) $(PORTABLE_SRCS)
+CLI_PORTABLE = src/tether/main.c src/tether/check_policy.c src/tether/keygen.c
+$(OUT)/tether: $(CLI_PORTABLE) src/tether/cli.h $(PORTABLE_SRCS) $(PORTABLE_HDRS) $(NET_SRCS) | $(OUT)
+	$(HOST_CC) $(CFLAGS) $(SAN) -Isrc/tether -o $@ $(CLI_PORTABLE) $(PORTABLE_SRCS) $(NET_SRCS) -lssl -lcrypto -lpthread
