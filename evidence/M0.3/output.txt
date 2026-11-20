@@ -1,0 +1,70 @@
+
+$ date -Is
+2026-11-20T19:27:16+01:00
+[exit 0]
+
+$ ssh $SSH_OPTS qnxuser@192.168.122.146 'uname -a'
+QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+[exit 0]
+
+$ scripts/spike_deploy.sh
+deployed spike to 192.168.122.146
+[exit 0]
+
+$ scripts/spike_start_a.sh
+demo_dev: serving /dev/spike_demo mode 666 delay 0 ms
+demo_dev: serving /dev/spike_slow mode 666 delay 3000 ms
+[proxy 3009510] attached /net/local (backend local, deadline 2000 ms, uid 1000)
+[exit 0]
+
+$ ssh $SSH_OPTS qnxuser@192.168.122.146 'sh spike/tests/m03_target.sh'
+== 1. TimerTimeout(500 ms) on a held read (slow device, 3 s per read)
+timeout-read 500 ms: n=-1 errno=4 (Interrupted function call) elapsed_ms=500.9
+PASS: returns EINTR/ETIMEDOUT within 600 ms
+== 2. SIGALRM after 500 ms on a held read
+signal-read 500 ms: n=-1 errno=4 (Interrupted function call) elapsed_ms=501.3
+PASS: returns EINTR within 600 ms
+== 3. for comparison, the same on the device directly (it does not honour unblocks while busy)
+timeout-read 500 ms: n=31 errno=0 (ok) elapsed_ms=3001.1
+== 4. the proxy then serves new requests
+reading=20.37 rate_hz=10 seq=1
+PASS: cat through the proxy after the unblocks
+== 5. SIGALRM during a held open (FIFO with no writer)
+signal-open 500 ms: fd=-1 errno=4 (Interrupted function call) elapsed_ms=500.8
+PASS: open returns EINTR within 600 ms
+worker still blocked in open() of the FIFO (expected, see M0_RESULT):
+stats: live_ocbs=0 jobs_in_use=1 total_jobs=8 replied_by_worker=5 by_deadline=0 by_unblock=3 late_results=2 busy_rejects=0
+stats: local backend open handles=0
+stats: live_ocbs=0 jobs_in_use=0 total_jobs=8 replied_by_worker=5 by_deadline=0 by_unblock=3 late_results=3 busy_rejects=0
+stats: local backend open handles=0
+PASS: late open result was closed (no handle leak)
+== 6. 30 held reads on a FIFO interrupted by TimerTimeout(300 ms), 10 at a time
+interrupted within 400 ms: 30/30
+PASS: 30 held FIFO reads interrupted cleanly
+== 7. client killed while its request is held
+client 12128285 killed
+== 8. combined messages and open+fstat after all this
+PASS: ls -l (combined open+stat) still matches
+fstat: mode=20666 size=0 mtime=1795199251 uid=0
+fstat: mode=20666 size=0 mtime=1795199251 uid=0
+PASS: open + fstat through the proxy
+== 9. leak check
+stats: live_ocbs=0 jobs_in_use=0 total_jobs=73 replied_by_worker=39 by_deadline=0 by_unblock=34 late_results=34 busy_rejects=0
+stats: local backend open handles=0
+PASS: no live OCBs or jobs
+PASS: no backend handles
+10866720 proxy              CONDVAR       
+proxy threads: 26
+== result: 0 failure(s)
+[exit 0]
+
+$ ssh $SSH_OPTS qnxuser@192.168.122.146 'grep -E "unblock:|deadline:" spike/proxy.log | head -8'
+[proxy 3011228] unblock: request 2 answered EINTR
+[proxy 3014971] unblock: request 5 answered EINTR
+[proxy 3021752] unblock: request 11 answered EINTR
+[proxy 3023292] unblock: request 17 answered EINTR
+[proxy 3023293] unblock: request 16 answered EINTR
+[proxy 3023295] unblock: request 18 answered EINTR
+[proxy 3023297] unblock: request 26 answered EINTR
+[proxy 3023299] unblock: request 27 answered EINTR
+[exit 0]

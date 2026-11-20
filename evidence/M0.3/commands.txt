@@ -1,0 +1,6 @@
+date -Is
+ssh $SSH_OPTS qnxuser@192.168.122.146 'uname -a'
+scripts/spike_deploy.sh
+scripts/spike_start_a.sh
+ssh $SSH_OPTS qnxuser@192.168.122.146 'sh spike/tests/m03_target.sh'
+ssh $SSH_OPTS qnxuser@192.168.122.146 'grep -E "unblock:|deadline:" spike/proxy.log | head -8'

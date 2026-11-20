@@ -4,10 +4,12 @@
  *   demo_client PATH stats              devctl DCMD_DEMO_GET_STATS
  *   demo_client PATH rate N             devctl DCMD_DEMO_SET_RATE
  *   demo_client PATH echo TEXT          devctl DCMD_DEMO_ECHO (DIOTF round trip)
+ *   demo_client PATH fstat              open + fstat (prints mode, size, mtime)
  *   demo_client PATH read               one read
  *   demo_client PATH timeout-read MS    TimerTimeout(MS) on a read, prints elapsed time and errno
  *   demo_client PATH signal-read MS     SIGALRM after MS during a read (no SA_RESTART)
- *   demo_client PATH timeout-open MS    TimerTimeout(MS) on the open's final MsgSend
+ *   demo_client PATH timeout-open MS    TimerTimeout(MS) on open()'s first blocking kernel call
+ *   demo_client PATH signal-open MS     SIGALRM after MS during open() (no SA_RESTART)
  *   demo_client PATH rtt N              N open+read+close round trips, prints p50/p99/max in us
  *   demo_client PATH bigdevctl          devctl with a 20000-byte payload (must be refused)
  */
@@ -20,6 +22,7 @@
 #include <time.h>
 #include <unistd.h>
 #include <sys/neutrino.h>
+#include <sys/stat.h>
 
 #include "demo.h"
 
@@ -33,6 +36,25 @@ static double now_ms(void)
 static void on_alarm(int sig)
 {
     (void)sig;
+}
+
+/* Deliver SIGALRM after ms, with a handler installed without SA_RESTART. */
+static int alarm_in(long ms)
+{
+    struct sigaction sa;
+    memset(&sa, 0, sizeof(sa));
+    sa.sa_handler = on_alarm;
+    if (sigaction(SIGALRM, &sa, NULL) != 0) {
+        return -1;
+    }
+    timer_t tid;
+    struct sigevent ev;
+    SIGEV_SIGNAL_INIT(&ev, SIGALRM);
+    struct itimerspec its = { .it_value = { ms / 1000, (ms % 1000) * 1000000L } };
+    if (timer_create(CLOCK_MONOTONIC, &ev, &tid) != 0 || timer_settime(tid, 0, &its, NULL) != 0) {
+        return -1;
+    }
+    return 0;
 }
 
 static int cmp_d(const void *a, const void *b)
@@ -78,6 +100,23 @@ int main(int argc, char **argv)
         return 0;
     }
 
+    if (strcmp(cmd, "signal-open") == 0) {
+        long ms = strtol(arg, NULL, 10);
+        if (alarm_in(ms) != 0) {
+            perror("timer");
+            return 1;
+        }
+        double t0 = now_ms();
+        int fd = open(path, O_RDONLY);
+        int e = errno;
+        (void)printf("signal-open %ld ms: fd=%d errno=%d (%s) elapsed_ms=%.1f\n", ms, fd, fd < 0 ? e : 0,
+                     fd < 0 ? strerror(e) : "ok", now_ms() - t0);
+        if (fd >= 0) {
+            (void)close(fd);
+        }
+        return 0;
+    }
+
     int fd = open_or_die(path, O_RDWR);
     int ret = 0, e;
 
@@ -105,6 +144,14 @@ int main(int argc, char **argv)
             return 1;
         }
         (void)printf("echo: sent='%s' got='%s' ret_val=%d\n", arg, ec.text, ret);
+    } else if (strcmp(cmd, "fstat") == 0) {
+        struct stat st;
+        if (fstat(fd, &st) != 0) {
+            (void)printf("fstat: %s\n", strerror(errno));
+            return 1;
+        }
+        (void)printf("fstat: mode=%o size=%lld mtime=%lld uid=%d\n", (unsigned)st.st_mode, (long long)st.st_size,
+                     (long long)st.st_mtime, (int)st.st_uid);
     } else if (strcmp(cmd, "read") == 0) {
         ssize_t n = read(fd, buf, sizeof(buf) - 1);
         if (n < 0) {
@@ -118,19 +165,9 @@ int main(int argc, char **argv)
         if (cmd[0] == 't') {
             uint64_t ns = (uint64_t)ms * 1000000ull;
             (void)TimerTimeout(CLOCK_MONOTONIC, _NTO_TIMEOUT_SEND | _NTO_TIMEOUT_REPLY, NULL, &ns, NULL);
-        } else {
-            struct sigaction sa;
-            memset(&sa, 0, sizeof(sa));
-            sa.sa_handler = on_alarm; /* no SA_RESTART: the read must return EINTR */
-            (void)sigaction(SIGALRM, &sa, NULL);
-            timer_t tid;
-            struct sigevent ev;
-            SIGEV_SIGNAL_INIT(&ev, SIGALRM);
-            struct itimerspec its = { .it_value = { ms / 1000, (ms % 1000) * 1000000L } };
-            if (timer_create(CLOCK_MONOTONIC, &ev, &tid) != 0 || timer_settime(tid, 0, &its, NULL) != 0) {
-                perror("timer");
-                return 1;
-            }
+        } else if (alarm_in(ms) != 0) {
+            perror("timer");
+            return 1;
         }
         double t0 = now_ms();
         ssize_t n = read(fd, buf, sizeof(buf) - 1);
