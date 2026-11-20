@@ -1,0 +1,33 @@
+# Sources
+
+Every claim in the README, Devpost text and video needs a source here. Collected 19-20 Nov 2026; re-check before use.
+
+## Qnet removal and community need
+- QNX 8.0 discontinued networking features (Qnet removed with io-pkt): https://www.qnx.com/developers/docs/relnotes8.0/com.qnx.doc.discontinuation_notice/topic/networking.html
+- QNX 8.0 discontinued general features: https://www.qnx.com/developers/docs/relnotes8.0/com.qnx.doc.discontinuation_notice/topic/general.html
+- Hacker News, QNX staff on the decision ("cons outweighed the pros", secondhand): https://news.ycombinator.com/item?id=46398201
+- Hacker News, user calling Qnet's removal a major loss: https://news.ycombinator.com/item?id=42079460
+- Matteo Golin, Qnet blog post: https://linguini1.github.io/blog/2025/06/03/qnet.html
+- OpenQNX, "QNX 8.0 is free now" ("with QNX8 we have lost QNET"): https://forums.openqnx.com/t/topic/47580
+
+## Qnet weaknesses
+- QNX Qnet security documentation: https://www.qnx.com/developers/docs/6.6.0.update/com.qnx.doc.neutrino.user_guide/topic/security_Qnet.html
+- CVE-2017-3891 write-up: https://samvartaka.github.io/exploitation/2017/12/08/qnx-qnet
+- Recon 2018, Dissecting QNX: https://recon.cx/2018/brussels/resources/slides/RECON-BRX-2018-Dissecting-QNX.pdf
+- Qnet architecture (6.4.1): https://www.qnx.com/developers/docs/6.4.1/neutrino/sys_arch/qnet.html
+- Networked message-passing differences: https://qdn.qnx.com/developers/docs/7.1/com.qnx.doc.neutrino.getting_started/topic/s1_msg_netdiff.html
+- OpenQNX, MsgReplyv blocked forever over Qnet: https://forums.openqnx.com/t/topic/7291
+- OpenQNX, MsgDeliverEvent and Qnet: https://forums.openqnx.com/t/topic/28777
+
+## QNX 8.0 APIs relied on
+- resmgr_attach (directory flag, abilities): https://qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/r/resmgr_attach.html
+- Returning and replying, _RESMGR_NOREPLY: https://qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.resmgr/topic/read_write_RETURNandREPLY.html
+- Handling client unblocking: https://qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.resmgr/topic/signals_HANDLING_UNBLOCKING.html
+- Handling devctl: https://qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.resmgr/topic/messages_HANDLING_devctl.html
+- Cryptography for developers (OpenSSL, qcrypto): https://qnx.com/developers/docs/8.0/com.qnx.doc.security.system/topic/manual/crypto_developers.html
+- QEMU Quick Start Target Image: https://www.qnx.com/developers/docs/qnxeverywhere/com.qnx.doc.target_images/topic/qsti_qemu/getting_started.html
+- mkqnximage: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/m/mkqnximage.html
+
+## Contest
+- Official rules: https://qnx.devpost.com/rules
+- Press release: https://qnx.software/en/press-release/2026/qnx-launches-global-developer-hackathon

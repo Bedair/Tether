@@ -1,0 +1,17 @@
+# QNX SDK, licences and keys must never be committed
+qnx800/
+.qnx/
+*.qlic
+*_ed25519
+*_ed25519.pub
+*.pem
+*.key
+.env
+# build output, VM images, run logs
+build/
+*.o
+*.img
+*.qcow2
+logs/
+STOP
+DONE
