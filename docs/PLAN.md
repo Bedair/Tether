@@ -9,22 +9,22 @@ If behind: drop M7 stretch items first, then the priority feature (M5.3), then t
 
 ## M0 Feasibility spike (gate) — see `spike/SPIKE.md`
 
-- [ ] [QNX] M0.1 Root or abilities: find how to run a resource manager on the target (it needs the path-space
+- [x] [QNX] M0.1 Root or abilities: find how to run a resource manager on the target (it needs the path-space
       ability). Check `mkqnximage` options for root access or sudo; if a rebuild of the image is needed, do it in
       a copy of the runtime folder. Record the method in `docs/VERSIONS.md`.
-- [ ] [QNX] M0.2 Local proxy: `spike/loopback_proxy.c` attaches `/net/local` with the directory flag and forwards
+- [x] [QNX] M0.2 Local proxy: `spike/loopback_proxy.c` attaches `/net/local` with the directory flag and forwards
       open/read/write/devctl/close to the local path using a worker thread and deferred replies.
       Check: `ls /net/local/dev`, `head -c 16 /net/local/dev/zero | od`, a devctl round-trip on a demo device.
-- [ ] [QNX] M0.3 Unblock: a client with `TimerTimeout` or a signal while a request is held returns cleanly, and the
+- [x] [QNX] M0.3 Unblock: a client with `TimerTimeout` or a signal while a request is held returns cleanly, and the
       proxy does not hang or leak. Also check combined messages (for example `stat` after open).
-- [ ] [QNX] M0.4 Second node: start a second QEMU instance (separate runtime folder, own disk) on the same bridge;
+- [x] [QNX] M0.4 Second node: start a second QEMU instance (separate runtime folder, own disk) on the same bridge;
       both nodes reach each other over TCP. Record the commands in `docs/VERSIONS.md`.
-- [ ] [QNX] M0.5 Remote proxy over plain TCP: node A reads `/net/b/dev/...` served by a small exporter on node B.
+- [x] [QNX] M0.5 Remote proxy over plain TCP: node A reads `/net/b/dev/...` served by a small exporter on node B.
       Pull the link (stop B's network or the VM): client gets an error within the deadline. Measure round-trip time.
-- [ ] [QNX] M0.6 TLS: `openssl version` on the target and in the SDK; a TLS 1.3 mutual-auth handshake between
+- [x] [QNX] M0.6 TLS: `openssl version` on the target and in the SDK; a TLS 1.3 mutual-auth handshake between
       A and B using the SDK's OpenSSL. If not possible, try qcrypto; document.
-- [ ] [QNX] M0.7 Credentials: a worker process on B switches to an unprivileged user and its device permissions apply.
-- [ ] [HOST] M0.8 Write `docs/M0_RESULT.md`: GO or NO-GO with evidence for each item.
+- [x] [QNX] M0.7 Credentials: a worker process on B switches to an unprivileged user and its device permissions apply.
+- [x] [HOST] M0.8 Write `docs/M0_RESULT.md`: GO or NO-GO with evidence for each item.
       GO needs M0.2, M0.3, M0.5. If M0.6 or M0.7 fail, GO with a documented fallback.
       NO-GO: stop, write the reasons and the alternative (Knot: message-passing hang detector) in BLOCKERS.md.
 

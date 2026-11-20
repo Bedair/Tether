@@ -27,6 +27,10 @@ Every claim in the README, Devpost text and video needs a source here. Collected
 - Cryptography for developers (OpenSSL, qcrypto): https://qnx.com/developers/docs/8.0/com.qnx.doc.security.system/topic/manual/crypto_developers.html
 - QEMU Quick Start Target Image: https://www.qnx.com/developers/docs/qnxeverywhere/com.qnx.doc.target_images/topic/qsti_qemu/getting_started.html
 - mkqnximage: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.utilities/topic/m/mkqnximage.html
+- resmgr_open_bind (uses ctp id and info; thread safe): https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/r/resmgr_open_bind.html
+- iofunc_stat, iofunc_stat_format (only _STAT_FORM_T64_2008 on 8.0): https://qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.lib_ref/topic/i/iofunc_stat.html
+- Using _NTO_MI_UNBLOCK_REQ: https://www.qnx.com/developers/docs/8.0/com.qnx.doc.neutrino.getting_started/topic/s1_msg_nto_mi_unblock_req.html
+- Quick-start default login (qnxuser/qnxuser): https://www.qnx.com/developers/docs/qnxeverywhere/com.qnx.doc.qnxeverywhere/topic/qsti/interacting-with-the-system.html
 
 ## Contest
 - Official rules: https://qnx.devpost.com/rules

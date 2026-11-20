@@ -25,3 +25,20 @@ the product. Keep the spike code small and separate from `src/`. It stays in the
 - Save every command and its output in `evidence/M0.x/`. Write `docs/M0_RESULT.md` at the end.
 - Timebox: if the spike is not working after two serious attempts per item, record it in BLOCKERS.md
   and stop; the human decides between fixing and the fallback idea (Knot).
+
+## Result and files (2026-11-20)
+
+Result: **GO**, see `docs/M0_RESULT.md`. Build: `source ~/qnx800/qnxsdp-env.sh && make -C spike`.
+
+| File | Role |
+|---|---|
+| `proxy.c` | forwarding resource manager. PLAN.md calls it `loopback_proxy.c`; one program serves both `-L` (loopback, M0.2/M0.3) and `-R host:port` (remote, M0.5) |
+| `backend_local.c`, `backend_tcp.c`, `wire.h` | request execution on this node / forwarding over TCP; spike-only wire format |
+| `exporter.c` | TCP server on node B, one worker process per connection, optional uid drop (M0.5, M0.7) |
+| `demo_dev.c`, `demo.h`, `demo_client.c` | demo device (`/dev/spike_demo`) and test client |
+| `ability_probe.c`, `readdir_probe.c`, `tls_probe.c` | M0.1 probe, readdir behaviour probe, M0.6 TLS probe |
+| `tests/m02_target.sh`, `tests/m03_target.sh` | run on target A |
+| `tests/m05_host.sh`, `tests/m06_host.sh`, `tests/m07_host.sh` | run on the host, drive both nodes |
+
+Scripts: `scripts/spike_deploy.sh [ip]`, `scripts/spike_start_a.sh`, `scripts/qemu_b.sh`, `scripts/qnxenv.sh`,
+`scripts/evrun.sh` (records commands and output into `evidence/`).

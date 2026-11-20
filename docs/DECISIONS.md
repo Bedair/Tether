@@ -16,3 +16,34 @@ Format: date, decision, reason, alternatives considered.
   author's day job. Final choice at submission.
 - 2026-11-20: Development host is Ubuntu in WSL2 with QNX SDP 8.0 and QEMU 10.1.2 (KVM). See docs/VERSIONS.md.
 - Fallback if M0 is NO-GO: Knot, a message-passing hang and deadlock detector.
+- 2026-11-20: M0.1: run the proxy as root only long enough to `resmgr_attach()`, then drop to an unprivileged uid
+  (spike `-u`). Alternative `on -A nonroot,allow,pathspace` also works and is documented. Reason: no image
+  rebuild; the human approved target sudo. Rejected: rebuilding the image with different options.
+- 2026-11-20: M0.2 surprise (QNX 8.0): `readdir()` uses `_IO_READ` + `_IO_XTYPE_READDIR`, not `read()`; `/dev`
+  is a client-side union of servers. Decision: the exporter lists directories with `opendir()`/`readdir()` and
+  repacks plain `struct dirent` records. Alternative (forward the raw message to one fd) loses the union.
+- 2026-11-20: M0.2 surprise (QNX 8.0): `_IO_STAT` reply status is the stat form (`_STAT_FORM_T64_2008`), not
+  `EOK`. Decision: always reply with that status; tested by comparing `ls -l` output.
+- 2026-11-20: M0.2: use the QNX 8.0 `combo` connect callout for `stat(path)` (deferred, no OCB) and answer
+  `_IO_CONNECT_COMBINE` messages synchronously in the handler thread with the request deadline.
+- 2026-11-20: M0.2: bind OCBs from the worker thread with a saved `ctp->id`/`ctp->info` (docs: those are the
+  only fields `resmgr_open_bind()` uses), so opens are deferred like every other request.
+- 2026-11-20: M0.2: lengths for write and devctl come from `ctp->info.srcmsglen`/`dstmsglen`, never from
+  `nbytes`; devctl payload limit 16 KB enforced with `E2BIG`.
+- 2026-11-20: M0.3: deadlines are enforced by the proxy (a reaper answers `ETIMEDOUT`), independent of the
+  backend; the worker's own wait is bounded with `TimerTimeout()`. Reason: a busy local server may ignore
+  unblock pulses (measured: direct access to the busy demo device took 3 s despite a 500 ms timeout).
+- 2026-11-20: M0.3 limitation: `TimerTimeout()` covers only the first kernel call of `open()`. M3 decision
+  pending: exporter opens with `O_NONBLOCK` where the device allows it, else a dedicated open thread.
+- 2026-11-20: M0.4: node B is a second unpack of the quick-start tarball run directly with QEMU (own disk, MAC
+  52:54:00:cf:bf:ee), IP from the libvirt lease file. Reason: no rebuild, no host sudo (approved by the human).
+- 2026-11-20: M0.5: handles carry the connection generation; after a reconnect old handles fail with
+  `ENOTCONN` (spec: never silently re-attach). Measured: plain TCP needs seconds to recover after a cut, so M5
+  heartbeats must declare the link down and reconnect rather than wait for TCP retransmission.
+- 2026-11-20: M0.6: OpenSSL as shipped (SDK headers 3.0.22, target runtime 3.6.3, soname 3); qcrypto not
+  needed. Ed25519 node keys created on each node, peers pinned by SHA-256 certificate fingerprint plus validity
+  dates. `tether keygen` will backdate `notBefore` (24 h) because the VMs run no NTP (measured 17 s skew).
+  A link is up only after an authenticated HELLO reply (TLS 1.3 reports client-cert rejection at first read).
+- 2026-11-20: M0.7: exporter = root listener that only accepts and forks; each peer's worker process calls
+  `setgroups(0)`, `setgid`, `setuid` to the mapped user and verifies `setuid(0)` fails before serving.
+- 2026-11-20: M0 result: **GO** (docs/M0_RESULT.md).
