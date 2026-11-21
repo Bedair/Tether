@@ -1,0 +1,3 @@
+USER     COMMAND    PID   FD  PROTO  LOCAL ADDRESS         FOREIGN ADDRESS      
+tether   tetherd    102686751 5  tcp4 *:7755               *:*
+tether_a tetherd    102707217 6  tcp4 192.168.122.147:7755 192.168.122.146:34044

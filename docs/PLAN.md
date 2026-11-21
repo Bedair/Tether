@@ -77,7 +77,7 @@ re-verification. Fix it, re-run the check, and leave the tick to the reviewer.
 - [x] [QNX] Negative tests: unknown certificate, forged peer name, denied path, denied devctl, root mapping,
       oversized message, request flood. All refused and logged.
 - [x] [QNX] Audit log via slog2 and file; `tether audit --tail`.
-- [ ] [HOST] `docs/THREAT_MODEL.md` updated with links to each passing test.
+- [x] [HOST] `docs/THREAT_MODEL.md` updated with links to each passing test.
 
 ## M5 Robustness and performance
 
@@ -87,6 +87,7 @@ re-verification. Fix it, re-run the check, and leave the tick to the reviewer.
       retransmission. Check: down detected within 3 heartbeats + 100 ms; first successful request within 1 s
       after the link returns (10 runs, raw data committed).
 - [ ] [QNX] Failure tests: link cut, peer kill, tetherd restart on either side, 64 concurrent clients.
+      Then replace the **Pending** parts of rows 2 and 4 in `docs/THREAT_MODEL.md` with links to the tests.
 - [ ] [QNX] M5.3 Priority across nodes, with a measured before/after.
 - [ ] [QNX] `make bench`: latency percentiles per operation, throughput, failure-detection time; raw data committed.
 

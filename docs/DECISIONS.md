@@ -198,3 +198,9 @@ Format: date, decision, reason, alternatives considered.
 - 2026-11-21: Observation (M4.3 evidence): `cat` and demo-client issue a generic devctl before reading;
   on an export without `devctl` in `ops` it is denied and audited like any other denial. Kept: deny by
   default and "every denial is logged" matter more than a quieter log.
+- 2026-11-21: M4.4: threat-model row 5 ("packet capture shows no broadcast") is proven on QNX with the
+  image's own `tcpdump` and `sockstat` (`tests/qnx/M4.4.sh`), because capturing on the WSL host bridge
+  would need host sudo. `sockstat -4` without `-P` fails on the image ("cap_getprotobyname: divert"), so
+  the test asks per protocol and requires the UDP list to contain mdnsd, so an empty list cannot pass.
+  Row 6's coverage report is gcov on the host (`scripts/coverage.sh`, portable modules only; the
+  resource-manager code is covered by the QNX tests). Rows 2 and 4 stay marked **Pending** until M5.

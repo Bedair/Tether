@@ -1,0 +1,6 @@
+USER     COMMAND    PID   FD  PROTO  LOCAL ADDRESS         FOREIGN ADDRESS      
+root     dhcpcd     135186 10 udp4   *:*                   *:*
+root     dhcpcd     135186 12 udp4   *:68                  *:*
+root     sockstat   102727716 3  udp4 *:*                  *:*
+49       mdnsd      372759 5  udp4   *:48470               *:*
+49       mdnsd      372759 8  udp4   *:5353                *:*

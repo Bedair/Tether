@@ -1,0 +1,8 @@
+
+$ scripts/coverage.sh
+file                        lines  covered
+src/tetherd/proto.c           561   93.05%
+src/tetherd/policy.c          770   95.58%
+src/tetherd/tls.c             185   70.27%
+src/tetherd/link.c            277   83.39%
+[exit 0]
