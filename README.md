@@ -86,9 +86,9 @@ scripts/tether_up.sh start   # demo devices and tetherd on both nodes, non-root;
 ssh -i ~/.ssh/qnx_qemu_ed25519 -o UserKnownHostsFile=~/.ssh/known_hosts_qnxqemu qnxuser@$(cat logs/ip_a)
 ```
 
-With both nodes already booted, these steps took 19 s from a fresh clone
-(`evidence/M6.3/quickstart-run.txt`). Booting the VMs and the one-time setup are not included in that time.
-On node A:
+From a fresh clone these steps took 24 s with both nodes running and 67 s with both VMs powered off
+(boot included), measured by `scripts/clean_checkout.sh` (`evidence/M8.4/`). The one-time prerequisites
+above are not included. On node A:
 
 ```sh
 cat /net/qnxqemu-b/data/share/hello.txt                       # a file that exists only on B

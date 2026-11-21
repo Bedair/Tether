@@ -1,0 +1,2 @@
+# before this run both VMs were powered off: scripts/qemu_b.sh stop; tmux kill-session -t qnxqemu-b; tmux kill-session -t qnxqemu  (stopped at 2026-11-21 21:19:06)
+scripts/clean_checkout.sh evidence/M8.4/cold/run

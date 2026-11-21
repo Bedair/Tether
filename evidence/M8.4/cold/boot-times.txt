@@ -1,0 +1,5 @@
+# pidin info on both nodes after the cold run (BootTime is during the run)
+QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+CPU:X86_64 Release:8.0.0  FreeMem:3833MB/4095MB BootTime:Nov 21 20:20:47 UTC 2026
+QNX qnxqemu-b 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+CPU:X86_64 Release:8.0.0  FreeMem:1817MB/2047MB BootTime:Nov 21 20:21:08 UTC 2026

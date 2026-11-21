@@ -1,0 +1,69 @@
+
+$ scripts/clean_checkout.sh evidence/M8.4/cold/run
+== 0. fresh clone of HEAD 9f452f9
+PASS: the clone is clean (1386 tracked files)
+== 1. licence
+PASS: LICENSE is the Apache License 2.0
+PASS: NOTICE exists
+PASS: every C, header, shell and Python file has SPDX-License-Identifier: Apache-2.0
+PASS: no file names another licence
+== 2. secrets and SDK files (whole history)
+prepush: OK (HEAD)
+PASS: scripts/prepush_check.sh --range HEAD: no keys, SDK or licence files, ELF or big files; make verify-host passes in the clone
+== 3. personal data
+PASS: no e-mail addresses besides noreply and placeholders
+PASS: every commit author and committer uses a noreply address
+== 4. README quickstart, as written
+PASS: README has the host block and the node A block
+host$ scripts/nodes_up.sh
+[2026-11-21 21:21:30] nodes_up: a: qnxqemu 20:21:30 (host 20:21:30)
+[2026-11-21 21:21:30] nodes_up: b: qnxqemu-b 20:21:30 (host 20:21:30)
+PASS: README step: scripts/nodes_up.sh
+host$ make doctor
+doctor: OK   node b clock within 1 s of the host
+doctor: all checks passed
+PASS: README step: make doctor
+host$ make build
+secpolcompile -m -o build/x86_64/etc/tether-secpol.bin config/secpol/tether.pol
+build: x86_64 -> build/x86_64/bin: tether tetherd demo-sensor demo-client evil-peer fifo-busy tether-bench test-wire-layout tether-secpol.bin
+PASS: README step: make build
+host$ scripts/deploy.sh
+deploy: 192.168.122.146 done
+deploy: 192.168.122.147 done
+PASS: README step: scripts/deploy.sh
+host$ scripts/node_setup.sh
+policy OK: /data/tether/etc/policy.yaml
+node_setup: OK
+PASS: README step: scripts/node_setup.sh
+host$ scripts/tether_up.sh start
+2026-11-21T20:21:50.697Z tetherd[2052125] info: /net/qnxqemu-b: link up to qnxqemu-b (192.168.122.147:7755, TLS 1.3, generation 1) in 12 ms
+tether_up: link A -> B is up: try  ssh qnxuser@192.168.122.146 cat /net/qnxqemu-b/data/share/hello.txt
+PASS: README step: scripts/tether_up.sh start
+PASS: the host block ends with the ssh command to node A
+node-a$ cat /net/qnxqemu-b/data/share/hello.txt
+hello from node B
+node-a$ /data/tether/bin/tether status
+PEER             STATE          FOR_MS     RTT_US  LOSSES IN_FLIGHT  WAITING  LAST_ERROR
+qnxqemu-b        up                697       2188       0         0        0  -
+node-a$ /data/tether/bin/tether ls qnxqemu-b
+exports of qnxqemu-b that this node may use (the operations allowed are in qnxqemu-b's policy):
+  /dev/zero                        char device  mode 0666 uid 0
+  /dev/null                        char device  mode 0666 uid 0
+  /dev/demo_sensor                 char device  mode 0666 uid 0
+  /dev/spike_demo                  char device  mode 0666 uid 0
+  /dev/spike_slow                  char device  mode 0666 uid 0
+  /data/share                      directory    mode 0777 uid 0
+  /data/tether/secret.txt          file         mode 0600 uid 0
+node-a$ /data/tether/bin/demo-client /net/qnxqemu-b/dev/demo_sensor read
+demo_sensor seq=1 temp_c=21.573 rate_hz=10
+node-a$ /data/tether/bin/demo-client /net/qnxqemu-b/dev/demo_sensor calibrate 5
+calibrate: Permission denied (errno 13)
+quickstart time from the fresh clone, README steps only (VM boot included if a VM was off; one-time setup not included): 67 s
+PASS: node A reads a file that exists only on B
+PASS: tether status shows B up
+PASS: tether ls lists B's exports
+PASS: the demo client reads B's sensor
+PASS: CALIBRATE is refused by B's policy, as the README says
+PASS: quickstart under 15 minutes (67 s)
+== result: 0 failure(s)
+[exit 0]
