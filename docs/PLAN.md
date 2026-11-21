@@ -12,7 +12,7 @@ If behind: drop M7 stretch items first, then the priority feature (M5.3). The Pi
 Written by the independent reviewer in `overnight.sh` (see `REVIEW.md`). Each line is a claim that failed
 re-verification. Fix it, re-run the check, and leave the tick to the reviewer.
 
-(none yet)
+- [ ] [REVIEW] PROGRESS.md M3.5 line says remote p50 4.9 ms vs local 24 us, but raw data shows p50=4765 us remote and 23 us local; correct the line to the measured numbers (evidence/M3.5/output.txt:28,30)
 
 ## M0 Feasibility spike (gate) — see `spike/SPIKE.md`
 
@@ -69,7 +69,7 @@ re-verification. Fix it, re-run the check, and leave the tick to the reviewer.
       handle is closed. Check: 20 such opens get `ETIMEDOUT` at the deadline while a normal read on the same
       peer still answers within 50 ms; after the writer appears nothing leaks.
 - [x] [QNX] Unchanged tools work across nodes: `ls`, `cat`, `dd`, and the demo client.
-- [x] [QNX] `examples/demo-sensor` resource manager and demo client.
+- [ ] [QNX] `examples/demo-sensor` resource manager and demo client.
 
 ## M4 Security
 
