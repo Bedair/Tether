@@ -94,7 +94,7 @@ re-verification. Fix it, re-run the check, and leave the tick to the reviewer.
 ## M6 Product polish
 
 - [x] [QNX] `tether` CLI: status, ls, ping, keygen, check-policy, audit.
-- [ ] [HOST] Optional host CLI or dashboard that reads `.status` over SSH (only if time allows).
+- [x] [HOST] Optional host CLI or dashboard that reads `.status` over SSH (only if time allows).
 - [ ] [HOST] README: problem, quickstart on two QEMU nodes in under 15 minutes, evidence of QNX use, limits.
 - [ ] [HOST] `docs/EVIDENCE_MAP.md`: each QNX feature used -> file and function -> test -> evidence path.
 

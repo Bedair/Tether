@@ -1,0 +1,4 @@
+python3 -I tools/host/tether_dash.py --once
+python3 -I tools/host/tether_dash.py --once
+python3 -I tools/host/tether_dash.py --once 192.168.122.250; echo exit=$?
+python3 -I tools/host/tether_dash.py (live: node A with tether up, then B's tetherd stopped, then an unreachable address)

@@ -1,0 +1,18 @@
+
+$ python3 -I tools/host/tether_dash.py --once
+NODE             PEER       STATE     FOR_MS  RTT_US  LOSSES  IN_FLIGHT  LAST_ERROR
+192.168.122.146  qnxqemu-b  up        307     2612    0       0          -
+192.168.122.147  -          no proxy  -       -       -       -          no /net/*/.status (tetherd not running as a proxy)
+[exit 0]
+
+$ python3 -I tools/host/tether_dash.py --once
+NODE             PEER       STATE     FOR_MS  RTT_US  LOSSES  IN_FLIGHT  LAST_ERROR
+192.168.122.146  qnxqemu-b  down      533     0       1       0          connect to 192.168.122.147:7755: Connection refused
+192.168.122.147  -          no proxy  -       -       -       -          no /net/*/.status (tetherd not running as a proxy)
+[exit 0]
+
+$ python3 -I tools/host/tether_dash.py --once 192.168.122.250; echo exit=$?
+NODE             PEER  STATE        FOR_MS  RTT_US  LOSSES  IN_FLIGHT  LAST_ERROR
+192.168.122.250  -     unreachable  -       -       -       -          ssh: connect to host 192.168.122.250 port 22: No route to host
+exit=1
+[exit 0]
