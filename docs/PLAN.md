@@ -13,7 +13,7 @@ Written by the independent reviewer in `overnight.sh` (see `REVIEW.md`). Each li
 re-verification. Fix it, re-run the check, and leave the tick to the reviewer.
 
 - [x] [REVIEW] PROGRESS.md M3.5 line says remote p50 4.9 ms vs local 24 us, but raw data shows p50=4765 us remote and 23 us local; correct the line to the measured numbers (evidence/M3.5/output.txt:28,30)
-- [ ] [REVIEW] M5.2 check 'requests beyond the window waited on A' fails on re-run: 28 waits (needs >= 32) in the full run, 0 waits when M5.2 is run alone; evidence/M5.2 shows 32, so the test is timing-dependent or the max_inflight window behaviour regressed after M7.2. Fix the cause or the test and re-run `make verify-qnx` (tests/qnx/M5.2.sh:53, logs/review/02/M5.2/output.txt:15, logs/review/02b/M5.2/output.txt)
+- [x] [REVIEW] M5.2 check 'requests beyond the window waited on A' fails on re-run: 28 waits (needs >= 32) in the full run, 0 waits when M5.2 is run alone; evidence/M5.2 shows 32, so the test is timing-dependent or the max_inflight window behaviour regressed after M7.2. Fix the cause or the test and re-run `make verify-qnx` (tests/qnx/M5.2.sh:53, logs/review/02/M5.2/output.txt:15, logs/review/02b/M5.2/output.txt)
 
 ## M0 Feasibility spike (gate) — see `spike/SPIKE.md`
 
