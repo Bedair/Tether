@@ -1,0 +1,5 @@
+# expect: :5: max_inflight
+node: a
+identity: { cert: /etc/tether/node.crt, key: /etc/tether/node.key }
+peers:
+  b: { address: "10.0.0.2:7755", cert_fingerprint: "sha256:00000000000000000000000000000000000000000000000000000000000000bb", max_inflight: 0 }

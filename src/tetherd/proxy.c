@@ -72,6 +72,7 @@ struct peer {
     char                   last_err[256];
     uint64_t               state_since_ms;
     long connects, connect_failures, link_losses, requests, timeouts, unblocks, stale, reopens, errors_remote;
+    long window_waits; /* requests that waited on this node because max_inflight were in flight */
     uint64_t               last_down_ms, last_up_ms;
 };
 
@@ -101,7 +102,8 @@ struct job {
     uint8_t        type, op;
     int            sent;          /* on the link of generation sent_gen */
     uint32_t       sent_gen;
-    int            waiting;       /* waiting for the link to come up */
+    int            waiting;       /* waiting for the link to come up, or for room in the peer's window */
+    int            window_waited; /* counted once in window_waits */
     int            replied;       /* client answered */
     int            done;          /* result present (sync jobs) */
     int            err;           /* local errno result, 0 = ok */
@@ -279,10 +281,34 @@ static void kick_connector_locked(struct peer *p)
     (void)pthread_cond_signal(&p->cv);
 }
 
-/* Send the job now, or park it until the link is up. Caller holds g.lock. Returns 0 or an errno. */
+/* Requests sent on the current link and not answered yet: the exporter counts the same ones against
+ * max_inflight_per_peer (CLOSE is not a job there). Caller holds g.lock. */
+static int peer_inflight_locked(const struct peer *p)
+{
+    int n = 0;
+    for (int i = 0; i < MAX_JOBS; i++) {
+        const struct job *j = &g.jobs[i];
+        n += (j->used && j->p == p && j->sent && !j->done && j->sent_gen == p->gen && j->h.type != TP_CLOSE);
+    }
+    return n;
+}
+
+/* Send the job now, or park it until the link is up or the peer's window (max_inflight) has room.
+ * Caller holds g.lock. Returns 0 or an errno. */
 static int job_dispatch_locked(struct job *j)
 {
     struct peer *p = j->p;
+    if (p->state == P_UP && j->h.type != TP_CLOSE && peer_inflight_locked(p) >= (int)p->cfg->max_inflight) {
+        if ((j->h.flags & TP_F_NONBLOCK) != 0) {
+            return EAGAIN;
+        }
+        j->waiting = 1; /* sent by pump_window_locked() when a reply frees a slot, or ETIMEDOUT */
+        if (!j->window_waited) {
+            j->window_waited = 1;
+            p->window_waits++;
+        }
+        return 0;
+    }
     if (p->state == P_UP) {
         uint64_t now = ms_now();
         j->h.deadline_ms = now < j->deadline_ms ? (uint32_t)(j->deadline_ms - now) : 1u;
@@ -302,6 +328,33 @@ static int job_dispatch_locked(struct job *j)
     j->waiting = 1;
     kick_connector_locked(p);
     return 0;
+}
+
+static void job_complete_locked(struct job *j);
+
+/* A reply freed a slot: send the oldest parked requests while the window has room. Caller holds g.lock. */
+static void pump_window_locked(struct peer *p)
+{
+    while (p->state == P_UP && peer_inflight_locked(p) < (int)p->cfg->max_inflight) {
+        struct job *next = NULL;
+        for (int i = 0; i < MAX_JOBS; i++) {
+            struct job *j = &g.jobs[i];
+            if (j->used && j->p == p && j->waiting && !j->done && (next == NULL || j->id - next->id > 0x80000000u)) {
+                next = j; /* smallest id, wrap-safe */
+            }
+        }
+        if (next == NULL) {
+            return;
+        }
+        next->waiting = 0;
+        int e = job_dispatch_locked(next);
+        if (e != 0) {
+            next->err = e;
+            job_complete_locked(next);
+        } else if (next->waiting) {
+            return; /* parked again (cannot send now) */
+        }
+    }
 }
 
 /* ---------- replying to clients ---------- */
@@ -539,6 +592,7 @@ static void on_frame(void *arg, const struct tp_hdr *h, const uint8_t *pl)
         }
     }
     job_complete_locked(j);
+    pump_window_locked(p);
     (void)pthread_mutex_unlock(&g.lock);
 }
 
@@ -921,10 +975,12 @@ static int status_text(struct peer *p, char *buf, size_t cap)
     if (p->link != NULL && p->state == P_UP) {
         tlink_get_stats(p->link, &st);
     }
-    int inflight = 0;
+    int inflight = 0, waiting_now = 0;
     for (int i = 0; i < MAX_JOBS; i++) {
         inflight += (g.jobs[i].used && g.jobs[i].p == p);
+        waiting_now += (g.jobs[i].used && g.jobs[i].p == p && g.jobs[i].waiting && !g.jobs[i].done);
     }
+    int sent_now = peer_inflight_locked(p);
     uint64_t now = ms_now();
     /* Last outage: from the down verdict to the next link up (or until now while it lasts). */
     uint64_t outage = 0;
@@ -947,6 +1003,7 @@ static int status_text(struct peer *p, char *buf, size_t cap)
                      "last_outage_ms: %llu%s\n"
                      "requests: %ld\ntimeouts: %ld\nunblocks: %ld\nremote_errors: %ld\nstale_handles: %ld\nreopens: %ld\n"
                      "in_flight: %d\nopen_handles: %ld\n"
+                     "window: max_inflight=%u sent=%d waiting=%d waited_total=%ld\n"
                      "last_error: %s\n",
                      p->cfg->name, p->cfg->host, p->cfg->port, state_name(p->state),
                      (unsigned long long)(now - p->state_since_ms), p->remote_name[0] != '\0' ? p->remote_name : "-",
@@ -957,7 +1014,8 @@ static int status_text(struct peer *p, char *buf, size_t cap)
                      p->connect_failures, p->link_losses, (unsigned long long)p->backoff_ms,
                      (unsigned long long)(p->state == P_DOWN && p->next_try_ms > now ? p->next_try_ms - now : 0),
                      (unsigned long long)outage, outage_open ? " (ongoing)" : "", p->requests, p->timeouts, p->unblocks, p->errors_remote,
-                     p->stale, p->reopens, inflight, g.live_ocbs, p->last_err[0] != '\0' ? p->last_err : "-");
+                     p->stale, p->reopens, inflight, g.live_ocbs, p->cfg->max_inflight, sent_now, waiting_now,
+                     p->window_waits, p->last_err[0] != '\0' ? p->last_err : "-");
     (void)pthread_mutex_unlock(&g.lock);
     return (n < 0) ? 0 : ((size_t)n >= cap ? (int)cap - 1 : n);
 }

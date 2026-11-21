@@ -1,0 +1,5 @@
+# expect: :5: peers.b.max_inflight: only used when this node connects to the peer
+node: a
+identity: { cert: /etc/tether/node.crt, key: /etc/tether/node.key }
+peers:
+  b: { cert_fingerprint: "sha256:00000000000000000000000000000000000000000000000000000000000000bb", map_user: tether_b, max_inflight: 8 }

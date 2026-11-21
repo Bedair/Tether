@@ -46,8 +46,8 @@ int cmd_check_policy(int argc, char **argv)
         pol_format_fingerprint(pp->fingerprint, fp);
         (void)printf("  peer %s %s", pp->name, fp);
         if (pp->has_address) {
-            (void)printf(", this node uses it at %s:%u as /net/%s (deadline %u ms)", pp->host, pp->port, pp->name,
-                         pp->timeout_ms);
+            (void)printf(", this node uses it at %s:%u as /net/%s (deadline %u ms, at most %u requests at once)", pp->host,
+                         pp->port, pp->name, pp->timeout_ms, pp->max_inflight);
         }
         if (pp->has_map_user) {
             (void)printf(", its requests run here as user %s", pp->map_user);

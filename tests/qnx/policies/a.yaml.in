@@ -2,5 +2,7 @@
 node: qnxqemu-a
 identity: { cert: /data/tether/etc/node.crt, key: /data/tether/etc/node.key }
 peers:
-  qnxqemu-b: { address: "@IP_B@:7755", cert_fingerprint: "@FP_B@", timeout_ms: 2000 }
+  # max_inflight 64 is above B's max_inflight_per_peer (32) on purpose, so M3.2 can exercise the
+  # exporter's own limit; M5.2 runs with 32 to show the client-side window.
+  qnxqemu-b: { address: "@IP_B@:7755", cert_fingerprint: "@FP_B@", timeout_ms: 2000, max_inflight: 64 }
 heartbeat: { interval_ms: 200, misses: 3 }

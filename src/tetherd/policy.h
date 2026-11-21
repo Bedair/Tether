@@ -39,6 +39,7 @@ struct pol_peer {
     int      has_map_user;             /* exporter role: accept this peer, serve it as map_user */
     char     map_user[POL_USER_MAX + 1];
     uint32_t timeout_ms;               /* proxy: default per-request deadline for this peer */
+    uint32_t max_inflight;             /* proxy: requests sent to this peer at once; more wait locally */
 };
 
 struct pol_export {

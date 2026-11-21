@@ -40,6 +40,7 @@ only. Unknown settings, duplicate keys and tabs are errors, so a typo can never 
 | `address` | This node **uses** the peer: `host:port` to connect to. The peer's exports appear under `/net/<peer name>`. |
 | `map_user` | The peer **uses** this node: the local user its requests run as. Must not be `root` or uid 0 (root is never forwarded). The normal file permissions of that user apply on top of the policy. |
 | `timeout_ms` | Default deadline of a request to this peer (10-60000, default 2000). |
+| `max_inflight` | Proxy role (needs `address`): requests sent to this peer at once (1-256, default 16). More wait on this node, in order, within their deadline (a non-blocking open gets `EAGAIN`), so applications never see the peer's `max_inflight_per_peer` refusal. Set it at or below the exporter's `max_inflight_per_peer`. |
 
 A peer needs `address`, `map_user`, or both.
 

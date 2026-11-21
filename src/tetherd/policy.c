@@ -745,7 +745,7 @@ static int v_peers(struct yp *y, const struct ynode *n, struct tether_policy *p)
     if (n->type != Y_MAP) {
         return fail(y, n->line, "peers: expected a mapping of peer names. fix: write 'peers:' then '  name: { cert_fingerprint: ..., ... }'");
     }
-    static const char *const keys[] = { "address", "cert_fingerprint", "map_user", "timeout_ms", NULL };
+    static const char *const keys[] = { "address", "cert_fingerprint", "map_user", "timeout_ms", "max_inflight", NULL };
     for (int c = n->first; c >= 0; c = y->nodes[c].next) {
         const struct ynode *e = &y->nodes[c];
         if (p->npeers >= POL_MAX_PEERS) {
@@ -818,6 +818,15 @@ static int v_peers(struct yp *y, const struct ynode *n, struct tether_policy *p)
         pp->timeout_ms = 2000;
         const struct ynode *to = ychild(y, e, "timeout_ms");
         if (to != NULL && want_u32(y, to, "timeout_ms", 10, 60000, &pp->timeout_ms) != 0) {
+            return -1;
+        }
+        pp->max_inflight = 16;
+        const struct ynode *mi = ychild(y, e, "max_inflight");
+        if (mi != NULL && !pp->has_address) {
+            return fail(y, mi->line, "%s.max_inflight: only used when this node connects to the peer. fix: add 'address' or remove max_inflight",
+                        where);
+        }
+        if (mi != NULL && want_u32(y, mi, "max_inflight", 1, 256, &pp->max_inflight) != 0) {
             return -1;
         }
         p->npeers++;

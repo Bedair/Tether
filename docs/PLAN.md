@@ -86,7 +86,7 @@ re-verification. Fix it, re-run the check, and leave the tick to the reviewer.
       and reconnect at once (back-off 100 ms doubling to 2 s, reset on success), never wait for TCP
       retransmission. Check: down detected within 3 heartbeats + 100 ms; first successful request within 1 s
       after the link returns (10 runs, raw data committed).
-- [ ] [QNX] Failure tests: link cut, peer kill, tetherd restart on either side, 64 concurrent clients.
+- [x] [QNX] Failure tests: link cut, peer kill, tetherd restart on either side, 64 concurrent clients.
       Then replace the **Pending** parts of rows 2 and 4 in `docs/THREAT_MODEL.md` with links to the tests.
 - [ ] [QNX] M5.3 Priority across nodes, with a measured before/after.
 - [ ] [QNX] `make bench`: latency percentiles per operation, throughput, failure-detection time; raw data committed.

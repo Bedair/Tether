@@ -59,6 +59,7 @@ static void test_examples(void)
     CHECK_EQ(pol_load_file("config/policy-node-a.yaml", &pol, err, sizeof(err)), 0);
     CHECK(pol.npeers == 1 && pol.peers[0].has_address && pol.peers[0].port == 7755 &&
           strcmp(pol.peers[0].host, "192.168.122.147") == 0 && pol.nexports == 0 && !pol.has_listen);
+    CHECK_EQ(pol.peers[0].max_inflight, 16); /* default client window */
 }
 
 static void test_syntax(void)
@@ -157,11 +158,27 @@ static void test_regress_empty_devctl_allow(void)
     CHECK(strstr(err, "t.yaml:9:") != NULL && strstr(err, "devctl_allow: empty list") != NULL);
 }
 
+static void test_max_inflight(void)
+{
+    const char *base = "node: n\nidentity: { cert: /c, key: /k }\npeers:\n  p: { address: \"10.0.0.2:7755\", "
+                       "cert_fingerprint: \"sha256:000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f\"%s }\n";
+    char text[512];
+    (void)snprintf(text, sizeof(text), base, ", max_inflight: 32");
+    CHECK_EQ(parse_str(text), 0);
+    CHECK_EQ(pol.peers[0].max_inflight, 32);
+    (void)snprintf(text, sizeof(text), base, ", max_inflight: 256");
+    CHECK_EQ(parse_str(text), 0);
+    (void)snprintf(text, sizeof(text), base, ", max_inflight: 257");
+    CHECK_EQ(parse_str(text), -1);
+    CHECK(strstr(err, "max_inflight") != NULL && strstr(err, "fix:") != NULL);
+}
+
 int main(void)
 {
     test_examples();
     test_syntax();
     test_invalid_fixtures();
     test_regress_empty_devctl_allow();
+    test_max_inflight();
     return unit_done("test_policy");
 }

@@ -218,3 +218,15 @@ Format: date, decision, reason, alternatives considered.
   back-off alone and may take up to about 2.5 s to come back (measured 1101 ms in one 10 s cut); a
   request brings the next attempt forward, which is what the 1 s target is about. `.status` now shows
   `reconnect: backoff_ms=.. next_try_in_ms=..` and `last_outage_ms`.
+- 2026-11-21: M5.2: **client-side request window.** With 64 concurrent clients the proxy forwarded every
+  request and the exporter's `max_inflight_per_peer` answered the excess with EAGAIN, so unchanged
+  programs saw "Resource temporarily unavailable" (measured: 32 of 64 blocking opens). The exporter limit
+  stays (it is the defence against a hostile peer); the proxy now sends at most `max_inflight` per peer
+  (client policy, 1-256, default 16) and parks the rest in FIFO order until a reply frees a slot or the
+  deadline passes (ETIMEDOUT); a non-blocking open gets EAGAIN. Chosen over advertising the server's limit
+  in the HELLO reply because it needs no wire change; the operator sets it at or below the exporter's
+  limit (`docs/POLICY.md`). The test client policy keeps 64 so that M3.2 still exercises the exporter's
+  own limit; M5.2 runs with 32 and shows both cases.
+- 2026-11-21: M5.2: when A's tetherd dies, a client blocked in a remote read gets EBADF from the kernel at
+  once (measured), and `/net/<peer>` disappears; a restarted proxy's first connection can be refused for
+  a few ms while B's old session ends (one session per peer), then the next attempt is admitted.

@@ -123,7 +123,10 @@ Unknown local errors are sent as `EIO`.
    (for example an unknown peer) and closes. The link counts as up only after this reply, because TLS 1.3
    reports a rejected client certificate only at the client's first read (M0 lesson 7).
 3. Requests may be sent concurrently; replies come in any order and are matched by id. The server limits
-   requests in flight per peer (`max_inflight_per_peer`) and answers the excess with `EAGAIN`.
+   requests in flight per peer (`max_inflight_per_peer`) and answers the excess with `EAGAIN`. A
+   well-behaved client never sees that: it sends at most its own window (`max_inflight` in its policy,
+   default 16) and queues the rest locally, in order, within each request's deadline. CLOSE is not
+   counted (the server does not count it either).
 4. Either side sends PING every heartbeat interval (default 200 ms) and answers PING with PONG. A peer
    that misses 3 heartbeats is declared down; the connection is closed and every request in flight fails.
 5. CANCEL asks the server to stop a request whose client gave up; the server sends no reply for it.
