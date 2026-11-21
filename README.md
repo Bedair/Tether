@@ -1,0 +1,134 @@
+# Tether
+
+**Qnet's idea, done safely, for QNX 8.0.** Unchanged programs on one QNX node open
+`/net/<node>/dev/...` and use the devices and services of another node, over authenticated, encrypted
+links where the exporting node decides every permission, with failures that are explicit and bounded.
+
+Built for and tested on **QNX SDP 8.0** (QNX 8.0.0 kernel), compiled with **qcc 12.2.0**
+(`-Vgcc_ntox86_64`), run on **two QEMU x86_64 nodes** booted from the QNX 8.0 quick-start image.
+No real hardware was used. Every measured number in this repository comes from those QEMU nodes, so treat
+it as "QEMU, not representative".
+
+## Why
+
+QNX 8.0 removed Qnet together with the io-pkt network stack
+([discontinuation notice](https://www.qnx.com/developers/docs/relnotes8.0/com.qnx.doc.discontinuation_notice/topic/networking.html)).
+With Qnet, a program could use another node's resource managers through the normal path space with no code
+changes. QNX lists no replacement, and users call the loss a major one ([sources](docs/SOURCES.md)). QNX did
+not publish its reasons, but Qnet had documented weaknesses: no authentication beyond a user ID the sender
+claims (CVE-2017-3891), broadcast discovery, coupling to the kernel and network stack, and blocking,
+unbounded failures. Tether keeps the idea and answers each weakness. The answers are in
+[docs/THREAT_MODEL.md](docs/THREAT_MODEL.md), and each one links to its test.
+
+## What it does
+
+- **Unchanged programs.** `cat`, `ls -l`, `dd`, `od`, `find`, `python3` and an ordinary devctl client work
+  on `/net/<node>/...` (`tests/qnx/M3.4.sh`). Supported: open, close, read, write, lseek, stat, readdir and
+  devctl, including combined messages.
+- **Pure user space.** `tetherd` is a QNX resource manager. It attaches `/net/<node>` with
+  `resmgr_attach(_RESMGR_FLAG_DIR)` and uses deferred replies, so one slow remote never blocks the others.
+  It honours client unblocks (`_NTO_MI_UNBLOCK_REQ`). There are no kernel changes and no network-stack
+  modules, only ordinary sockets.
+- **Least privilege.** The proxy runs as uid `tether` with only `PROCMGR_AID_PATHSPACE` added. The exporter
+  listener has only `setuid`/`setgid` for the mapped users. Each peer is served by a worker process running
+  as its mapped unprivileged user, so the exporting node's own permission checks apply. Root is never
+  forwarded.
+- **Authenticated and encrypted.** TLS 1.3 only, with mutual authentication and pinned SHA-256
+  certificate fingerprints, using OpenSSL as shipped with QNX 8.0. Identity comes from the certificate,
+  never from a name the peer claims.
+- **Deny by default.** An explicit export list, per-export operation and devctl allowlists, and per-peer
+  limits on open handles, requests in flight, message size and rate. At most 8 pending handshakes and one
+  session per peer. Every request is audited to a file and to **slog2**.
+- **Explicit, bounded failures.** Every request has a deadline (`ETIMEDOUT`). A client's own
+  `TimerTimeout()` or a signal gives `EINTR`. An unreachable peer gives `EHOSTDOWN`, and a stale handle
+  gives `ENOTCONN`. A `reopen: stateless` export reopens itself after a reconnect. Heartbeats detect a
+  silent link cut in 518-581 ms, and the first request after the link returns succeeds within 255-316 ms
+  ([benchmarks](docs/BENCHMARKS.md)).
+- **Priority across nodes.** The client thread's QNX priority travels with the request, and the exporter
+  serves the request at that priority, clamped per export. With CPU load on the exporting node, a
+  priority-30 remote read kept p50 4.4 ms while it took 20.4 ms without propagation (`evidence/M5.3/`).
+- **Operable.** `tether status | ls | ping | keygen | fingerprint | check-policy | audit` on the node
+  ([docs/CLI.md](docs/CLI.md)), plus `/net/<node>/.status` and a host dashboard
+  (`tools/host/tether_dash.py`).
+
+```
+NODE A (client side)                                   NODE B (exporting side)
+app (unchanged)                                        tetherd exporter
+  | open/read/write/devctl/close on /net/b/dev/x         | policy check (path, operation, peer)
+  v                                                      | worker process per peer, running as the
+tetherd proxy: resource manager attached at /net/<node>  | mapped unprivileged local user
+  | deferred replies, per-request deadline               | performs the real call on /dev/x
+  | unblock handling (client timeouts and signals)       v
+  +---- TLS 1.3, mutual authentication, framed protocol ---- local device or resource manager
+```
+
+## Quickstart (two QEMU nodes)
+
+One-time prerequisites, done once per machine (described in [docs/VERSIONS.md](docs/VERSIONS.md)):
+
+- QNX SDP 8.0 in `~/qnx800` with a free non-commercial licence; QEMU with KVM.
+- The QNX 8.0 QEMU quick-start image unpacked twice: `~/qnx800/images/qemu/qemu` (node A) and
+  `~/qnx800/images/qemu-b/qemu` (node B), plus an SSH key `~/.ssh/qnx_qemu_ed25519` installed for `qnxuser`.
+
+Then, from this repository:
+
+```sh
+scripts/nodes_up.sh          # boot whichever node is down, wait for SSH, sync clocks, name node B
+make doctor                  # SDK, qcc, QEMU, both nodes, clocks, disk; prints a fix for each problem
+make build                   # qcc for x86_64
+scripts/deploy.sh            # copy the binaries to both nodes over SSH
+scripts/node_setup.sh        # users, keys made on each node (tether keygen), policies, demo data
+scripts/tether_up.sh start   # demo devices and tetherd on both nodes, non-root; waits for the link
+ssh -i ~/.ssh/qnx_qemu_ed25519 -o UserKnownHostsFile=~/.ssh/known_hosts_qnxqemu qnxuser@$(cat logs/ip_a)
+```
+
+With both nodes already booted, these steps took 19 s from a fresh clone
+(`evidence/M6.3/quickstart-run.txt`). Booting the VMs and the one-time setup are not included in that time.
+On node A:
+
+```sh
+cat /net/qnxqemu-b/data/share/hello.txt                       # a file that exists only on B
+/data/tether/bin/tether status                                # link state, RTT, errors
+/data/tether/bin/tether ls qnxqemu-b                          # what B lets this node use
+/data/tether/bin/demo-client /net/qnxqemu-b/dev/demo_sensor read
+/data/tether/bin/demo-client /net/qnxqemu-b/dev/demo_sensor calibrate 5   # refused by B's policy
+```
+
+Run every two-node test with `make verify-qnx` (evidence goes to `evidence/<task>/`) and the benchmarks
+with `make bench`. Stop everything with `scripts/tether_up.sh stop`.
+
+## Evidence of QNX use
+
+Each feature is tested on QNX 8.0 by a script in `tests/qnx/`. Its last recorded run, with `uname -a` from
+both nodes, is in `evidence/<task>/`.
+
+| QNX technology | Where | Proof |
+|---|---|---|
+| Resource manager, directory attach, deferred replies, combined messages | `src/tetherd/proxy.c` | `tests/qnx/M3.1.sh`, `evidence/M3.1/` |
+| Client unblock (`_NTO_MI_UNBLOCK_REQ`), `EINTR` vs `ETIMEDOUT` | `src/tetherd/proxy.c` | `evidence/M3.1/`, `evidence/M3.3/` |
+| Abilities granted at start with `on -A`: `PROCMGR_AID_PATHSPACE` only, setuid/setgid limited to the mapped uids | `tests/qnx/lib.sh` (start commands), `src/tetherd/proxy.c` (attach), `src/tetherd/exporter.c` (`drop_to`) | `evidence/M3.1/`, `evidence/M3.2/` |
+| devctl forwarding with allowlists | `src/tetherd/exporter.c`, `examples/demo-sensor/` | `evidence/M3.2/`, `evidence/M3.5/` |
+| Priority inheritance across nodes | `src/tetherd/exporter.c`, `src/tetherd/link.c` | `evidence/M5.3/` |
+| slog2 logging and audit | `src/tetherd/log.c` | `evidence/M4.3/` |
+| OpenSSL 3 from the SDK, TLS 1.3 mutual auth | `src/tetherd/tls.c` | `evidence/M4.1/`, `evidence/M4.2/` |
+| Image tools: `pidin`, `sockstat`, `tcpdump`, `pfctl`, `slog2info` | `tests/qnx/` | `evidence/M4.4/`, `evidence/M5.1/` |
+
+## Limits (by design)
+
+No mmap or shared memory across nodes, no interrupts, no forwarding of arbitrary kernel messages, no
+remote `ionotify`/`select` in v1, no real-time guarantee over the network, and no certification claims.
+Throughput is one request per read (20.8 MiB/s with 64 KiB reads on QEMU), with no read-ahead. Details are
+in [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
+
+## More
+
+[Specification](docs/PROJECT_SPEC.md) · [Protocol](docs/PROTOCOL.md) · [Policy format](docs/POLICY.md) ·
+[Threat model](docs/THREAT_MODEL.md) · [Benchmarks](docs/BENCHMARKS.md) · [CLI](docs/CLI.md) ·
+[Design decisions](docs/DECISIONS.md) · [Sources](docs/SOURCES.md)
+
+Layout: `src/tetherd/` (daemon: proxy, exporter, protocol, TLS, policy), `src/tether/` (CLI),
+`examples/demo-sensor/` (demo resource manager and client), `tests/` (unit, host, QNX), `fuzz/`, `bench/`,
+`tools/host/`, `spike/` (M0 prototype, kept for the record), `evidence/`.
+
+Licence: Apache-2.0 ([LICENSE](LICENSE), [NOTICE](NOTICE)). Not affiliated with or endorsed by QNX or
+BlackBerry.

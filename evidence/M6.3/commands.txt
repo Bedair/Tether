@@ -1,0 +1,4 @@
+git clone . logs/qs-clone && cd logs/qs-clone
+scripts/nodes_up.sh; make doctor; make build; scripts/deploy.sh; scripts/node_setup.sh; scripts/tether_up.sh start
+ssh ... qnxuser@<A> 'cat /net/qnxqemu-b/data/share/hello.txt; tether status; tether ls qnxqemu-b; demo-client /net/qnxqemu-b/dev/demo_sensor read'
+(each step timed with date +%s; both QEMU nodes were already booted)

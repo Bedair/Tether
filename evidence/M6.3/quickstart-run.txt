@@ -1,0 +1,64 @@
+start: 2026-11-21 13:16:51
+$ scripts/nodes_up.sh
+[2026-11-21 13:16:51] nodes_up: a: up at 192.168.122.146
+[2026-11-21 13:16:51] nodes_up: b: up at 192.168.122.147
+[2026-11-21 13:16:52] nodes_up: a: qnxqemu 12:16:51 (host 12:16:52)
+[2026-11-21 13:16:52] nodes_up: b: qnxqemu-b 12:16:51 (host 12:16:52)
+[exit 0] (1 s)
+$ make doctor
+doctor: OK   KVM available
+doctor: OK   tmux
+doctor: OK   python3
+doctor: OK   ssh
+doctor: OK   scp
+doctor: OK   shellcheck 0.11.0
+doctor: OK   clang for libFuzzer: clang version 20.1.8 (https://github.com/llvm/llvm-project 87f0227cb60147a26a1eeb4fb06e3b505e9c7261)
+doctor: OK   node a (192.168.122.146): QNX 8.0.0
+doctor: OK   node a clock within 1 s of the host
+doctor: OK   node b (192.168.122.147): QNX 8.0.0
+doctor: OK   node b clock within 2 s of the host
+doctor: all checks passed
+[exit 0] (1 s)
+$ make build
+mkdir -p build/x86_64/bin
+qcc -Vgcc_ntox86_64 -std=gnu17 -Wall -Wextra -Werror -O2 -g -Isrc/tetherd -Iexamples/demo-sensor -Isrc/tether -o build/x86_64/bin/tether src/tether/main.c src/tether/check_policy.c src/tether/keygen.c src/tether/audit.c src/tether/net.c src/tetherd/proto.c src/tetherd/policy.c src/tetherd/tls.c src/tetherd/link.c -lssl -lcrypto -lsocket
+qcc -Vgcc_ntox86_64 -std=gnu17 -Wall -Wextra -Werror -O2 -g -Isrc/tetherd -Iexamples/demo-sensor -Isrc/tether -o build/x86_64/bin/tetherd src/tetherd/main.c src/tetherd/proxy.c src/tetherd/exporter.c src/tetherd/log.c src/tetherd/proto.c src/tetherd/policy.c src/tetherd/tls.c src/tetherd/link.c -lssl -lcrypto -lsocket -lslog2
+qcc -Vgcc_ntox86_64 -std=gnu17 -Wall -Wextra -Werror -O2 -g -Isrc/tetherd -Iexamples/demo-sensor -Isrc/tether -o build/x86_64/bin/demo-sensor examples/demo-sensor/demo_sensor.c -lm
+qcc -Vgcc_ntox86_64 -std=gnu17 -Wall -Wextra -Werror -O2 -g -Isrc/tetherd -Iexamples/demo-sensor -Isrc/tether -o build/x86_64/bin/demo-client examples/demo-sensor/demo_client.c
+mkdir -p build/x86_64/tests
+qcc -Vgcc_ntox86_64 -std=gnu17 -Wall -Wextra -Werror -O2 -g -Isrc/tetherd -Iexamples/demo-sensor -Isrc/tether -o build/x86_64/tests/evil-peer tests/tools/evil_peer.c src/tetherd/proto.c src/tetherd/policy.c src/tetherd/tls.c src/tetherd/link.c -lssl -lcrypto -lsocket
+mkdir -p build/x86_64/tests
+qcc -Vgcc_ntox86_64 -std=gnu17 -Wall -Wextra -Werror -O2 -g -Isrc/tetherd -Iexamples/demo-sensor -Isrc/tether -o build/x86_64/tests/tether-bench bench/tether_bench.c
+build: x86_64 -> build/x86_64/bin: tether tetherd demo-sensor demo-client evil-peer tether-bench
+[exit 0] (6 s)
+$ scripts/deploy.sh
+deploy: 192.168.122.146 done
+deploy: 192.168.122.147 done
+[exit 0] (5 s)
+$ scripts/node_setup.sh
+node A qnxqemu-a 192.168.122.146 sha256:7d5a44117d0678a3e08dbb30bbe439ed48d6827397e5fa256b6bc0a0303a09b8
+node B qnxqemu-b 192.168.122.147 sha256:0c75bbaf16fee9d13ecca1759134c8db1fdc171df3e1c7b52c66cdf63d1b36a9
+policy OK: /data/tether/etc/policy.yaml
+policy OK: /data/tether/etc/policy.yaml
+node_setup: OK
+[exit 0] (4 s)
+$ scripts/tether_up.sh start
+2026-11-21T12:17:08.059Z tetherd-exporter[177324061] info: exporter listening on 0.0.0.0:7755, 7 export(s), 1 peer(s)
+2026-11-21T12:17:09.417Z tetherd[196636701] info: /net/qnxqemu-b: link up to qnxqemu-b (192.168.122.147:7755, TLS 1.3, generation 1) in 14 ms
+tether_up: link A -> B is up: try  ssh qnxuser@192.168.122.146 cat /net/qnxqemu-b/data/share/hello.txt
+[exit 0] (2 s)
+$ ssh -i ~/.ssh/qnx_qemu_ed25519 -o UserKnownHostsFile=~/.ssh/known_hosts_qnxqemu qnxuser@$(cat logs/ip_a) 'cat /net/qnxqemu-b/data/share/hello.txt; /data/tether/bin/tether status; /data/tether/bin/tether ls qnxqemu-b; /data/tether/bin/demo-client /net/qnxqemu-b/dev/demo_sensor read'
+hello from node B
+PEER             STATE          FOR_MS     RTT_US  LOSSES IN_FLIGHT  WAITING  LAST_ERROR
+qnxqemu-b        up                476       2418       0         0        0  -
+exports of qnxqemu-b that this node may use (the operations allowed are in qnxqemu-b's policy):
+  /dev/zero                        char device  mode 0666 uid 0
+  /dev/null                        char device  mode 0666 uid 0
+  /dev/demo_sensor                 char device  mode 0666 uid 0
+  /dev/spike_demo                  char device  mode 0666 uid 0
+  /dev/spike_slow                  char device  mode 0666 uid 0
+  /data/share                      directory    mode 0777 uid 0
+  /data/tether/secret.txt          file         mode 0600 uid 0
+demo_sensor seq=1 temp_c=21.955 rate_hz=10
+[exit 0] (0 s)
+total: 19 s; end: 2026-11-21 13:17:10
