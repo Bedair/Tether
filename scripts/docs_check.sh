@@ -43,5 +43,9 @@ fi
 if [ -f docs/EVIDENCE_MAP.md ]; then
     python3 -I scripts/check_evidence_map.py || fail=1
 fi
+# docs/DEVPOST.md: under 600 words, every URL in docs/SOURCES.md, every measured number in its evidence.
+if [ -f docs/DEVPOST.md ]; then
+    python3 -I scripts/check_devpost.py || fail=1
+fi
 [ "$fail" = 0 ] && echo "docs-check: OK"
 exit "$fail"

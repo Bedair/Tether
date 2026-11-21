@@ -1,0 +1,10 @@
+devpost-check: OK (591 words)
+PASS: docs/DEVPOST.md passes (devpost-check: OK (591 words))
+PASS: a correct document passes
+PASS: a URL missing from docs/SOURCES.md is caught
+PASS: a number the evidence file does not contain is caught
+PASS: a measured number without an evidence file is caught
+PASS: an evidence file that does not exist is caught
+PASS: a document over 600 words is caught
+devpost-check: 7 passed, 0 failed
+docs-check: OK

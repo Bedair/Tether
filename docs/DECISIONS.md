@@ -305,3 +305,4 @@ Format: date, decision, reason, alternatives considered.
   the pipe manager an unblock pulse and the pipe manager answers EINTR, not ETIMEDOUT. The codelab's reader
   thread therefore checks its own deadline and replies ETIMEDOUT, the same rule as Tether (spec 4: Tether's
   deadline -> ETIMEDOUT, the client's own unblock -> EINTR).
+- 2026-11-21: M8.2 DEVPOST draft is checked by a script, like the codelab and the evidence map: every measured number must occur as a token in an `evidence/...` file named in the same paragraph, and every URL must be in `docs/SOURCES.md`. Reason: the Devpost text is what judges read first, so it must not quote a number that was never measured. Numbers are quoted exactly as recorded (4448 us, not 4.4 ms) so the check can find them. The category line stays a comment: the human chooses at submission.
