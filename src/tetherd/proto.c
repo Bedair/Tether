@@ -293,6 +293,8 @@ static int io_check(const struct tp_io *m)
         return m->handle != 0 && m->count == 0 && m->data_len == 0;
     case TP_IO_STATPATH:
         return m->handle == 0 && m->count == 0 && tp_path_ok((const char *)m->data, m->data_len);
+    case TP_IO_POLL:
+        return m->handle != 0 && m->count != 0 && (m->count & ~TP_POLL_WANT) == 0 && m->data_len == 0;
     default:
         return 0;
     }
@@ -459,6 +461,11 @@ int tp_enc_reply(uint8_t req_type, uint8_t io_op, const struct tp_reply *r, uint
             break;
         case TP_IO_WRITE:
             break;
+        case TP_IO_POLL:
+            if (((uint32_t)r->status & ~TP_POLL_ALL) != 0) {
+                return TP_ERR_FIELD;
+            }
+            break;
         case TP_IO_LSEEK:
             wr_u64(&w, (uint64_t)r->offset);
             break;
@@ -537,7 +544,7 @@ int tp_dec_payload(struct tp_msg *m, const uint8_t *p, size_t n)
         if (r.err != 0) {
             break;
         }
-        if (x->op < TP_IO_READ || x->op > TP_IO_STATPATH) {
+        if (x->op < TP_IO_READ || x->op > TP_IO_POLL) {
             return TP_ERR_TYPE;
         }
         if (x->data_len > TP_MAX_DATA) {
@@ -659,6 +666,11 @@ int tp_dec_reply(uint8_t req_type, uint8_t io_op, const uint8_t *p, size_t n, st
             }
             break;
         case TP_IO_WRITE:
+            break;
+        case TP_IO_POLL:
+            if (((uint32_t)out->status & ~TP_POLL_ALL) != 0) {
+                return TP_ERR_FIELD; /* a poll's status is the set of conditions met */
+            }
             break;
         case TP_IO_LSEEK:
             out->offset = (int64_t)rd_u64(&r);

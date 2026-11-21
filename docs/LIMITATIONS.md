@@ -13,8 +13,14 @@ not try to be. These limits are deliberate (spec section 11) unless marked other
 - **No real-time guarantee over the network.** Every request has a deadline and fails with `ETIMEDOUT`
   when it passes, but latency depends on the network. Measured numbers in this repository come from QEMU
   on a laptop and are labelled "QEMU, not representative".
-- **No remote `ionotify()`/`select()` readiness in v1** (stretch goal M7). Programs that wait for
-  readiness on a remote fd get `ENOSYS` for the notify request.
+- **Remote readiness (`select()`, `poll()`, `ionotify()`) is a long-poll, with limits** (M7.3,
+  `tests/qnx/M7.3.sh`). Input, output and out-of-band conditions are forwarded; tested on QNX are input and
+  output with `select()`, `poll()` (`POLLIN`, `POLLOUT`) and `ionotify()`. Readiness seen by the proxy is remembered until the next read, write or devctl on
+  that handle, so another reader of the same device on B can make a "readable" answer stale (the read then
+  waits up to the deadline, as without Tether). At most a quarter of the peer's `max_inflight` long-polls run
+  at once; more armed handles are polled in turn and may wake up to one deadline (default 2 s) late. Each
+  long-poll is one audit record per deadline window. A lost link wakes every waiting client; its next call
+  reports `ENOTCONN`.
 - **No broadcast discovery.** Peers are configured statically in the policy file.
 - **Stateful handles do not survive a link loss.** An fd opened before the link dropped fails with
   `ENOTCONN` until it is closed, unless the export is marked `reopen: stateless`.

@@ -61,6 +61,11 @@ The name in HELLO is informative (logs); the server never uses it for identity o
 | 4 | FSTAT | handle != 0, no data |
 | 5 | READDIR | handle != 0, count 1..65536 (reply size wanted), no data |
 | 6 | STATPATH | handle 0, data = path (stat of a path without opening it) |
+| 7 | POLL | handle != 0, count = conditions wanted (bit 0 IN, bit 1 OUT, bit 2 PRI; at least one, no other bits), no data. The server waits with `poll()` until one is met or shortly before the deadline (it keeps 1/10 of the budget, at most 100 ms, for the reply) |
+
+POLL (added 2026-11-21 for M7.3, still protocol version 1: nothing was released before it) is the readiness
+long-poll behind remote `select()`, `poll()` and `ionotify()`. The server needs `read` in the export's `ops`
+for IN or PRI and `write` for OUT. A cancel interrupts the wait.
 
 Fields an operation does not use (whence, offset) must be 0.
 
@@ -78,6 +83,7 @@ Fields an operation does not use (whence, offset) must be 0.
 | LSEEK | 0 | i64 new offset |
 | FSTAT, STATPATH | 0 | 96-byte stat (below) |
 | DEVCTL | 0 | i32 ret_val, u32 data_len (<= 16384), data |
+| POLL | conditions met: bit 0 IN, 1 OUT, 2 PRI, 3 ERR, 4 HUP (0 = none before the wait ended); no other bits | none |
 
 Stat (96 bytes): u32 mode, u32 uid, u32 gid, u32 nlink, u64 size, u64 ino, u64 dev, u64 rdev, u64 blocks,
 u32 blksize, i64 atime, i64 mtime, i64 ctime (seconds), u32 atime_ns, u32 mtime_ns, u32 ctime_ns (< 10^9).

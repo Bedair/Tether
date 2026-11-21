@@ -105,6 +105,12 @@ static const uint8_t g_statpath[] = {
     0, 0, 0, 0, 0, 0, 0, 0,
     0x00, 0x00, 0x00, 0x02, '/', 'd'
 };
+static const uint8_t g_poll[] = {
+    0x00, 0x00, 0x00, 0x04, 0x07, 0x00, 0x00, 0x00,  /* handle 4, op POLL, whence, reserved */
+    0x00, 0x00, 0x00, 0x03,                          /* count: IN | OUT wanted */
+    0, 0, 0, 0, 0, 0, 0, 0,                          /* offset */
+    0x00, 0x00, 0x00, 0x00                           /* no data */
+};
 static const uint8_t g_devctl[] = {
     0x00, 0x00, 0x00, 0x09,  /* handle */
     0xc0, 0x08, 0x04, 0x01,  /* dcmd */
@@ -177,6 +183,15 @@ static void test_requests(void)
     io.data = (const uint8_t *)"/d";
     CHECK(same(out, tp_enc_io(&io, out, sizeof(out)), g_statpath, sizeof(g_statpath)));
 
+    memset(&io, JUNK, sizeof(io));
+    io.handle = 4;
+    io.op = TP_IO_POLL;
+    io.whence = 0;
+    io.count = TP_POLL_IN | TP_POLL_OUT;
+    io.offset = 0;
+    io.data_len = 0;
+    CHECK(same(out, tp_enc_io(&io, out, sizeof(out)), g_poll, sizeof(g_poll)));
+
     struct tp_devctl dc;
     memset(&dc, JUNK, sizeof(dc));
     dc.handle = 9;
@@ -213,6 +228,8 @@ static void test_requests(void)
         CHECK_EQ(dec_at(TP_IO, g_statpath, sizeof(g_statpath), off, &m), TP_OK);
         CHECK(m.u.io.handle == 0 && m.u.io.op == TP_IO_STATPATH && m.u.io.data_len == 2 &&
               memcmp(m.u.io.data, "/d", 2) == 0);
+        CHECK_EQ(dec_at(TP_IO, g_poll, sizeof(g_poll), off, &m), TP_OK);
+        CHECK(m.u.io.handle == 4 && m.u.io.op == TP_IO_POLL && m.u.io.count == 3 && m.u.io.data_len == 0);
         CHECK_EQ(dec_at(TP_DEVCTL, g_devctl, sizeof(g_devctl), off, &m), TP_OK);
         CHECK(m.u.devctl.handle == 9 && m.u.devctl.dcmd == 0xc0080401u && m.u.devctl.out_max == 8 &&
               m.u.devctl.data_len == 2 && m.u.devctl.data[0] == 0xaa && m.u.devctl.data[1] == 0xbb);
@@ -235,6 +252,7 @@ static const uint8_t g_r_open[] = { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x
 static const uint8_t g_r_read[] = { 0x00, 0x00, 0x00, 0x03, 0x00, 0x00, 0x00, 0x03, 'x', 'y', 'z' };
 static const uint8_t g_r_lseek[] = { 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00 };
 static const uint8_t g_r_devctl[] = { 0x00, 0x00, 0x00, 0x00, 0xff, 0xff, 0xff, 0xff, 0x00, 0x00, 0x00, 0x01, 0x7f };
+static const uint8_t g_r_poll[] = { 0x00, 0x00, 0x00, 0x11 }; /* IN | HUP met, empty body */
 static const uint8_t g_r_fail[] = { 0xff, 0xff, 0xff, 0x92 }; /* status -110 (ETIMEDOUT), empty body */
 static const uint8_t g_r_readdir[] = {
     0x00, 0x00, 0x00, 0x01,                          /* status: 1 entry */
@@ -295,6 +313,12 @@ static void test_replies(void)
     r.status = 0;
     r.offset = 0x100000000ll;
     CHECK(same(out, tp_enc_reply(TP_IO, TP_IO_LSEEK, &r, out, sizeof(out)), g_r_lseek, sizeof(g_r_lseek)));
+
+    junk_reply(&r);
+    r.status = TP_POLL_IN | TP_POLL_HUP;
+    CHECK(same(out, tp_enc_reply(TP_IO, TP_IO_POLL, &r, out, sizeof(out)), g_r_poll, sizeof(g_r_poll)));
+    CHECK_EQ(tp_dec_reply(TP_IO, TP_IO_POLL, g_r_poll, sizeof(g_r_poll), &r), TP_OK);
+    CHECK_EQ(r.status, 0x11);
 
     junk_reply(&r);
     r.status = 0;

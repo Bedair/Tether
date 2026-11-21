@@ -15,11 +15,18 @@
  * to 2 s, reset on success), never waiting for TCP retransmission (M0 lesson 6).
  * Combined messages (open + io in one MsgSend) are served synchronously in the handler thread (M0 lesson 3).
  * /net/<peer>/.status is served locally: link state, RTT and counters as text.
+ *
+ * Readiness (select, poll, ionotify; M7.3): an io_notify handler must answer at once (QNX docs: never
+ * _RESMGR_NOREPLY), so it answers from the handle's remembered readiness and arms the client's event. While
+ * a client is armed, a long-poll (POLL request) runs on the exporter; its result is remembered and triggers
+ * the armed events. Readiness is forgotten at the next read, write or devctl on the handle. A lost link
+ * triggers every armed event, so the client wakes and its next call returns the error (ENOTCONN).
  */
 #include "proxy.h"
 
 #include <errno.h>
 #include <fcntl.h>
+#include <limits.h>
 #include <netdb.h>
 #include <poll.h>
 #include <pthread.h>
@@ -88,10 +95,20 @@ struct pocb {
     size_t       status_len;
     uint32_t     oflag;        /* for a stateless reopen */
     char         path[TP_MAX_PATH + 1];
+    /* readiness (M7.3), guarded by g.lock */
+    iofunc_notify_t nop[3];    /* armed client events: input, output, out-of-band */
+    uint32_t     ready;        /* TP_POLL_* conditions seen met since the last read/write/devctl */
+    uint32_t     want;         /* TP_POLL_* conditions some client is armed for */
+    int          polling;      /* a POLL request is in flight */
+    int          closed;       /* close_ocb ran: no more polls */
+    uint64_t     poll_next_ms; /* earliest time for the next POLL */
+    uint8_t      poll_prio;
+    struct pocb *armed_next;   /* on g.armed while want != 0 */
+    int          on_armed;
 };
 
 enum jmode { J_DEFERRED, J_SYNC };
-enum jkind { K_OPEN, K_REOPEN, K_READ, K_READDIR, K_WRITE, K_LSEEK, K_FSTAT, K_STAT, K_DEVCTL, K_CLOSE };
+enum jkind { K_OPEN, K_REOPEN, K_READ, K_READDIR, K_WRITE, K_LSEEK, K_FSTAT, K_STAT, K_DEVCTL, K_CLOSE, K_POLL };
 
 struct job {
     int            used;
@@ -138,6 +155,7 @@ static struct {
     resmgr_connect_funcs_t connect_funcs;
     atomic_uint     next_id;
     long            live_ocbs;
+    struct pocb    *armed;     /* handles with armed readiness events */
 } g;
 
 static uint64_t ms_now(void)
@@ -223,9 +241,10 @@ static void job_free_locked(struct job *j)
     j->cv = cv;
 }
 
-/* Create a job for request type/op with an encoded payload (copied). Returns NULL with *err set. */
-static struct job *job_new(struct peer *p, enum jmode mode, enum jkind kind, uint8_t type, uint8_t op,
-                           struct pocb *ocb, const uint8_t *payload, int plen, uint8_t prio, int *err)
+/* Create a job for request type/op with an encoded payload (copied). Caller holds g.lock.
+ * Returns NULL with *err set. */
+static struct job *job_new_locked(struct peer *p, enum jmode mode, enum jkind kind, uint8_t type, uint8_t op,
+                                  struct pocb *ocb, const uint8_t *payload, int plen, uint8_t prio, int *err)
 {
     if (plen < 0) {
         *err = EINVAL;
@@ -237,7 +256,6 @@ static struct job *job_new(struct peer *p, enum jmode mode, enum jkind kind, uin
         return NULL;
     }
     memcpy(copy, payload, (size_t)plen);
-    (void)pthread_mutex_lock(&g.lock);
     struct job *j = NULL;
     for (int i = 0; i < MAX_JOBS; i++) {
         if (!g.jobs[i].used) {
@@ -246,7 +264,6 @@ static struct job *job_new(struct peer *p, enum jmode mode, enum jkind kind, uin
         }
     }
     if (j == NULL) {
-        (void)pthread_mutex_unlock(&g.lock);
         free(copy);
         tlog(LOG_WARN, "%s: %d requests in flight, refusing more with EAGAIN", p->mount, MAX_JOBS);
         *err = EAGAIN;
@@ -267,6 +284,14 @@ static struct job *job_new(struct peer *p, enum jmode mode, enum jkind kind, uin
         ocb->refs++;
     }
     p->requests++;
+    return j;
+}
+
+static struct job *job_new(struct peer *p, enum jmode mode, enum jkind kind, uint8_t type, uint8_t op,
+                           struct pocb *ocb, const uint8_t *payload, int plen, uint8_t prio, int *err)
+{
+    (void)pthread_mutex_lock(&g.lock);
+    struct job *j = job_new_locked(p, mode, kind, type, op, ocb, payload, plen, prio, err);
     (void)pthread_mutex_unlock(&g.lock);
     return j;
 }
@@ -358,6 +383,126 @@ static void pump_window_locked(struct peer *p)
     }
 }
 
+/* ---------- readiness (M7.3) ---------- */
+
+/* Long-polls per peer at the same time: at most a quarter of the window, so armed handles never starve
+ * ordinary requests. More armed handles are polled in turn (each poll ends before the deadline). */
+static int poll_cap(const struct peer *p)
+{
+    int cap = (int)p->cfg->max_inflight / 4;
+    return cap < 1 ? 1 : cap;
+}
+
+static int peer_polls_locked(const struct peer *p)
+{
+    int n = 0;
+    for (int i = 0; i < MAX_JOBS; i++) {
+        n += (g.jobs[i].used && g.jobs[i].p == p && g.jobs[i].kind == K_POLL);
+    }
+    return n;
+}
+
+static uint32_t armed_conditions(const struct pocb *o)
+{
+    return (o->nop[IOFUNC_NOTIFY_INPUT].list != NULL ? TP_POLL_IN : 0u) |
+           (o->nop[IOFUNC_NOTIFY_OUTPUT].list != NULL ? TP_POLL_OUT : 0u) |
+           (o->nop[IOFUNC_NOTIFY_OBAND].list != NULL ? TP_POLL_PRI : 0u);
+}
+
+static int notify_trig(uint32_t c)
+{
+    return ((c & TP_POLL_IN) ? _NOTIFY_COND_INPUT : 0) | ((c & TP_POLL_OUT) ? _NOTIFY_COND_OUTPUT : 0) |
+           ((c & TP_POLL_PRI) ? _NOTIFY_COND_OBAND : 0);
+}
+
+static void armed_unlink_locked(struct pocb *o)
+{
+    for (struct pocb **pp = &g.armed; *pp != NULL; pp = &(*pp)->armed_next) {
+        if (*pp == o) {
+            *pp = o->armed_next;
+            break;
+        }
+    }
+    o->armed_next = NULL;
+    o->on_armed = 0;
+}
+
+/* Conditions met (or an error, which wakes everyone so the next call reports it): remember them and
+ * deliver the armed events. Caller holds g.lock. */
+static void notify_met_locked(struct pocb *o, uint32_t met)
+{
+    if ((met & (TP_POLL_ERR | TP_POLL_HUP)) != 0) {
+        met |= TP_POLL_IN | TP_POLL_OUT | TP_POLL_PRI;
+    }
+    o->ready |= met & (TP_POLL_IN | TP_POLL_OUT | TP_POLL_PRI);
+    if (met & TP_POLL_IN) {
+        iofunc_notify_trigger(o->nop, 1, IOFUNC_NOTIFY_INPUT);
+    }
+    if (met & TP_POLL_OUT) {
+        iofunc_notify_trigger(o->nop, 1, IOFUNC_NOTIFY_OUTPUT);
+    }
+    if (met & TP_POLL_PRI) {
+        iofunc_notify_trigger(o->nop, 1, IOFUNC_NOTIFY_OBAND);
+    }
+    o->want = armed_conditions(o);
+    if (o->want == 0 && o->on_armed) {
+        armed_unlink_locked(o);
+    }
+}
+
+static int job_dispatch_locked(struct job *j);
+
+/* Start a POLL for an armed handle if none runs and the peer has room. Caller holds g.lock. */
+static void poll_issue_locked(struct pocb *o, uint64_t now)
+{
+    struct peer *p = o->p;
+    if (o->polling || o->want == 0 || o->closed || now < o->poll_next_ms || o->gen != p->gen ||
+        p->state != P_UP || peer_polls_locked(p) >= poll_cap(p)) {
+        return;
+    }
+    uint8_t pl[64];
+    struct tp_io io = { o->handle, TP_IO_POLL, 0, o->want, 0, 0, NULL };
+    int n = tp_enc_io(&io, pl, sizeof(pl));
+    int e = 0;
+    struct job *j = job_new_locked(p, J_DEFERRED, K_POLL, TP_IO, TP_IO_POLL, o, pl, n, o->poll_prio, &e);
+    if (j == NULL) {
+        o->poll_next_ms = now + 100u;
+        return;
+    }
+    j->replied = 1; /* no client waits on this request: the reaper must not answer it */
+    o->polling = 1;
+    e = job_dispatch_locked(j);
+    if (e != 0) {
+        o->polling = 0;
+        o->poll_next_ms = now + 100u;
+        job_free_locked(j);
+    }
+}
+
+/* A POLL ended (j->err / j->r.status). Caller holds g.lock; the job is freed by the caller. */
+static void poll_done_locked(struct job *j)
+{
+    struct pocb *o = j->ocb;
+    o->polling = 0;
+    if (o->closed) {
+        return;
+    }
+    uint64_t now = ms_now();
+    if (j->err == 0) {
+        o->poll_next_ms = now;
+        if (j->r.status > 0) {
+            notify_met_locked(o, (uint32_t)j->r.status);
+        }
+    } else if (j->err == ETIMEDOUT || j->err == EAGAIN || j->err == ECANCELED || j->err == EINTR) {
+        o->poll_next_ms = now + 100u; /* nothing learned: ask again a little later */
+    } else {
+        /* ENOTCONN (link lost), EBADF, EACCES, ...: wake the clients; their next call shows the error. */
+        tlog(LOG_INFO, "%s: readiness of %s: %s; waking armed clients", o->p->mount, o->path, strerror(j->err));
+        notify_met_locked(o, TP_POLL_ERR);
+        o->poll_next_ms = now + 100u;
+    }
+}
+
 /* ---------- replying to clients ---------- */
 
 static int pack_dirents(const struct tp_reply *r, uint8_t *out, size_t cap, size_t *used)
@@ -413,6 +558,7 @@ static struct pocb *ocb_new(struct peer *p, uint32_t ioflag)
     o->hdr.ioflag = ioflag;
     o->p = p;
     o->refs = 1;
+    IOFUNC_NOTIFY_INIT(o->nop);
     return o;
 }
 
@@ -501,6 +647,7 @@ static void reply_deferred_locked(struct job *j)
     }
     case K_REOPEN:
     case K_CLOSE:
+    case K_POLL: /* never has a client (job_complete_locked) */
         break;
     }
 }
@@ -508,6 +655,11 @@ static void reply_deferred_locked(struct job *j)
 /* A job has its result (j->err / j->r). Caller holds g.lock. */
 static void job_complete_locked(struct job *j)
 {
+    if (j->kind == K_POLL) {
+        poll_done_locked(j);
+        job_free_locked(j);
+        return;
+    }
     if (j->mode == J_SYNC) {
         j->done = 1;
         (void)pthread_cond_signal(&j->cv);
@@ -846,6 +998,12 @@ static void *reaper_main(void *arg)
                 (void)pthread_cond_signal(&j->cv);
                 continue;
             }
+            if (j->kind == K_POLL) {
+                send_cancel_locked(j); /* the exporter's "nothing yet" did not arrive in time */
+                j->err = ETIMEDOUT;
+                job_complete_locked(j);
+                continue;
+            }
             if (j->rcvid == 0 || j->replied) {
                 continue;
             }
@@ -858,6 +1016,15 @@ static void *reaper_main(void *arg)
                 job_free_locked(j); /* never sent: nothing will answer it */
             }
             /* sent: keep the slot until the reply (late open handles get closed) or the link drops */
+        }
+        /* Armed handles: wake clients of handles whose link is gone, keep a POLL running for the others. */
+        for (struct pocb *o = g.armed, *next; o != NULL; o = next) {
+            next = o->armed_next;
+            if (o->gen != o->p->gen) {
+                notify_met_locked(o, TP_POLL_ERR); /* their next call reports ENOTCONN (or reopens) */
+            } else {
+                poll_issue_locked(o, now);
+            }
         }
         /* Drop sent-and-answered jobs whose reply never came, well after the deadline. */
         for (int i = 0; i < MAX_JOBS; i++) {
@@ -1267,12 +1434,23 @@ static int ocb_valid(resmgr_context_t *ctp, struct pocb *o)
     return (e == EHOSTDOWN) ? ENOTCONN : e;
 }
 
+/* A read, write or devctl may change readiness: forget what was seen; an armed client polls again. */
+static void forget_ready(struct pocb *o)
+{
+    (void)pthread_mutex_lock(&g.lock);
+    o->ready = 0;
+    (void)pthread_mutex_unlock(&g.lock);
+}
+
 static int submit_io(resmgr_context_t *ctp, struct pocb *o, enum jkind kind, uint8_t op, const struct tp_io *io,
                      size_t want, struct job **sync_out)
 {
     int e = ocb_valid(ctp, o);
     if (e != 0) {
         return e;
+    }
+    if (kind == K_READ || kind == K_WRITE) {
+        forget_ready(o);
     }
     struct tp_io m = *io;
     m.handle = o->handle;
@@ -1470,6 +1648,7 @@ static int io_devctl(resmgr_context_t *ctp, io_devctl_t *msg, struct pocb *o)
     if (e != 0) {
         return e;
     }
+    forget_ready(o);
     uint8_t *buf = malloc((size_t)in + 32u);
     if (buf == NULL) {
         return ENOMEM;
@@ -1501,11 +1680,65 @@ static int io_devctl(resmgr_context_t *ctp, io_devctl_t *msg, struct pocb *o)
     return (e != 0) ? e : _RESMGR_NOREPLY;
 }
 
+static int io_notify(resmgr_context_t *ctp, io_notify_t *msg, struct pocb *o)
+{
+    int trig;
+    int armed = 0;
+    (void)pthread_mutex_lock(&g.lock);
+    if (o->status != NULL) {
+        trig = _NOTIFY_COND_INPUT; /* the local .status snapshot is always readable */
+    } else if (o->gen != o->p->gen) {
+        trig = _NOTIFY_COND_INPUT | _NOTIFY_COND_OUTPUT | _NOTIFY_COND_OBAND; /* the next call fails at once */
+    } else {
+        trig = notify_trig(o->ready);
+    }
+    int r = iofunc_notify(ctp, msg, o->nop, trig, NULL, &armed);
+    if (armed && o->status == NULL) {
+        o->want = armed_conditions(o);
+        o->poll_prio = (uint8_t)ctp->info.priority;
+        if (o->want != 0 && !o->on_armed) {
+            o->armed_next = g.armed;
+            g.armed = o;
+            o->on_armed = 1;
+        }
+        poll_issue_locked(o, ms_now());
+    }
+    (void)pthread_mutex_unlock(&g.lock);
+    return r;
+}
+
+static int io_close_dup(resmgr_context_t *ctp, io_close_t *msg, struct pocb *o)
+{
+    /* QNX docs: wake pollers blocked on this descriptor and drop its notification entries. */
+    (void)pthread_mutex_lock(&g.lock);
+    iofunc_notify_trigger_strict(ctp, o->nop, INT_MAX, IOFUNC_NOTIFY_INPUT);
+    iofunc_notify_trigger_strict(ctp, o->nop, INT_MAX, IOFUNC_NOTIFY_OUTPUT);
+    iofunc_notify_trigger_strict(ctp, o->nop, INT_MAX, IOFUNC_NOTIFY_OBAND);
+    iofunc_notify_remove(ctp, o->nop);
+    o->want = armed_conditions(o);
+    if (o->want == 0 && o->on_armed) {
+        armed_unlink_locked(o);
+    }
+    (void)pthread_mutex_unlock(&g.lock);
+    return iofunc_close_dup_default(ctp, msg, &o->hdr);
+}
+
 static int io_close_ocb(resmgr_context_t *ctp, void *reserved, struct pocb *o)
 {
     (void)ctp;
     (void)reserved;
     (void)pthread_mutex_lock(&g.lock);
+    iofunc_notify_remove(NULL, o->nop);
+    o->closed = 1;
+    o->want = 0;
+    if (o->on_armed) {
+        armed_unlink_locked(o);
+    }
+    for (int i = 0; i < MAX_JOBS; i++) {
+        if (g.jobs[i].used && g.jobs[i].kind == K_POLL && g.jobs[i].ocb == o) {
+            send_cancel_locked(&g.jobs[i]); /* the exporter answers it; the reply frees the job */
+        }
+    }
     ocb_unref_locked(o); /* queued jobs keep their own reference; CLOSE is sent with the last one */
     (void)pthread_mutex_unlock(&g.lock);
     return EOK;
@@ -1575,7 +1808,8 @@ int proxy_start(const struct tether_policy *pol, SSL_CTX *ctx)
     g.io_funcs.utime = (void *)io_enosys;
     g.io_funcs.space = (void *)io_enosys;
     g.io_funcs.mmap = (void *)io_enosys;
-    g.io_funcs.notify = (void *)io_enosys;
+    g.io_funcs.notify = io_notify;
+    g.io_funcs.close_dup = io_close_dup;
     g.io_funcs.openfd = (void *)io_enosys;
     g.io_funcs.lock = (void *)io_enosys;
 

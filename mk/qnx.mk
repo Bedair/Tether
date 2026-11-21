@@ -17,7 +17,7 @@ TETHERD_SRCS = src/tetherd/main.c src/tetherd/proxy.c src/tetherd/exporter.c src
 LIBS         = -lssl -lcrypto -lsocket
 
 .PHONY: all spike
-all: $(BIN)/tether $(BIN)/tetherd $(BIN)/demo-sensor $(BIN)/demo-client $(OUT)/tests/evil-peer $(OUT)/tests/fifo-busy $(OUT)/tests/tether-bench $(OUT)/tests/test-wire-layout $(OUT)/etc/tether-secpol.bin spike
+all: $(BIN)/tether $(BIN)/tetherd $(BIN)/demo-sensor $(BIN)/demo-client $(OUT)/tests/evil-peer $(OUT)/tests/fifo-busy $(OUT)/tests/notify-probe $(OUT)/tests/tether-bench $(OUT)/tests/test-wire-layout $(OUT)/etc/tether-secpol.bin spike
 	@echo "build: $(ARCH) -> $(BIN): $(notdir $(filter-out spike,$^))"
 
 $(BIN):
@@ -43,6 +43,10 @@ $(OUT)/tests/evil-peer: tests/tools/evil_peer.c $(PORTABLE_SRCS) $(NET_SRCS) | $
 $(OUT)/tests/fifo-busy: tests/tools/fifo_busy.c | $(BIN)
 	mkdir -p $(OUT)/tests
 	$(CC) $(CFLAGS) -o $@ tests/tools/fifo_busy.c
+
+$(OUT)/tests/notify-probe: tests/tools/notify_probe.c | $(BIN)
+	mkdir -p $(OUT)/tests
+	$(CC) $(CFLAGS) -o $@ tests/tools/notify_probe.c
 
 $(OUT)/tests/tether-bench: bench/tether_bench.c examples/demo-sensor/demo_sensor.h | $(BIN)
 	mkdir -p $(OUT)/tests

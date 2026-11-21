@@ -42,7 +42,8 @@ Pure user space. No kernel changes, no network-stack modules, ordinary sockets.
   `sudo`). An unprivileged caller cannot grant itself the ability, so `tetherd` refuses to start without it and
   says how to fix it. Starting as root and dropping privileges after the attach is the documented fallback.
 - Supported operations (v1): open, close, read, write, lseek, devctl, stat, readdir (reading a directory),
-  plus correct handling of combined messages. Everything else returns `ENOSYS` with a clear log line.
+  plus correct handling of combined messages, and readiness (`select`/`poll`/`ionotify`, M7.3, as a
+  long-poll). Everything else returns `ENOSYS` with a clear log line.
 - Every request gets a deadline (per-export, default 2 s). On expiry the client gets `ETIMEDOUT`.
 - Error semantics for a held request (decided after M0.3):
   - Tether's own deadline expired -> `ETIMEDOUT`.
@@ -135,4 +136,4 @@ standard utilities (`cat`, `ls`, `dd`). QEMU only: the Raspberry Pi 5 demo is sk
 ## 11. Non-goals
 
 No mmap or shared memory across nodes, no interrupts, no forwarding of arbitrary kernel messages, no
-remote `ionotify`/`select` in v1 (stretch), no real-time guarantees over the network, no certification claims.
+remote `ionotify`/`select` in v1 (stretch; done in M7.3 as a long-poll, limits in `docs/LIMITATIONS.md`), no real-time guarantees over the network, no certification claims.

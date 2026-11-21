@@ -1,0 +1,2 @@
+build/host/fuzz_proto -max_total_time=600 -max_len=70000 -rss_limit_mb=2048 -print_final_stats=1 -artifact_prefix=evidence/M7.3-fuzz/crash-proto- build/host/campaign-m73 fuzz/corpus/proto
+build/host/fuzz_proto -merge=1 -max_len=70000 fuzz/corpus/proto build/host/campaign-m73

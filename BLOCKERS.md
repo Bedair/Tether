@@ -33,3 +33,22 @@ after the other tests have run.
 runs until the cause is found (next idea: `tracelogger` on B during a failing full run, to see which message
 the pipe manager answers with EBUSY), or (b) change the test to use a slow demo device instead of a FIFO for
 the 64-client window case. Unattended runs keep (a): a check is not loosened without a cause.
+
+## 2026-11-21: M3.2 §6 window check: intermittent EBUSY from B's FIFO open() in one full run — OPEN (not blocking)
+
+**What fails.** In the full suite `logs/regress4` (summary in `evidence/M7.3/regress-summary.txt`), M3.2's check
+"40 blocked opens -> 32 time out at the deadline, 8 get EAGAIN at once" saw 10 opens answered `EBUSY` by
+B's pipe manager after 44-131 ms, so B's slots freed early and nobody got `EAGAIN` (19/21). It passed in the
+committed evidence, in review run 03, and in 5 of 5 re-runs today with the same binaries (M3.2 alone x3,
+M3.1+M3.2 x2). The M7.3 change does not touch the open path.
+
+**Likely cause.** The QNX pipe-manager behaviour measured in M5.2 §5 (`tests/tools/fifo_busy.c`): opens of a
+FIFO that arrive while other blocked opens of it are interrupted get `EBUSY`. Here they came before any
+Tether deadline, so something else was interrupting openers of B's FIFO at that moment; not yet identified.
+
+**What was tried.** (1) Re-runs of M3.2 alone and after M3.1: all pass. (2) Checked that no test code or
+tetherd code on the open path changed since the last full pass.
+
+**What the human could decide.** Whether the window check in M3.2 should use a slow demo device
+(`/dev/spike_slow`, 5 s per read) instead of the FIFO, as already proposed for M5.2; unattended runs keep the
+strict check until the cause is shown.

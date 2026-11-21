@@ -49,7 +49,7 @@ A peer needs `address`, `map_user`, or both.
 | Setting | Meaning |
 |---|---|
 | `path` | Required. Exported path: a device (`/dev/demo_sensor`) or a folder (`/data/share`, which also exports everything below it). Clean absolute path; `/` itself cannot be exported. |
-| `ops` | Required. Allowed operations: `open`, `read`, `write`, `lseek`, `devctl`, `stat`, `readdir`. `close` is always allowed on a handle the peer opened. `read`, `write`, `lseek`, `devctl` and `readdir` need `open`. |
+| `ops` | Required. Allowed operations: `open`, `read`, `write`, `lseek`, `devctl`, `stat`, `readdir`. `close` is always allowed on a handle the peer opened. `read`, `write`, `lseek`, `devctl` and `readdir` need `open`. Waiting for readiness (`select`, `poll`, `ionotify`) needs `read` for input and `write` for output. |
 | `devctl_allow` | Required with `devctl`, and must not be empty. Allowed devctl commands: numbers (`0x40100562`) or known names (`DCMD_DEMO_GET_STATS`, `DCMD_DEMO_SET_RATE`, `DCMD_DEMO_RESET`, `DCMD_DEMO_CALIBRATE`). Any other command is refused. |
 | `peers` | Required. Peers that may use this export; each must be defined under `peers` with a `map_user`. |
 | `timeout_ms` | Deadline for requests on this export (10-60000, default 2000). |

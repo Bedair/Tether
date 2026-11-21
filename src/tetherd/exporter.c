@@ -438,6 +438,38 @@ static int exec_readdir(struct job *j, struct ehandle *h, uint8_t *out, size_t c
     return 0;
 }
 
+/* POLL (M7.3): wait with poll() on the real descriptor until a wanted condition is met, at most until
+ * shortly before the deadline, so that "nothing yet" (status 0) reaches the proxy before it gives up; the
+ * proxy then asks again while a client is still armed. A cancel interrupts poll() with SIGUSR2. */
+static int exec_poll(struct job *j, struct ehandle *h, struct tp_reply *r)
+{
+    uint32_t want = j->m.u.io.count;
+    if (h->fd < 0) {
+        r->status = (int32_t)(want & (TP_POLL_IN | TP_POLL_OUT)); /* folders: always ready, like files */
+        return 0;
+    }
+    uint64_t left = left_ms(j);
+    uint64_t margin = left / 10u < 100u ? left / 10u : 100u;
+    struct pollfd pf = { h->fd, 0, 0 };
+    pf.events = (short)(((want & TP_POLL_IN) ? (POLLIN | POLLRDNORM) : 0) |
+                        ((want & TP_POLL_PRI) ? (POLLPRI | POLLRDBAND) : 0) | ((want & TP_POLL_OUT) ? POLLOUT : 0));
+    int n = poll(&pf, 1, (int)(left - margin));
+    if (n < 0) {
+        return errno;
+    }
+    uint32_t met = 0;
+    if (n > 0) {
+        met |= (pf.revents & (POLLIN | POLLRDNORM)) ? TP_POLL_IN : 0u;
+        met |= (pf.revents & (POLLPRI | POLLRDBAND)) ? TP_POLL_PRI : 0u;
+        met |= (pf.revents & POLLOUT) ? TP_POLL_OUT : 0u;
+        met |= (pf.revents & (POLLERR | POLLNVAL)) ? TP_POLL_ERR : 0u;
+        met |= (pf.revents & POLLHUP) ? TP_POLL_HUP : 0u;
+        met &= want | TP_POLL_ERR | TP_POLL_HUP;
+    }
+    r->status = (int32_t)met;
+    return 0;
+}
+
 static int exec_io(struct job *j, struct tp_reply *r, uint8_t *out, size_t cap)
 {
     const struct tp_io *io = &j->m.u.io;
@@ -512,6 +544,8 @@ static int exec_io(struct job *j, struct tp_reply *r, uint8_t *out, size_t cap)
     }
     case TP_IO_READDIR:
         return exec_readdir(j, h, out, cap, r);
+    case TP_IO_POLL:
+        return exec_poll(j, h, r);
     default:
         return ENOSYS;
     }
@@ -642,8 +676,8 @@ static void deny(struct esess *s, const struct tp_hdr *h, uint8_t op, const char
 
 static const char *io_opname(uint8_t op)
 {
-    static const char *const n[] = { "?", "read", "write", "lseek", "fstat", "readdir", "stat" };
-    return op <= TP_IO_STATPATH ? n[op] : "?";
+    static const char *const n[] = { "?", "read", "write", "lseek", "fstat", "readdir", "stat", "poll" };
+    return op <= TP_IO_POLL ? n[op] : "?";
 }
 
 static int rate_ok(struct esess *s)
@@ -841,6 +875,10 @@ static void admit(struct esess *s, const struct tp_hdr *h, const uint8_t *p)
             case TP_IO_LSEEK: need = POL_OP_LSEEK; break;
             case TP_IO_FSTAT: need = POL_OP_STAT; break;
             case TP_IO_READDIR: need = POL_OP_READDIR; break;
+            case TP_IO_POLL: /* readiness reveals as much as the operation it waits for */
+                need = ((m.u.io.count & (TP_POLL_IN | TP_POLL_PRI)) ? POL_OP_READ : 0u) |
+                       ((m.u.io.count & TP_POLL_OUT) ? POL_OP_WRITE : 0u);
+                break;
             default: need = 0; break;
             }
         }

@@ -46,8 +46,19 @@ enum tp_io_op {
     TP_IO_LSEEK    = 3,
     TP_IO_FSTAT    = 4,
     TP_IO_READDIR  = 5,
-    TP_IO_STATPATH = 6  /* stat(path) without a handle: handle 0, data = path */
+    TP_IO_STATPATH = 6, /* stat(path) without a handle: handle 0, data = path */
+    TP_IO_POLL     = 7  /* readiness: count = TP_POLL_IN/OUT/PRI wanted; waits until one is met or the
+                         * deadline is near; reply status = conditions met (0 = none before the wait ended) */
 };
+
+/* POLL conditions. ERR and HUP are only reported, never asked for. */
+#define TP_POLL_IN      0x01u
+#define TP_POLL_OUT     0x02u
+#define TP_POLL_PRI     0x04u
+#define TP_POLL_ERR     0x08u
+#define TP_POLL_HUP     0x10u
+#define TP_POLL_WANT    0x07u
+#define TP_POLL_ALL     0x1fu
 
 /* Decoder results (negative). */
 enum tp_err {

@@ -105,7 +105,7 @@ with `make bench`. Stop everything with `scripts/tether_up.sh stop`.
 
 Each feature is tested on QNX 8.0 by a script in `tests/qnx/`. Its last recorded run, with `uname -a` from
 both nodes, is in `evidence/<task>/`. The full map, with the function that uses each feature and the
-output line that proves it, is [docs/EVIDENCE_MAP.md](docs/EVIDENCE_MAP.md) (30 rows, checked by
+output line that proves it, is [docs/EVIDENCE_MAP.md](docs/EVIDENCE_MAP.md) (32 rows, checked by
 `make docs-check`).
 
 | QNX technology | Where | Proof |
@@ -115,6 +115,7 @@ output line that proves it, is [docs/EVIDENCE_MAP.md](docs/EVIDENCE_MAP.md) (30 
 | Abilities granted at start with `on -A`: `PROCMGR_AID_PATHSPACE` only, setuid/setgid limited to the mapped uids | `tests/qnx/lib.sh` (start commands), `src/tetherd/proxy.c` (attach), `src/tetherd/exporter.c` (`drop_to`) | `evidence/M3.1/`, `evidence/M3.2/` |
 | devctl forwarding with allowlists | `src/tetherd/exporter.c`, `examples/demo-sensor/` | `evidence/M3.2/`, `evidence/M3.5/` |
 | Priority inheritance across nodes | `src/tetherd/exporter.c`, `src/tetherd/link.c` | `evidence/M5.3/` |
+| `io_notify` with `iofunc_notify*()`: unchanged `select()`, `poll()`, `ionotify()` on another node's device | `src/tetherd/proxy.c` (`io_notify`), `src/tetherd/exporter.c` (`exec_poll`) | `tests/qnx/M7.3.sh`, `evidence/M7.3/` |
 | Security policies: `on -T` types, `allow_attach`, channel connect rules, ability subranges, `secpolpush`, `secpol_type_id()` | `config/secpol/tether.pol`, `src/tetherd/log.c` (`sec_type_name`) | `tests/qnx/M7.2.sh`, `evidence/M7.2/` |
 | slog2 logging and audit | `src/tetherd/log.c` | `evidence/M4.3/` |
 | OpenSSL 3 from the SDK, TLS 1.3 mutual auth | `src/tetherd/tls.c` | `evidence/M4.1/`, `evidence/M4.2/` |
@@ -123,7 +124,8 @@ output line that proves it, is [docs/EVIDENCE_MAP.md](docs/EVIDENCE_MAP.md) (30 
 ## Limits (by design)
 
 No mmap or shared memory across nodes, no interrupts, no forwarding of arbitrary kernel messages, no
-remote `ionotify`/`select` in v1, no real-time guarantee over the network, and no certification claims.
+real-time guarantee over the network, and no certification claims. Remote `select`/`poll`/`ionotify` work
+as a long-poll with documented limits.
 Throughput is one request per read (20.8 MiB/s with 64 KiB reads on QEMU), with no read-ahead. Details are
 in [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 

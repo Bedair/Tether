@@ -196,6 +196,55 @@ static void test_io(void)
     CHECK_EQ(tp_enc_io(&w, buf, 28), TP_ERR_SPACE);
 }
 
+/* POLL (M7.3): count = wanted conditions (IN, OUT, PRI), reply status = conditions met (+ ERR, HUP). */
+static void test_poll(void)
+{
+    struct tp_msg m;
+    struct tp_io q = { 7, TP_IO_POLL, 0, TP_POLL_IN | TP_POLL_OUT, 0, 0, NULL };
+    int n = tp_enc_io(&q, buf, sizeof(buf));
+    CHECK_EQ(n, 24);
+    CHECK_EQ(decode(TP_IO, buf, (size_t)n, &m), TP_OK);
+    CHECK(m.u.io.handle == 7 && m.u.io.op == TP_IO_POLL && m.u.io.count == (TP_POLL_IN | TP_POLL_OUT));
+    check_truncations(TP_IO, buf, (size_t)n);
+    buf[11] = 0; /* no condition asked for */
+    CHECK_EQ(decode(TP_IO, buf, (size_t)n, &m), TP_ERR_FIELD);
+    buf[11] = TP_POLL_ERR; /* ERR and HUP are reported, never asked for */
+    CHECK_EQ(decode(TP_IO, buf, (size_t)n, &m), TP_ERR_FIELD);
+    struct tp_io bad = q;
+    bad.handle = 0;
+    CHECK_EQ(tp_enc_io(&bad, buf, sizeof(buf)), TP_ERR_FIELD);
+    bad = q;
+    bad.count = 0x100;
+    CHECK_EQ(tp_enc_io(&bad, buf, sizeof(buf)), TP_ERR_FIELD);
+    bad = q;
+    bad.data_len = 1;
+    bad.data = (const uint8_t *)"x";
+    CHECK_EQ(tp_enc_io(&bad, buf, sizeof(buf)), TP_ERR_FIELD);
+
+    /* Reply: status only, a subset of the five condition bits (0 = nothing met before the wait ended). */
+    struct tp_reply r, d;
+    memset(&r, 0, sizeof(r));
+    r.status = TP_POLL_IN | TP_POLL_HUP;
+    n = tp_enc_reply(TP_IO, TP_IO_POLL, &r, buf, sizeof(buf));
+    CHECK_EQ(n, 4);
+    CHECK_EQ(tp_dec_reply(TP_IO, TP_IO_POLL, buf, (size_t)n, &d), TP_OK);
+    CHECK_EQ(d.status, TP_POLL_IN | TP_POLL_HUP);
+    r.status = 0;
+    n = tp_enc_reply(TP_IO, TP_IO_POLL, &r, buf, sizeof(buf));
+    CHECK_EQ(tp_dec_reply(TP_IO, TP_IO_POLL, buf, (size_t)n, &d), TP_OK);
+    CHECK_EQ(d.status, 0);
+    r.status = 0x20; /* unknown condition bit */
+    CHECK_EQ(tp_enc_reply(TP_IO, TP_IO_POLL, &r, buf, sizeof(buf)), TP_ERR_FIELD);
+    buf[3] = 0x20;
+    CHECK_EQ(tp_dec_reply(TP_IO, TP_IO_POLL, buf, 4, &d), TP_ERR_FIELD);
+    r.status = -TP_EBADF; /* errors as for every request */
+    n = tp_enc_reply(TP_IO, TP_IO_POLL, &r, buf, sizeof(buf));
+    CHECK_EQ(tp_dec_reply(TP_IO, TP_IO_POLL, buf, (size_t)n, &d), TP_OK);
+    CHECK_EQ(d.status, -TP_EBADF);
+    buf[n] = 0;
+    CHECK_EQ(tp_dec_reply(TP_IO, TP_IO_POLL, buf, (size_t)n + 1, &d), TP_ERR_TRAILING);
+}
+
 static void test_devctl_close_cancel_ping_error(void)
 {
     struct tp_msg m;
@@ -374,6 +423,7 @@ int main(void)
     test_paths();
     test_open();
     test_io();
+    test_poll();
     test_devctl_close_cancel_ping_error();
     test_hello();
     test_replies();
