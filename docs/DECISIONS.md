@@ -179,8 +179,22 @@ Format: date, decision, reason, alternatives considered.
 - 2026-11-21: M4.2: the request-flood test runs the exporter with `rate_per_s: 500` and a pipelined
   malicious client (window 16, below `max_inflight_per_peer`), so only the rate limit can refuse. At the
   test policy's 5000/s a QEMU exporter serves about 4300 stat requests/s, so the limiter would hardly fire
-  and the test would prove nothing. Measured (evidence/M4.2/output.txt): 5000 requests in 1.17 s, ok=1078 (500 burst + 500/s), EAGAIN=3922
-  , every request answered.
+  and the test would prove nothing. Measured (evidence/M4.2/output.txt): 5000 requests in 1.17 s, ok=1078 (500 burst + 500/s),
+  EAGAIN=3922, every request answered.
 - 2026-11-21: The unfinished M4.1/M4.2 work on `wip/2026-11-20` was reused file by file
   (`tests/tools/evil_peer.c`, `tests/qnx/M4.2.sh`, the build and deploy hunks); its test helper passed the
   arguments in the wrong order, which is why it never passed. Fixed and extended.
+- 2026-11-21: M4.3: **slog2.** API checked in the SDK header `sys/slog2.h` (QNX 8.0): `slog2_register`,
+  `slog2f`, `slog2_reset`, `SLOG2_LIMIT_RETRIES`. Each tetherd process registers buffer set `tetherd`
+  with buffers `log` (4 pages) and `audit` (8 pages). A forked child (listener, per-connection worker)
+  calls `slog2_reset()` and registers again, so each process writes its own buffer set; verified on QNX:
+  the worker running as tether_a appears in `slog2info -b tetherd`. `slog2f(.., "%s", ..)` is used, not
+  `slog2c`, because the header calls slog2c's argument "a constant string" and the messages are built at
+  run time. `SLOG2_LIMIT_RETRIES` with 64 retries: logging must never wait without bound. The audit file
+  stays the primary record (slog2 buffers are rings and are lost at reboot).
+- 2026-11-21: M4.3: `tether audit` reads at most the last 1 MiB of the file (the first partial line is
+  skipped), prints at most 500 records, and `--follow` polls every 200 ms and restarts from the top when
+  the file shrinks. Reason: bounded memory and time on any file size; no inotify dependency.
+- 2026-11-21: Observation (M4.3 evidence): `cat` and demo-client issue a generic devctl before reading;
+  on an export without `devctl` in `ops` it is denied and audited like any other denial. Kept: deny by
+  default and "every denial is logged" matter more than a quieter log.

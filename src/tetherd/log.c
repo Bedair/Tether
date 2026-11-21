@@ -1,5 +1,9 @@
 /*
- * Logging and audit (see log.h).
+ * Logging and audit (see log.h). On QNX every log line and every audit record also goes to slogger2:
+ * buffer set "tetherd" with a buffer "log" and a buffer "audit" (read with `slog2info -b tetherd`).
+ * Each process registers its own buffer set; a forked child calls log_after_fork(), which releases the
+ * parent's slog2 state (slog2_reset) and registers again. Writes use SLOG2_LIMIT_RETRIES so a busy
+ * buffer can never block a caller without bound.
  */
 #include "log.h"
 
@@ -13,15 +17,53 @@
 #include <time.h>
 #include <unistd.h>
 
+#ifdef __QNX__
+#include <sys/slog2.h>
+static slog2_buffer_t g_slog[2]; /* 0: log, 1: audit */
+static int g_slog_ok;
+#endif
+
 static char g_tag[48] = "tetherd";
 static int g_verbose;
 static int g_audit_fd = -1;
 static pthread_mutex_t g_lock = PTHREAD_MUTEX_INITIALIZER;
 
+static void slog_open(void)
+{
+#ifdef __QNX__
+    if (g_slog_ok) {
+        g_slog_ok = 0;
+        (void)slog2_reset();
+    }
+    slog2_buffer_set_config_t cfg;
+    memset(&cfg, 0, sizeof(cfg));
+    cfg.num_buffers = 2;
+    cfg.buffer_set_name = "tetherd";
+    cfg.verbosity_level = SLOG2_DEBUG1;
+    cfg.buffer_config[0].buffer_name = "log";
+    cfg.buffer_config[0].num_pages = 4;
+    cfg.buffer_config[1].buffer_name = "audit";
+    cfg.buffer_config[1].num_pages = 8;
+    cfg.max_retries = 64;
+    if (slog2_register(&cfg, g_slog, SLOG2_LIMIT_RETRIES | SLOG2_QUIET) == 0) {
+        g_slog_ok = 1;
+    } else {
+        (void)fprintf(stderr, "tetherd: warning: slog2_register failed (%s); logging to stderr and the audit file only. "
+                              "fix: check that slogger2 is running\n", strerror(errno));
+    }
+#endif
+}
+
 void log_init(const char *tag, int verbose)
 {
     log_set_tag(tag);
     g_verbose = verbose;
+    slog_open();
+}
+
+void log_after_fork(void)
+{
+    slog_open();
 }
 
 void log_set_tag(const char *tag)
@@ -59,6 +101,12 @@ void tlog(int level, const char *fmt, ...)
     stamp(ts, sizeof(ts));
     (void)pthread_mutex_lock(&g_lock);
     (void)fprintf(stderr, "%s %s[%d] %s: %s\n", ts, g_tag, (int)getpid(), names[level < 0 ? 0 : level > 3 ? 3 : level], msg);
+#ifdef __QNX__
+    if (g_slog_ok) {
+        static const uint8_t sev[] = { SLOG2_ERROR, SLOG2_WARNING, SLOG2_INFO, SLOG2_DEBUG1 };
+        (void)slog2f(g_slog[0], 0, sev[level < 0 ? 0 : level > 3 ? 3 : level], "%s: %s", g_tag, msg);
+    }
+#endif
     (void)fflush(stderr);
     (void)pthread_mutex_unlock(&g_lock);
 }
@@ -96,6 +144,11 @@ void audit(const char *peer, const char *op, const char *path, int result, int d
         ssize_t w = write(g_audit_fd, line, len);
         (void)w; /* audit is best effort: a full disk must not stop service; denials also go to the log */
     }
+#ifdef __QNX__
+    if (g_slog_ok) {
+        (void)slog2f(g_slog[1], 0, denied ? SLOG2_WARNING : SLOG2_INFO, "%.*s", (int)(len > 0 ? len - 1 : 0), line);
+    }
+#endif
     if (denied) {
         line[len > 0 ? len - 1 : 0] = '\0';
         tlog(LOG_WARN, "audit: %s", line);

@@ -30,7 +30,7 @@ only. Unknown settings, duplicate keys and tabs are errors, so a typo can never 
 | `exports` | no | List of exported paths (below). At most 64. |
 | `limits` | no | Per-peer limits (below). |
 | `heartbeat` | no | `{ interval_ms: 200, misses: 3 }`: PING interval (20-10000) and missed heartbeats before the link is declared down (1-20). |
-| `audit` | no | `{ file: <path> }`: audit log file (every request: time, peer, path, operation, result, duration). |
+| `audit` | no | `{ file: <path> }`: audit log file (every request: time, peer, path, operation, result, duration). On QNX every record also goes to slog2 (buffer set `tetherd`, buffer `audit`; denials at WARNING): `slog2info -b tetherd`. Read the file with `tether audit [-c policy] [--tail N] [--denied] [--peer NAME] [--follow]`. |
 
 ### Peers
 

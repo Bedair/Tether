@@ -12,7 +12,7 @@ CFLAGS  = -std=gnu17 -Wall -Wextra -Werror -O2 -g $(PORTABLE_INC) -Isrc/tether
 OUT     = build/$(ARCH)
 BIN     = $(OUT)/bin
 
-TETHER_SRCS  = src/tether/main.c src/tether/check_policy.c src/tether/keygen.c
+TETHER_SRCS  = src/tether/main.c src/tether/check_policy.c src/tether/keygen.c src/tether/audit.c
 TETHERD_SRCS = src/tetherd/main.c src/tetherd/proxy.c src/tetherd/exporter.c src/tetherd/log.c
 LIBS         = -lssl -lcrypto -lsocket
 
@@ -27,7 +27,7 @@ $(BIN)/tether: $(TETHER_SRCS) src/tether/cli.h $(PORTABLE_SRCS) $(PORTABLE_HDRS)
 	$(CC) $(CFLAGS) -o $@ $(TETHER_SRCS) $(PORTABLE_SRCS) $(NET_SRCS) $(LIBS)
 
 $(BIN)/tetherd: $(TETHERD_SRCS) $(wildcard src/tetherd/*.h) $(PORTABLE_SRCS) $(NET_SRCS) | $(BIN)
-	$(CC) $(CFLAGS) -o $@ $(TETHERD_SRCS) $(PORTABLE_SRCS) $(NET_SRCS) $(LIBS)
+	$(CC) $(CFLAGS) -o $@ $(TETHERD_SRCS) $(PORTABLE_SRCS) $(NET_SRCS) $(LIBS) -lslog2
 
 $(BIN)/demo-sensor: examples/demo-sensor/demo_sensor.c examples/demo-sensor/demo_sensor.h | $(BIN)
 	$(CC) $(CFLAGS) -o $@ examples/demo-sensor/demo_sensor.c -lm

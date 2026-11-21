@@ -37,7 +37,7 @@ $(OUT)/fuzz_%_replay: fuzz/fuzz_%.c fuzz/replay_main.c $(PORTABLE_SRCS) $(PORTAB
 $(OUT):
 	mkdir -p $(OUT)
 
-# Host build of the tether CLI (portable commands only), used by tests/host/test_check_policy.sh.
-CLI_PORTABLE = src/tether/main.c src/tether/check_policy.c src/tether/keygen.c
+# Host build of the tether CLI (portable commands only), used by tests/host/test_check_policy.sh and test_audit_cli.sh.
+CLI_PORTABLE = src/tether/main.c src/tether/check_policy.c src/tether/keygen.c src/tether/audit.c
 $(OUT)/tether: $(CLI_PORTABLE) src/tether/cli.h $(PORTABLE_SRCS) $(PORTABLE_HDRS) $(NET_SRCS) | $(OUT)
 	$(HOST_CC) $(CFLAGS) $(SAN) -Isrc/tether -o $@ $(CLI_PORTABLE) $(PORTABLE_SRCS) $(NET_SRCS) -lssl -lcrypto -lpthread

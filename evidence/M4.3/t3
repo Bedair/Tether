@@ -1,0 +1,3 @@
+2026-11-21T11:22:54.072Z peer=qnxqemu-a op=devctl path=/dev/demo_sensor result=DENIED:Permission denied dur_us=0 detail=devctl 0x00000318 not in devctl_allow
+2026-11-21T11:22:54.074Z peer=qnxqemu-a op=devctl path=/dev/demo_sensor result=DENIED:Permission denied dur_us=0 detail=devctl 0x80040564 not in devctl_allow
+2026-11-21T11:22:54.075Z peer=qnxqemu-a op=close path=/dev/demo_sensor result=ok dur_us=0

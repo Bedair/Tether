@@ -3,6 +3,7 @@
  *   tether check-policy <file>         validate a policy and show what it allows
  *   tether keygen <node> <dir> [days]  create this node's key and certificate, print the fingerprint
  *   tether fingerprint <cert>          print a certificate's SHA-256 fingerprint
+ *   tether audit [-c policy] [--tail N] [--denied] [--peer NAME] [--follow]   show the audit log
  */
 #include <stdio.h>
 #include <string.h>
@@ -17,6 +18,7 @@ static const struct {
     { "check-policy", cmd_check_policy, "check-policy <file>         validate a policy and show what it allows" },
     { "keygen", cmd_keygen, "keygen <node> <dir> [days]  create this node's key and certificate" },
     { "fingerprint", cmd_fingerprint, "fingerprint <cert>          print a certificate's SHA-256 fingerprint" },
+    { "audit", cmd_audit, "audit [-c policy] [--tail N] [--denied] [--peer NAME] [--follow]  show the audit log" },
 };
 
 static int usage(void)

@@ -76,7 +76,7 @@ re-verification. Fix it, re-run the check, and leave the tick to the reviewer.
 - [x] [QNX] TLS 1.3 mutual auth with pinned fingerprints; `tether keygen`.
 - [x] [QNX] Negative tests: unknown certificate, forged peer name, denied path, denied devctl, root mapping,
       oversized message, request flood. All refused and logged.
-- [ ] [QNX] Audit log via slog2 and file; `tether audit --tail`.
+- [x] [QNX] Audit log via slog2 and file; `tether audit --tail`.
 - [ ] [HOST] `docs/THREAT_MODEL.md` updated with links to each passing test.
 
 ## M5 Robustness and performance

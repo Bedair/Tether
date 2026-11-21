@@ -93,6 +93,9 @@ int main(int argc, char **argv)
             return 1;
         }
         if (exporter_pid == 0) {
+            if (nproxy > 0) {
+                log_after_fork(); /* a forked child needs its own slog2 buffer set */
+            }
             log_set_tag("tetherd-exporter");
             return exporter_run(&pol, sctx);
         }

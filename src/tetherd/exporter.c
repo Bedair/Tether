@@ -1307,6 +1307,7 @@ int exporter_run(const struct tether_policy *pol, SSL_CTX *ctx)
             continue;
         }
         if (pid == 0) {
+            log_after_fork();
             (void)close(ls);
             (void)close(sv[0]);
             for (int k = 0; k < nkids; k++) {
