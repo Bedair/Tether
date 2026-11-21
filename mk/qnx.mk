@@ -17,7 +17,7 @@ TETHERD_SRCS = src/tetherd/main.c src/tetherd/proxy.c src/tetherd/exporter.c src
 LIBS         = -lssl -lcrypto -lsocket
 
 .PHONY: all spike
-all: $(BIN)/tether $(BIN)/tetherd $(BIN)/demo-sensor $(BIN)/demo-client $(OUT)/tests/evil-peer $(OUT)/tests/tether-bench $(OUT)/tests/test-wire-layout spike
+all: $(BIN)/tether $(BIN)/tetherd $(BIN)/demo-sensor $(BIN)/demo-client $(OUT)/tests/evil-peer $(OUT)/tests/tether-bench $(OUT)/tests/test-wire-layout $(OUT)/etc/tether-secpol.bin spike
 	@echo "build: $(ARCH) -> $(BIN): $(notdir $(filter-out spike,$^))"
 
 $(BIN):
@@ -27,7 +27,7 @@ $(BIN)/tether: $(TETHER_SRCS) src/tether/cli.h $(PORTABLE_SRCS) $(PORTABLE_HDRS)
 	$(CC) $(CFLAGS) -o $@ $(TETHER_SRCS) $(PORTABLE_SRCS) $(NET_SRCS) $(LIBS)
 
 $(BIN)/tetherd: $(TETHERD_SRCS) $(wildcard src/tetherd/*.h) $(PORTABLE_SRCS) $(NET_SRCS) | $(BIN)
-	$(CC) $(CFLAGS) -o $@ $(TETHERD_SRCS) $(PORTABLE_SRCS) $(NET_SRCS) $(LIBS) -lslog2
+	$(CC) $(CFLAGS) -o $@ $(TETHERD_SRCS) $(PORTABLE_SRCS) $(NET_SRCS) $(LIBS) -lslog2 -lsecpol
 
 $(BIN)/demo-sensor: examples/demo-sensor/demo_sensor.c examples/demo-sensor/demo_sensor.h | $(BIN)
 	$(CC) $(CFLAGS) -o $@ examples/demo-sensor/demo_sensor.c -lm
@@ -48,6 +48,12 @@ $(OUT)/tests/tether-bench: bench/tether_bench.c examples/demo-sensor/demo_sensor
 $(OUT)/tests/test-wire-layout: tests/unit/test_wire_layout.c tests/unit/unit.h $(PORTABLE_SRCS) $(PORTABLE_HDRS) | $(BIN)
 	mkdir -p $(OUT)/tests
 	$(CC) $(CFLAGS) -Itests/unit -o $@ tests/unit/test_wire_layout.c $(PORTABLE_SRCS)
+
+# Security policy (M7.2): compiled with the SDK's secpolcompile. -m makes it mutable, so the test nodes can
+# push a corrected policy without a reboot (a product image puts a non-mutable one in its IFS).
+$(OUT)/etc/tether-secpol.bin: config/secpol/tether.pol
+	mkdir -p $(OUT)/etc
+	secpolcompile -m -o $@ config/secpol/tether.pol
 
 # M0 spike, kept for the record and as a regression of the M0 results.
 spike:

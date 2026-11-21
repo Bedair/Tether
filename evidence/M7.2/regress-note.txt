@@ -1,0 +1,1 @@
+Full tests/qnx suite (18 tests) re-run with config/secpol/tether.pol active on both nodes and the M7.2 tetherd build: make verify-qnx EVIDENCE_ROOT=logs/regress, finished 2026-11-21 15:56

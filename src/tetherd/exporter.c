@@ -1085,9 +1085,18 @@ static int drop_to(const char *user, const char *peer)
         r = setuid(pw->pw_uid);
     }
     if (r != 0) {
-        tlog(LOG_ERR, "peer %s: cannot switch to user %s (uid %d): %s failed: %s. fix: start tetherd as root, or with "
-                      "on -A nonroot,allow,setuid:<uid>-<uid> -A nonroot,allow,setgid:<gid>-<gid> (docs/INSTALL.md)",
-             peer, user, (int)pw->pw_uid, step, strerror(errno));
+        int e = errno;
+        char ty[64];
+        if (sec_type_name(ty, sizeof(ty))) {
+            tlog(LOG_ERR, "peer %s: cannot switch to user %s (uid %d): %s failed: %s. tetherd runs with security type "
+                          "%s, whose policy does not allow this user. fix: map the peer to a user the policy allows, or "
+                          "add setuid:%d and setgid:%d to `allow %s self:ability` and push the policy (docs/SECPOL.md)",
+                 peer, user, (int)pw->pw_uid, step, strerror(e), ty, (int)pw->pw_uid, (int)pw->pw_gid, ty);
+        } else {
+            tlog(LOG_ERR, "peer %s: cannot switch to user %s (uid %d): %s failed: %s. fix: start tetherd as root, or with "
+                          "on -A nonroot,allow,setuid:<uid>-<uid> -A nonroot,allow,setgid:<gid>-<gid> (docs/SECPOL.md)",
+                 peer, user, (int)pw->pw_uid, step, strerror(e));
+        }
         return -1;
     }
     gid_t gl[4];

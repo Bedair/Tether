@@ -18,6 +18,7 @@
 #include <unistd.h>
 
 #ifdef __QNX__
+#include <secpol/secpol.h>
 #include <sys/slog2.h>
 static slog2_buffer_t g_slog[2]; /* 0: log, 1: audit */
 static int g_slog_ok;
@@ -153,4 +154,33 @@ void audit(const char *peer, const char *op, const char *path, int result, int d
         line[len > 0 ? len - 1 : 0] = '\0';
         tlog(LOG_WARN, "audit: %s", line);
     }
+}
+
+int sec_type_name(char *buf, size_t cap)
+{
+    if (cap == 0) {
+        return 0;
+    }
+    buf[0] = '\0';
+#ifdef __QNX__
+    uint32_t id = secpol_type_id();
+    if (id == 0) {
+        return 0; /* no type (type 0 is "default") */
+    }
+    /* The docs allow a NULL handle here, but on QNX 8.0 secpol_get_type_name(NULL, ...) fails with EINVAL
+     * (measured, docs/DECISIONS.md): open the default policy file explicitly. */
+    secpol_file_t *h = secpol_open(NULL, 0);
+    const char *name = (h != NULL) ? secpol_get_type_name(h, id) : NULL;
+    if (name != NULL) {
+        (void)snprintf(buf, cap, "%s", name);
+    } else {
+        (void)snprintf(buf, cap, "type id %u", (unsigned)id);
+    }
+    if (h != NULL) {
+        secpol_close(h);
+    }
+    return 1;
+#else
+    return 0;
+#endif
 }

@@ -262,3 +262,19 @@ Format: date, decision, reason, alternatives considered.
   libraries (`gcc -m32` cannot link), so a second running ABI was not available; fixed constants make the
   result independent of the machine that runs it. The qcc x86_64 build of the same test runs on both QNX
   nodes; the qcc aarch64 build is compiled and linked only, and the docs say so.
+- 2026-11-21: M7.2 security-policy confinement: a run-time pushed, mutable policy (`secpolpush`) on the
+  existing quick-start images, not a rebuilt `--secpol=secure` image. Reason: the image already ships
+  `secpolpush`, `libsecpol` and `on -T`, so no rebuild is needed and A and B stay as documented; a whole-system
+  policy (every process typed) is a product-integration task outside Tether. Only Tether's types are
+  confined; `allow_attach default /...;` and `allow_link default /...;` keep the untyped image working.
+- 2026-11-21: M7.2 surprises on QNX 8.0 (checked against the local QNX 8.0 docs, recorded in docs/SECPOL.md):
+  (1) with any policy active, untyped root needs rules to attach paths and create procmgr symlinks;
+  (2) typed processes need the custom ability `network/jailroot` (io-sock) for `socket()`, found with
+  `secpolmonitor` (not in the docs); (3) `allow default <t>:channel connect` does not let untyped processes
+  connect, so the proxy relabels its channel `default` instead; (4) `secpol_get_type_name(NULL, id)` fails
+  with EINVAL although the docs allow NULL, so `sec_type_name()` calls `secpol_open()` first; (5) typed root
+  has no read override, so the policy file is 0444 in `/data/tether`, not in the 0700 `etc/`.
+- 2026-11-21: M7.2: when `tetherd` runs with a type, refused attach and refused user switches name the
+  security-policy rule to add (type looked up with `secpol_type_id()`), because the old hint (add the
+  path-space ability) is wrong under a policy. The old hint pointed to a missing `docs/INSTALL.md`; both now
+  point to `docs/SECPOL.md`.

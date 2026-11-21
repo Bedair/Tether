@@ -32,3 +32,6 @@ not try to be. These limits are deliberate (spec section 11) unless marked other
   (`make build ARCH=aarch64`) compiles and links cleanly with `-Werror` and the wire format is checked to be
   layout independent (`evidence/M7.1/`), but no aarch64 binary has run: there is no aarch64 target and no
   Raspberry Pi run (decided 2026-11-20).
+- The security policy (`config/secpol/tether.pol`, `docs/SECPOL.md`) confines only Tether's own processes on
+  an otherwise unconfined development image, and names the test nodes' paths and uids. It is pushed at run
+  time and is mutable; a product image needs a whole-system, non-mutable policy in its IFS.

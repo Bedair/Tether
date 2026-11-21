@@ -104,7 +104,9 @@ re-verification. Fix it, re-run the check, and leave the tick to the reviewer.
 - [x] [HOST] aarch64 build (`-Vgcc_ntoaarch64le`) compiles cleanly; the wire format is checked for layout
       independence by unit tests (no running Pi: QEMU only, decided 2026-11-20).
 - [-] [HUMAN] SKIPPED (QEMU only): Pi 5 with the QNX image and a real I2C device.
-- [ ] [QNX] Stretch: security-policy confinement of tetherd; remote readiness notifications (`select`).
+- [x] [QNX] M7.2 Stretch: security-policy confinement of tetherd (`config/secpol/tether.pol`, `docs/SECPOL.md`).
+- [ ] [QNX] M7.3 Stretch: remote readiness notifications (`select`/`ionotify`). Split from M7.2 on 2026-11-21;
+      taken after M8 if time allows (a v1 non-goal in the spec).
 
 ## M8 Documentation and submission
 

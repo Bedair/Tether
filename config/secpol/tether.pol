@@ -1,0 +1,53 @@
+# Tether security policy for the two QEMU test nodes (QNX 8.0 security policies, M7.2).
+# Compiled by `make build` with secpolcompile into build/<arch>/etc/tether-secpol.bin and pushed at run
+# time by tests/qnx/M7.2.sh (see docs/SECPOL.md). Only processes started with `on -T <type>` are confined;
+# untyped processes (everything the quick-start image starts) keep working (rules for `default` below).
+#
+# Node and path names are those of the test nodes; a deployment writes its own copy with its peers.
+
+type default;
+
+## Everything else on the node: processes without a type have type `default`.
+# Once any policy is pushed, attaching a path or creating a procmgr symlink needs a rule, even for root
+# (measured on QNX 8.0, docs/SECPOL.md). These two rules keep the untyped quick-start image working as
+# before. A product image types every process (secpolgenerate) and drops them; see docs/SECPOL.md.
+allow_attach default /...;
+allow_link default /...;
+
+## io-sock checks this custom ability for typed processes that use the node's (root) network stack:
+## without it socket() fails with EPERM (seen with secpolmonitor on QNX 8.0, docs/SECPOL.md).
+ability network/jailroot;
+
+## Node A: the proxy, a resource manager at /net/<peer>.
+type tetherd_proxy_t;
+# It may attach exactly the mount point of its one configured peer, even when started as root. The
+# channel is labelled `default`, so unchanged (untyped) programs can open /net/qnxqemu-b/... .
+allow_attach tetherd_proxy_t /net/qnxqemu-b default;
+# Client of the ordinary system services (io-sock, file systems, slogger2, random).
+allow tetherd_proxy_t default:channel connect;
+allow tetherd_proxy_t self:ability {
+    nonroot
+    network/jailroot
+};
+
+## Node B: the exporter (listener and its per-peer workers, which inherit the type).
+type tetherd_exp_t;
+# The workers may switch only to the mapped users (tether_a 901, tether_b 902; gid 900 is the
+# listener's own group, which QNX checks when the supplementary group is dropped). Nothing else, and
+# the same applies when the exporter is started as root.
+allow tetherd_exp_t self:ability {
+    nonroot
+    setuid:901-902
+    setgid:900-902
+    network/jailroot
+};
+# It may use the ordinary (untyped) devices and services, but no typed service unless a rule says so.
+allow tetherd_exp_t default:channel connect;
+
+## Node B: a local service that Tether must never reach, even if policy.yaml exports it by mistake.
+type secret_t;
+allow_attach secret_t /dev/demo_secret;
+# The one local program type that may use it.
+type secret_client_t;
+allow secret_client_t secret_t:channel connect;
+allow secret_client_t default:channel connect;

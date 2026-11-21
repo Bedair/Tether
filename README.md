@@ -33,6 +33,10 @@ unbounded failures. Tether keeps the idea and answers each weakness. The answers
   listener has only `setuid`/`setgid` for the mapped users. Each peer is served by a worker process running
   as its mapped unprivileged user, so the exporting node's own permission checks apply. Root is never
   forwarded.
+- **Kernel-enforced second fence (optional).** With the QNX security policy `config/secpol/tether.pol`,
+  `tetherd` runs with its own security type: the proxy may attach only its peers' `/net/<node>` paths
+  and the exporter may switch only to the mapped uids and cannot reach typed local services, even when
+  started as root or when `policy.yaml` is wrong ([docs/SECPOL.md](docs/SECPOL.md)).
 - **Authenticated and encrypted.** TLS 1.3 only, with mutual authentication and pinned SHA-256
   certificate fingerprints, using OpenSSL as shipped with QNX 8.0. Identity comes from the certificate,
   never from a name the peer claims.
@@ -101,7 +105,7 @@ with `make bench`. Stop everything with `scripts/tether_up.sh stop`.
 
 Each feature is tested on QNX 8.0 by a script in `tests/qnx/`. Its last recorded run, with `uname -a` from
 both nodes, is in `evidence/<task>/`. The full map, with the function that uses each feature and the
-output line that proves it, is [docs/EVIDENCE_MAP.md](docs/EVIDENCE_MAP.md) (29 rows, checked by
+output line that proves it, is [docs/EVIDENCE_MAP.md](docs/EVIDENCE_MAP.md) (30 rows, checked by
 `make docs-check`).
 
 | QNX technology | Where | Proof |
@@ -111,6 +115,7 @@ output line that proves it, is [docs/EVIDENCE_MAP.md](docs/EVIDENCE_MAP.md) (29 
 | Abilities granted at start with `on -A`: `PROCMGR_AID_PATHSPACE` only, setuid/setgid limited to the mapped uids | `tests/qnx/lib.sh` (start commands), `src/tetherd/proxy.c` (attach), `src/tetherd/exporter.c` (`drop_to`) | `evidence/M3.1/`, `evidence/M3.2/` |
 | devctl forwarding with allowlists | `src/tetherd/exporter.c`, `examples/demo-sensor/` | `evidence/M3.2/`, `evidence/M3.5/` |
 | Priority inheritance across nodes | `src/tetherd/exporter.c`, `src/tetherd/link.c` | `evidence/M5.3/` |
+| Security policies: `on -T` types, `allow_attach`, channel connect rules, ability subranges, `secpolpush`, `secpol_type_id()` | `config/secpol/tether.pol`, `src/tetherd/log.c` (`sec_type_name`) | `tests/qnx/M7.2.sh`, `evidence/M7.2/` |
 | slog2 logging and audit | `src/tetherd/log.c` | `evidence/M4.3/` |
 | OpenSSL 3 from the SDK, TLS 1.3 mutual auth | `src/tetherd/tls.c` | `evidence/M4.1/`, `evidence/M4.2/` |
 | Image tools: `pidin`, `sockstat`, `tcpdump`, `pfctl`, `slog2info` | `tests/qnx/` | `evidence/M4.4/`, `evidence/M5.1/` |

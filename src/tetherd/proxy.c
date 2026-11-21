@@ -1599,9 +1599,18 @@ int proxy_start(const struct tether_policy *pol, SSL_CTX *ctx)
         int id = resmgr_attach(g.dpp, &rattr, p->mount, _FTYPE_ANY, _RESMGR_FLAG_DIR, &g.connect_funcs, &g.io_funcs,
                                &p->attr);
         if (id == -1) {
-            tlog(LOG_ERR, "cannot attach %s: %s. fix: start tetherd with the path-space ability: "
-                          "sudo on -u tether -A nonroot,allow,pathspace tetherd ... (or as root)",
-                 p->mount, strerror(errno));
+            int e = errno;
+            char ty[64];
+            if (sec_type_name(ty, sizeof(ty))) {
+                tlog(LOG_ERR, "cannot attach %s: %s. tetherd runs with security type %s, whose policy does not allow "
+                              "this path. fix: add `allow_attach %s %s default;` to the security policy and push it "
+                              "(docs/SECPOL.md)",
+                     p->mount, strerror(e), ty, ty, p->mount);
+            } else {
+                tlog(LOG_ERR, "cannot attach %s: %s. fix: start tetherd with the path-space ability: "
+                              "sudo on -u tether -A nonroot,allow,pathspace tetherd ... (or as root)",
+                     p->mount, strerror(e));
+            }
             return -1;
         }
         g.npeers++;
