@@ -43,6 +43,7 @@ QNX 8.0.0, and every excerpt occurs in that folder's `output.txt`. Re-run a row'
 | 26 | Ordinary unicast TCP sockets to configured peers only; no broadcast discovery | `src/tetherd/proxy.c` `tcp_connect()` `src/tetherd/exporter.c` `exporter_run()` | `tests/qnx/M4.4.sh` | `evidence/M4.4/` | `PASS: none of them is broadcast or multicast, none is UDP` |
 | 27 | Benchmark tool built with `qcc` and run on both nodes: latency per operation, throughput, failure detection | `bench/tether_bench.c` `lat()` `thru()` `one()` | `tests/qnx/M5.4.sh` | `evidence/M5.4/` | `PASS: 8 operations measured over /net and locally, no errors` |
 | 28 | `tether` CLI on the target: status, ls, ping over the path space | `src/tether/net.c` `cmd_status()` `cmd_ls()` `cmd_ping()` | `tests/qnx/M6.1.sh` | `evidence/M6.1/` | `PASS: tether ls lists every export of B's policy and nothing else` |
+| 29 | Builds for both QNX 8.0 targets with `qcc` (`-Vgcc_ntox86_64`, `-Vgcc_ntoaarch64le`); the wire format is byte-wise big-endian, so it does not depend on either target's struct layout | `src/tetherd/proto.c` `tp_enc_io()` `tp_dec_payload()` `tests/unit/test_wire_layout.c` `test_requests()` `test_replies()` | `tests/qnx/M7.1.sh` §2 | `evidence/M7.1/` | `PASS: node a (QNX 8.0, qcc x86_64): the same 448 checks pass` |
 <!-- map:end -->
 
 Not in the table because they are host-only checks: protocol fuzzing (`evidence/M2.2/`), unit tests and

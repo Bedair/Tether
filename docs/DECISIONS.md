@@ -255,3 +255,10 @@ Format: date, decision, reason, alternatives considered.
   verbatim in that folder's `output.txt` (inside the `§N` section if one is named). Reason: the map is what
   judges and automated analysis read, so it must not drift from the code or quote output that never
   happened. Host-only proofs (fuzzing, coverage) are listed below the table, not in it.
+- 2026-11-21: M7.1: layout independence is shown with hand-written golden bytes (from `docs/PROTOCOL.md`)
+  encoded from junk-filled structs and decoded at start offsets 0..7, plus a static check that only the
+  byte-wise cursors in `proto.c` touch wire bytes, plus a mutation check (host byte order in `wr_u32` makes
+  21 checks fail). Reason: there is no aarch64 or big-endian target to run on, and the host has no 32-bit
+  libraries (`gcc -m32` cannot link), so a second running ABI was not available; fixed constants make the
+  result independent of the machine that runs it. The qcc x86_64 build of the same test runs on both QNX
+  nodes; the qcc aarch64 build is compiled and linked only, and the docs say so.

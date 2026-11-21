@@ -28,5 +28,7 @@ not try to be. These limits are deliberate (spec section 11) unless marked other
 ## Current state (updated as milestones land)
 
 - M0 spike (`spike/`) only: plain TCP, no policy, host byte order. Never expose it outside the test bridge.
-- Tested only on two QEMU x86_64 nodes running the QNX 8.0 quick-start image. The aarch64 build is a
-  compile check; no Raspberry Pi run (decided 2026-11-20).
+- Tested only on two QEMU x86_64 nodes running the QNX 8.0 quick-start image. The aarch64 build
+  (`make build ARCH=aarch64`) compiles and links cleanly with `-Werror` and the wire format is checked to be
+  layout independent (`evidence/M7.1/`), but no aarch64 binary has run: there is no aarch64 target and no
+  Raspberry Pi run (decided 2026-11-20).

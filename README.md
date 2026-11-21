@@ -75,7 +75,7 @@ Then, from this repository:
 ```sh
 scripts/nodes_up.sh          # boot whichever node is down, wait for SSH, sync clocks, name node B
 make doctor                  # SDK, qcc, QEMU, both nodes, clocks, disk; prints a fix for each problem
-make build                   # qcc for x86_64
+make build                   # qcc for x86_64 (make build ARCH=aarch64: compile check, not run)
 scripts/deploy.sh            # copy the binaries to both nodes over SSH
 scripts/node_setup.sh        # users, keys made on each node (tether keygen), policies, demo data
 scripts/tether_up.sh start   # demo devices and tetherd on both nodes, non-root; waits for the link
@@ -101,7 +101,7 @@ with `make bench`. Stop everything with `scripts/tether_up.sh stop`.
 
 Each feature is tested on QNX 8.0 by a script in `tests/qnx/`. Its last recorded run, with `uname -a` from
 both nodes, is in `evidence/<task>/`. The full map, with the function that uses each feature and the
-output line that proves it, is [docs/EVIDENCE_MAP.md](docs/EVIDENCE_MAP.md) (28 rows, checked by
+output line that proves it, is [docs/EVIDENCE_MAP.md](docs/EVIDENCE_MAP.md) (29 rows, checked by
 `make docs-check`).
 
 | QNX technology | Where | Proof |

@@ -10,7 +10,10 @@ message identifies the sender: the peer is the node whose certificate the TLS la
 ## Conventions
 
 - All integers are **big-endian**. Signed values are two's complement. No padding, no host structs, so
-  x86_64 and aarch64 nodes interoperate (checked by golden-byte unit tests).
+  x86_64 and aarch64 nodes interoperate. Checked by `tests/unit/test_wire_layout.c` (hand-written golden
+  bytes for every message type and REPLY body, encoded from junk-filled structs and decoded from every
+  start offset 0..7; it passes on the host and, built with qcc, on both QNX nodes) and by
+  `tests/host/test_wire_portable.sh` (every wire byte goes through the byte-wise codec in `proto.c`).
 - Lengths are always checked against the bytes actually present. A message that is shorter or longer
   than its fields say, or that has an illegal value, is rejected. The receiver then sends `ERROR` (if it
   can) and closes the connection: a peer that breaks framing is not trusted to continue.

@@ -17,7 +17,7 @@ TETHERD_SRCS = src/tetherd/main.c src/tetherd/proxy.c src/tetherd/exporter.c src
 LIBS         = -lssl -lcrypto -lsocket
 
 .PHONY: all spike
-all: $(BIN)/tether $(BIN)/tetherd $(BIN)/demo-sensor $(BIN)/demo-client $(OUT)/tests/evil-peer $(OUT)/tests/tether-bench spike
+all: $(BIN)/tether $(BIN)/tetherd $(BIN)/demo-sensor $(BIN)/demo-client $(OUT)/tests/evil-peer $(OUT)/tests/tether-bench $(OUT)/tests/test-wire-layout spike
 	@echo "build: $(ARCH) -> $(BIN): $(notdir $(filter-out spike,$^))"
 
 $(BIN):
@@ -43,6 +43,11 @@ $(OUT)/tests/evil-peer: tests/tools/evil_peer.c $(PORTABLE_SRCS) $(NET_SRCS) | $
 $(OUT)/tests/tether-bench: bench/tether_bench.c examples/demo-sensor/demo_sensor.h | $(BIN)
 	mkdir -p $(OUT)/tests
 	$(CC) $(CFLAGS) -o $@ bench/tether_bench.c
+
+# Wire-format layout test (M7.1): the host unit test, built with qcc for each architecture.
+$(OUT)/tests/test-wire-layout: tests/unit/test_wire_layout.c tests/unit/unit.h $(PORTABLE_SRCS) $(PORTABLE_HDRS) | $(BIN)
+	mkdir -p $(OUT)/tests
+	$(CC) $(CFLAGS) -Itests/unit -o $@ tests/unit/test_wire_layout.c $(PORTABLE_SRCS)
 
 # M0 spike, kept for the record and as a regression of the M0 results.
 spike:
