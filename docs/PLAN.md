@@ -12,7 +12,8 @@ If behind: drop M7 stretch items first, then the priority feature (M5.3). The Pi
 Written by the independent reviewer in `overnight.sh` (see `REVIEW.md`). Each line is a claim that failed
 re-verification. Fix it, re-run the check, and leave the tick to the reviewer.
 
-- [ ] [REVIEW] PROGRESS.md M3.5 line says remote p50 4.9 ms vs local 24 us, but raw data shows p50=4765 us remote and 23 us local; correct the line to the measured numbers (evidence/M3.5/output.txt:28,30)
+- [x] [REVIEW] PROGRESS.md M3.5 line says remote p50 4.9 ms vs local 24 us, but raw data shows p50=4765 us remote and 23 us local; correct the line to the measured numbers (evidence/M3.5/output.txt:28,30)
+- [ ] [REVIEW] M5.2 check 'requests beyond the window waited on A' fails on re-run: 28 waits (needs >= 32) in the full run, 0 waits when M5.2 is run alone; evidence/M5.2 shows 32, so the test is timing-dependent or the max_inflight window behaviour regressed after M7.2. Fix the cause or the test and re-run `make verify-qnx` (tests/qnx/M5.2.sh:53, logs/review/02/M5.2/output.txt:15, logs/review/02b/M5.2/output.txt)
 
 ## M0 Feasibility spike (gate) — see `spike/SPIKE.md`
 
@@ -86,7 +87,7 @@ re-verification. Fix it, re-run the check, and leave the tick to the reviewer.
       and reconnect at once (back-off 100 ms doubling to 2 s, reset on success), never wait for TCP
       retransmission. Check: down detected within 3 heartbeats + 100 ms; first successful request within 1 s
       after the link returns (10 runs, raw data committed).
-- [x] [QNX] Failure tests: link cut, peer kill, tetherd restart on either side, 64 concurrent clients.
+- [ ] [QNX] Failure tests: link cut, peer kill, tetherd restart on either side, 64 concurrent clients.
       Then replace the **Pending** parts of rows 2 and 4 in `docs/THREAT_MODEL.md` with links to the tests.
 - [x] [QNX] M5.3 Priority across nodes, with a measured before/after.
 - [x] [QNX] `make bench`: latency percentiles per operation, throughput, failure-detection time; raw data committed.
