@@ -7,6 +7,7 @@
 #include <fcntl.h>
 #include <poll.h>
 #include <pthread.h>
+#include <sched.h>
 #include <signal.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -378,7 +379,25 @@ struct tlink *tlink_start(SSL *ssl, int fd, const struct tlink_cfg *cfg, const s
     sigset_t all, old;
     (void)sigfillset(&all);
     (void)pthread_sigmask(SIG_BLOCK, &all, &old);
-    int r = pthread_create(&l->thread, NULL, io_main, l);
+    int r = EINVAL;
+    if (cfg->io_priority > 0) {
+        pthread_attr_t at;
+        struct sched_param sp;
+        int policy;
+        if (pthread_attr_init(&at) == 0) {
+            if (pthread_getschedparam(pthread_self(), &policy, &sp) == 0) {
+                sp.sched_priority = cfg->io_priority;
+                if (pthread_attr_setinheritsched(&at, PTHREAD_EXPLICIT_SCHED) == 0 &&
+                    pthread_attr_setschedpolicy(&at, policy) == 0 && pthread_attr_setschedparam(&at, &sp) == 0) {
+                    r = pthread_create(&l->thread, &at, io_main, l);
+                }
+            }
+            (void)pthread_attr_destroy(&at);
+        }
+    }
+    if (r != 0) {
+        r = pthread_create(&l->thread, NULL, io_main, l); /* inherit (also the fallback) */
+    }
     (void)pthread_sigmask(SIG_SETMASK, &old, NULL);
     if (r != 0) {
         (void)snprintf(err, errcap, "cannot start the link thread: %s", strerror(r));
@@ -389,6 +408,13 @@ struct tlink *tlink_start(SSL *ssl, int fd, const struct tlink_cfg *cfg, const s
         return NULL;
     }
     return l;
+}
+
+int tlink_io_priority(struct tlink *l)
+{
+    struct sched_param sp;
+    int policy;
+    return pthread_getschedparam(l->thread, &policy, &sp) == 0 ? sp.sched_priority : -1;
 }
 
 void tlink_close(struct tlink *l, int err, const char *why)

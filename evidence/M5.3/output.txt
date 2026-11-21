@@ -1,0 +1,32 @@
+
+$ tests/qnx/M5.3.sh
+node_setup: OK
+== after: export priority [10, 40]
+2026-11-21T12:04:29.370Z tetherd-exporter[qnxqemu-a][162078737] info: peer qnxqemu-a: link I/O thread at priority 40 (wanted 40)
+idle-p10: rtt n=200 prio=10 p50=5218 p90=6434 p99=7531 max=7736 errors=0
+idle-p30: rtt n=200 prio=30 p50=5292 p90=6398 p99=7647 max=7652 errors=0
+162148388   1  15r python3           
+162177061   1  15r python3           
+after-load-p10: rtt n=200 prio=10 p50=9968 p90=16219 p99=18111 max=18368 errors=0
+after-load-p30: rtt n=200 prio=30 p50=4448 p90=6026 p99=6720 max=7257 errors=0
+== before: export priority [10, 10] (no propagation)
+20:    priority: [10, 10]
+2026-11-21T12:04:44.896Z tetherd-exporter[qnxqemu-a][162431000] info: peer qnxqemu-a: link I/O thread at priority 10 (wanted 10)
+162500644   1  15r python3           
+162529317   1  15r python3           
+before-load-p10: rtt n=200 prio=10 p50=20457 p90=21732 p99=23543 max=23647 errors=0
+before-load-p30: rtt n=200 prio=30 p50=20408 p90=21863 p99=23222 max=23746 errors=0
+== results (p50 in microseconds)
+idle-p10: rtt n=200 prio=10 p50=5218 p90=6434 p99=7531 max=7736 errors=0
+idle-p30: rtt n=200 prio=30 p50=5292 p90=6398 p99=7647 max=7652 errors=0
+after-load-p10: rtt n=200 prio=10 p50=9968 p90=16219 p99=18111 max=18368 errors=0
+after-load-p30: rtt n=200 prio=30 p50=4448 p90=6026 p99=6720 max=7257 errors=0
+before-load-p10: rtt n=200 prio=10 p50=20457 p90=21732 p99=23543 max=23647 errors=0
+before-load-p30: rtt n=200 prio=30 p50=20408 p90=21863 p99=23222 max=23746 errors=0
+idle p30=5292 | after: load p10=9968 p30=4448 | before: load p10=20457 p30=20408
+PASS: all 6 x 200 requests succeeded
+PASS: after: under load the priority-30 client is more than 2x faster than priority 10 (p50 4448 vs 9968 us)
+PASS: after: the priority-30 client under load stays within 3 ms of its no-load p50 (4448 vs 5292 us)
+PASS: before: without propagation the priority-30 client is delayed like the others (p50 20408 vs 4448 us after)
+== result: 0 failure(s)
+[exit 0]

@@ -130,7 +130,7 @@ int main(void)
     memset(&rb, 0, sizeof(rb));
     (void)pthread_mutex_init(&ra.lock, NULL);
     (void)pthread_mutex_init(&rb.lock, NULL);
-    struct tlink_cfg cfg = { 50, 3, TP_MAX_PAYLOAD, 1u << 20 };
+    struct tlink_cfg cfg = { 50, 3, TP_MAX_PAYLOAD, 1u << 20, 0 };
     struct tlink_cb cba = { on_frame, on_down, &ra }, cbb = { on_frame, on_down, &rb };
     struct tlink *la = tlink_start(a.ssl, a.fd, &cfg, &cba, err, sizeof(err));
     struct tlink *lb = tlink_start(b.ssl, b.fd, &cfg, &cbb, err, sizeof(err));
@@ -166,8 +166,13 @@ int main(void)
     memset(&ra, 0, sizeof(ra));
     (void)pthread_mutex_init(&ra.lock, NULL);
     uint64_t t0 = tlink_now_us();
-    la = tlink_start(a2.ssl, a2.fd, &cfg, &cba, err, sizeof(err));
+    /* Also: an I/O priority the process may not use (SCHED_OTHER on the host allows only 0) falls back
+     * to the inherited priority instead of failing the link. */
+    struct tlink_cfg pcfg = cfg;
+    pcfg.io_priority = 99;
+    la = tlink_start(a2.ssl, a2.fd, &pcfg, &cba, err, sizeof(err));
     CHECK(la != NULL);
+    CHECK(la != NULL && tlink_io_priority(la) >= 0);
     sleep_ms(400);
     CHECK(ra.down == 1 && ra.down_err == ETIMEDOUT && strstr(ra.why, "no heartbeat") != NULL);
     uint64_t det_ms = (ra.down_at_us - t0) / 1000u;

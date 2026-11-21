@@ -719,7 +719,7 @@ static int connect_once(struct peer *p)
         (void)pthread_mutex_unlock(&g.lock);
         return -1;
     }
-    struct tlink_cfg cfg = { g.pol->heartbeat_ms, g.pol->heartbeat_misses, TP_MAX_PAYLOAD, 8u << 20 };
+    struct tlink_cfg cfg = { g.pol->heartbeat_ms, g.pol->heartbeat_misses, TP_MAX_PAYLOAD, 8u << 20, 0 };
     struct tlink_cb cb = { on_frame, on_down, p };
     (void)pthread_mutex_lock(&g.lock);
     p->hello_done = 0;

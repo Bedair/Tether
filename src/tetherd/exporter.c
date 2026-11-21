@@ -965,7 +965,16 @@ static void serve(const struct tether_policy *pol, int peer, SSL *ssl, int fd)
     (void)pthread_condattr_init(&ca);
     (void)pthread_condattr_setclock(&ca, CLOCK_MONOTONIC);
     (void)pthread_cond_init(&s->cv, &ca);
-    struct tlink_cfg cfg = { pol->heartbeat_ms, pol->heartbeat_misses, pol->limits.max_msg_bytes, 4u << 20 };
+    /* The I/O thread reads and dispatches every request, so it runs at the highest priority this peer's
+     * requests may be served at: otherwise local load between the export ranges would delay a
+     * high-priority request before it reaches its own thread (M5.3). */
+    int io_prio = 0;
+    for (int i = 0; i < pol->nexports; i++) {
+        if ((pol->exports[i].peer_mask & (1u << peer)) != 0 && pol->exports[i].prio_max > io_prio) {
+            io_prio = pol->exports[i].prio_max;
+        }
+    }
+    struct tlink_cfg cfg = { pol->heartbeat_ms, pol->heartbeat_misses, pol->limits.max_msg_bytes, 4u << 20, io_prio };
     struct tlink_cb cb = { on_frame, on_down, s };
     char err[256];
     /* The link starts with the lock held so no frame is admitted before s->link is set. */
@@ -979,6 +988,12 @@ static void serve(const struct tether_policy *pol, int peer, SSL *ssl, int fd)
         free(s);
         return;
     }
+    /* This thread becomes the deadline reaper: same priority, so a deadline is kept under load too. */
+    if (io_prio > 0 && pthread_setschedprio(pthread_self(), io_prio) != 0) {
+        tlog(LOG_WARN, "peer %s: cannot raise the reaper thread to priority %d; deadlines may be late under load",
+             s->peer_name, io_prio);
+    }
+    tlog(LOG_INFO, "peer %s: link I/O thread at priority %d (wanted %d)", s->peer_name, tlink_io_priority(s->link), io_prio);
     /* Deadline reaper: answer overdue jobs with ETIMEDOUT and interrupt their blocked call. */
     (void)pthread_mutex_lock(&s->lock);
     while (!s->down) {

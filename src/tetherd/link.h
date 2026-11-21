@@ -30,6 +30,7 @@ struct tlink_cfg {
     uint32_t heartbeat_misses; /* down after this many intervals without any frame */
     uint32_t max_payload;      /* largest payload accepted from the peer */
     size_t   outq_max_bytes;   /* send queue limit; tlink_send() returns -EAGAIN above it */
+    int      io_priority;      /* > 0: run the I/O thread at this priority (same policy); 0: inherit */
 };
 
 struct tlink_stats {
@@ -40,7 +41,9 @@ struct tlink_stats {
     uint64_t last_rx_age_ms;
 };
 
-/* Start the I/O thread on a handshaken SSL (fd non-blocking). Takes ownership of ssl and fd. */
+/* Start the I/O thread on a handshaken SSL (fd non-blocking). Takes ownership of ssl and fd. If
+ * cfg->io_priority cannot be set (not permitted), the thread inherits the caller's priority instead;
+ * tlink_io_priority() tells which one it got. */
 struct tlink *tlink_start(SSL *ssl, int fd, const struct tlink_cfg *cfg, const struct tlink_cb *cb, char *err,
                           size_t errcap);
 /* Queue a frame. Returns 0, -ENOTCONN (link down), -EAGAIN (queue full) or -EINVAL (bad header). */
@@ -50,6 +53,7 @@ void tlink_close(struct tlink *l, int err, const char *why);
 /* Wait for the I/O thread to finish and free everything (closes the socket). Not from a callback. */
 void tlink_free(struct tlink *l);
 void tlink_get_stats(struct tlink *l, struct tlink_stats *s);
+int  tlink_io_priority(struct tlink *l); /* the I/O thread's scheduling priority, -1 if unknown */
 uint64_t tlink_now_us(void);
 
 #endif

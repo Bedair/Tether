@@ -230,3 +230,12 @@ Format: date, decision, reason, alternatives considered.
 - 2026-11-21: M5.2: when A's tetherd dies, a client blocked in a remote read gets EBADF from the kernel at
   once (measured), and `/net/<peer>` disappears; a restarted proxy's first connection can be refused for
   a few ms while B's old session ends (one session per peer), then the next attempt is admitted.
+- 2026-11-21: M5.3: **priority across nodes.** The proxy already sent the client thread's priority
+  (`ctp->info.priority`) and B's job threads already ran at it, clamped to the export's `priority` range.
+  Missing piece found while designing the measurement: B's link I/O thread (and the session's deadline
+  reaper) ran at the default 10, so local load above 10 delayed every request before it reached its own
+  thread. They now run at the highest `prio_max` among the exports this peer may use (`tlink_cfg.io_priority`;
+  falls back to the inherited priority if not permitted, checked by a unit test). Measurement: two
+  duty-cycle hogs (20 ms busy / 5 ms idle, priority 15, one per CPU of B), 200 open+read+close samples per
+  case; "before" is the same code with the export at `[10, 10]`, i.e. no propagation at all (job and I/O
+  threads at 10). Python helpers on the target keep every raw sample.
