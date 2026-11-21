@@ -1,7 +1,7 @@
 # Demo video script (target 2:45, limit 3:00)
 
 Real footage only, running on QNX 8.0 (two QEMU nodes; the Raspberry Pi scene was dropped on 2026-11-20).
-Produced unattended: asciinema recordings rendered to MP4 with burned-in captions (docs/PLAN.md M8). No copyrighted music, no QNX logos or other trademarks.
+Produced unattended: asciinema recordings rendered to MP4 with burned-in captions (docs/PLAN.md M8; exact commands in `release/BUILD_VIDEO.md`). No copyrighted music, no QNX logos or other trademarks.
 Readable terminal font, 1080p, short captions. Claude Code keeps this file in sync with what actually works.
 
 Every scene is one command on the host: `scripts/demo.sh <scene>`. It prints each command as typed on

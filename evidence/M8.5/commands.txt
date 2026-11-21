@@ -1,0 +1,5 @@
+scripts/demo.sh setup 2>&1 | tail -1
+scripts/record_demo.sh
+python3 scripts/render_video.py
+$(python3 -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())') -hide_banner -i release/tether-demo.mp4 2>&1 | grep -E 'Duration|Stream'; sha256sum release/tether-demo.mp4; ls -l release/tether-demo.mp4
+python3 scripts/render_video.py; bash tests/host/test_render_video.sh   (re-render after the header-label change)

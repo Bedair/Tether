@@ -1,0 +1,62 @@
+
+$ scripts/demo.sh setup 2>&1 | tail -1
+tether_up: link A -> B is up: try  ssh qnxuser@192.168.122.146 cat /net/qnxqemu-b/data/share/hello.txt
+[exit 0]
+
+$ scripts/record_demo.sh
+record: scene 1: DEMO_PAUSE=3.9, 4.274861 s, 8 output events
+record: scene 2: DEMO_PAUSE=8.8, 9.212576 s, 4 output events
+record: scene 3: DEMO_PAUSE=7.4, 15.455947 s, 6 output events
+record: scene 4: DEMO_PAUSE=5.5, 17.635448 s, 10 output events
+record: scene 5: DEMO_PAUSE=8.9, 13.885234 s, 6 output events
+record: scene 6: DEMO_PAUSE=7.7, 15.444008 s, 11 output events
+record: scene 7: DEMO_PAUSE=3.6, 14.418895 s, 8 output events
+[exit 0]
+
+$ python3 scripts/render_video.py
+render: scene 1: recording 4.3 s in a 10 s slot (last frame held 5.7 s)
+render: scene 2: recording 9.2 s in a 20 s slot (last frame held 10.8 s)
+render: scene 3: recording 15.5 s in a 25 s slot (last frame held 9.5 s)
+render: scene 4: recording 17.6 s in a 25 s slot (last frame held 7.4 s)
+render: scene 5: recording 13.9 s in a 25 s slot (last frame held 11.1 s)
+render: scene 6: recording 15.4 s in a 25 s slot (last frame held 9.6 s)
+render: scene 7: recording 14.4 s in a 20 s slot (last frame held 5.6 s)
+render: 1650 frames at 10 fps = 165.0 s -> release/tether-demo.mp4; captions -> release/captions.srt
+[exit 0]
+
+$ $(python3 -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())') -hide_banner -i release/tether-demo.mp4 2>&1 | grep -E 'Duration|Stream'; sha256sum release/tether-demo.mp4; ls -l release/tether-demo.mp4
+  Duration: 00:02:45.00, start: 0.000000, bitrate: 86 kb/s
+  Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(progressive), 1920x1080, 85 kb/s, 10 fps, 10 tbr, 10240 tbn (default)
+b5cdcf4818fa29188a8884230e2892f52c10a3a3dcf9a2b8361f7df707b5cc00  release/tether-demo.mp4
+-rw-r--r-- 1 bedair bedair 1778527 Nov 21 21:33 release/tether-demo.mp4
+[exit 0]
+
+# Re-render 2026-11-21 22:08 after the header-label change (host-only scene 6 no longer says "real run on QNX")
+$ python3 scripts/render_video.py
+render: scene 1: recording 4.3 s in a 10 s slot (last frame held 5.7 s)
+render: scene 2: recording 9.2 s in a 20 s slot (last frame held 10.8 s)
+render: scene 3: recording 15.5 s in a 25 s slot (last frame held 9.5 s)
+render: scene 4: recording 17.6 s in a 25 s slot (last frame held 7.4 s)
+render: scene 5: recording 13.9 s in a 25 s slot (last frame held 11.1 s)
+render: scene 6: recording 15.4 s in a 25 s slot (last frame held 9.6 s)
+render: scene 7: recording 14.4 s in a 20 s slot (last frame held 5.6 s)
+render: 1650 frames at 10 fps = 165.0 s -> release/tether-demo.mp4; captions -> release/captions.srt
+[exit 0]
+
+$ ffprobe (imageio-ffmpeg) ...; sha256sum release/tether-demo.mp4; ls -l release/tether-demo.mp4
+  Duration: 00:02:45.00, start: 0.000000, bitrate: 86 kb/s
+  Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(progressive), 1920x1080, 85 kb/s, 10 fps, 10 tbr, 10240 tbn (default)
+b214e244d2fdde59f9bca11c3bca42753f2b08710c5efa1fea019d742fb14f51  release/tether-demo.mp4
+-rw-r--r-- 1 bedair bedair 1789289 Nov 21 22:08 release/tether-demo.mp4
+[exit 0]
+
+$ bash tests/host/test_render_video.sh   (first line "PASS: renders (...)" shown without its temporary output path)
+PASS: renders
+PASS: duration 2:45.00
+PASS: H.264 1920x1080
+PASS: one caption per timeline row (9)
+PASS: the last caption ends at 2:45
+PASS: a recording longer than its slot is refused
+PASS: node scene labelled as a QNX run
+PASS: host-only scene labelled as committed results
+render-video: 8 passed, 0 failed

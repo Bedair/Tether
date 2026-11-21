@@ -1,0 +1,5 @@
+{"version": 2, "width": 120, "height": 30, "timestamp": 1795293036, "env": {"SHELL": "/bin/bash", "TERM": "tmux-256color"}}
+[0.017902, "o", "\r\n=== Node B exports only what its policy lists ===\r\n\r\nnode-b$ sudo -n sed -n '/path: \\/dev\\/demo_sensor/,/priority/p' /data/tether/etc/policy.yaml\r\n"]
+[0.196745, "o", "  - path: /dev/demo_sensor\r\n    ops: [open, read, devctl, stat]\r\n    devctl_allow: [DCMD_DEMO_GET_STATS, DCMD_DEMO_SET_RATE, DCMD_DEMO_RESET]\r\n    peers: [qnxqemu-a]\r\n    timeout_ms: 1000\r\n    reopen: stateless\r\n    priority: [10, 40]\r\n"]
+[9.001544, "o", "\r\nnode-a$ /data/tether/bin/tether status\r\n"]
+[9.212576, "o", "PEER             STATE          FOR_MS     RTT_US  LOSSES IN_FLIGHT  WAITING  LAST_ERROR\r\nqnxqemu-b        up              18730       1591       0         0        0  -\r\n"]

@@ -1,0 +1,9 @@
+{"version": 2, "width": 120, "height": 30, "timestamp": 1795293027, "env": {"SHELL": "/bin/bash", "TERM": "tmux-256color"}}
+[0.017158, "o", "\r\n=== Two QNX 8.0 nodes ===\r\n\r\nnode-a$ uname -a\r\n"]
+[0.212099, "o", "QNX"]
+[0.21217, "o", " qnxqemu 8.0.0 2026/06/05-16:26:03EDT"]
+[0.212395, "o", " x86pc x86_64\r\n"]
+[4.116651, "o", "\r\nnode-b$ uname -a\r\n"]
+[4.274305, "o", "QNX"]
+[4.274358, "o", " qnxqemu-b 8.0.0 2026/06/05-16:26:03EDT"]
+[4.274861, "o", " x86pc x86_64\r\n"]

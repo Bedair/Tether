@@ -1,0 +1,7 @@
+{"version": 2, "width": 120, "height": 30, "timestamp": 1795293055, "env": {"SHELL": "/bin/bash", "TERM": "tmux-256color"}}
+[0.016727, "o", "\r\n=== Unchanged programs on A use B's devices ===\r\n\r\nnode-a$ ls /net/qnxqemu-b/dev\r\n"]
+[0.238347, "o", "demo_sensor\r\nnull\r\nspike_demo\r\nspike_slow\r\nzero\r\n"]
+[7.643787, "o", "\r\nnode-a$ /data/tether/bin/demo-client /net/qnxqemu-b/dev/demo_sensor read\r\n"]
+[7.851565, "o", "demo_sensor seq=1 temp_c=23.392 rate_hz=10\r\n"]
+[15.25599, "o", "\r\nnode-a$ cat /net/qnxqemu-b/data/share/hello.txt\r\n"]
+[15.455947, "o", "hello from node B\r\n"]
