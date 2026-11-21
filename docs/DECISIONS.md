@@ -278,3 +278,30 @@ Format: date, decision, reason, alternatives considered.
   security-policy rule to add (type looked up with `secpol_type_id()`), because the old hint (add the
   path-space ability) is wrong under a policy. The old hint pointed to a missing `docs/INSTALL.md`; both now
   point to `docs/SECPOL.md`.
+- 2026-11-21: [REVIEW] M5.2 window check. Two causes. (1) The test started B's FIFO writer on a fixed 1.4 s
+  timer, which raced with ssh and Python start-up on A (Python alone takes over 1.5 s on the QEMU nodes):
+  late opens found the writer already there and never filled the window (0 or 28 waits). The writer is now
+  triggered by state: A polls its own `.status` until 32 requests are sent and 32 wait, then the host opens
+  the writer. (2) With the window full, B refused some requests with EAGAIN although A never had more than
+  32 in flight: `job_finish()` sent the reply, wrote the audit record and only then released the slot, so
+  A's next request could arrive first. The slot is now released before the reply, and a separate counter
+  (`running`) keeps session teardown waiting until each job thread has also finished its reply and audit.
+- 2026-11-21: M8.1 codelab is drift-proof instead of hand-maintained: code excerpts in `docs/CODELAB.md` must
+  be whole lines of `examples/codelab/*.c`, and every command block with its expected output must equal the
+  transcript of the last passing QNX run (`tests/qnx/M8.1.sh` runs the doc on node A). `make docs-check`
+  checks both and builds the codelab code with qcc -Werror. Reason: the bonus judges a tutorial, and one
+  wrong command costs more than the checker.
+- 2026-11-21: M8.1 codelab code surprises on QNX 8.0: `sys/iofunc.h` must be included before
+  `sys/dispatch.h`, otherwise `RESMGR_OCB_T`/`RESMGR_HANDLE_T` default to `void` and handler assignments fail
+  with -Werror; `SETIOV()` takes a non-const pointer.
+- 2026-11-21: [REVIEW] M5.2, third cause (found once the window filled reliably: 3 of 8 runs had one open
+  answered ETIMEDOUT after about 480 ms, 2 of 8 earlier runs had 32 EBUSY). The exporter marked a job slot
+  `used` and released the lock before setting its deadline, id and header; the 10 ms deadline reaper could see
+  the zeroed deadline and cancel the job at once (and then keep signalling its thread). A new job is now
+  invisible to the reaper (`deadline_ms = UINT64_MAX`, `replied = 1`) until it is fully set up. After the fix:
+  10 of 10 repro runs clean. Ruled out on the way, each measured on B: the pipe manager alone (6 x 64 local
+  opens as uid 901, all ok) and `TimerTimeout()` before `open()` (12 x 32, all ok).
+- 2026-11-21: M8.1 measured on QNX 8.0: when a `TimerTimeout()` on `read()` of a FIFO expires, the kernel sends
+  the pipe manager an unblock pulse and the pipe manager answers EINTR, not ETIMEDOUT. The codelab's reader
+  thread therefore checks its own deadline and replies ETIMEDOUT, the same rule as Tether (spec 4: Tether's
+  deadline -> ETIMEDOUT, the client's own unblock -> EINTR).

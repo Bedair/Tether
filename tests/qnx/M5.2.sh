@@ -35,17 +35,36 @@ ta "i=0; while [ \$i -lt 64 ]; do cat $F > /tmp/c\$i.out 2>&1 & i=\$((i+1)); don
     n=0; for f in /tmp/c*.out; do grep -q 'hello from node B' \$f && n=\$((n+1)); done; rm -f /tmp/c*.out; echo ok=\$n" | tee "$SCRATCH/c64p"
 grep -q 'ok=64' "$SCRATCH/c64p"; check $? "64 concurrent cat processes: all 64 get the data"
 # 64 opens of B's FIFO block in B's exporter until a writer appears: they hold their slots, so the
-# window decides who waits. A writer opens on B after 1.4 s (the opens start about 0.5 s after this
-# command, ssh and Python start-up) and keeps the FIFO open for 2 s.
-fifo64() {
-    tb "sudo -n sh -c 'sleep 1.4; exec 3> /data/share/fifo; sleep 2' > /dev/null 2>&1 &"
-    ta "python3 tether/tests/tt.py par-open 64 $NET/data/share/fifo"
+# window decides who waits. The writer is triggered by state, not by a timer (a fixed 1.4 s delay raced
+# with ssh and Python start-up on A and let late opens find the writer already there): A polls its own
+# .status every 50 ms until at least $1 requests are sent to B and $2 wait in A's window, prints the
+# peak, and only then does the host open the writer on B (held 2 s). Deadline 2 s from each open.
+fifo64() {  # $1: sent to wait for, $2: waiting to wait for
+    local out="$SCRATCH/fifo64.raw"
+    : > "$out"
+    ta "python3 tether/tests/tt.py par-open 64 $NET/data/share/fifo > /tmp/f64.out 2>&1 & pid=\$!
+        i=0; s=0; w=0
+        while [ \$i -lt 160 ]; do
+            l=\$(grep '^window:' $NET/.status)
+            s=\$(echo \"\$l\" | sed -n 's/.* sent=\\([0-9]*\\).*/\\1/p'); w=\$(echo \"\$l\" | sed -n 's/.* waiting=\\([0-9]*\\).*/\\1/p')
+            [ \"\${s:-0}\" -ge $1 ] && [ \"\${w:-0}\" -ge $2 ] && break
+            sleep 0.05; i=\$((i+1))
+        done
+        echo \"trigger: sent=\$s waiting=\$w after \$((i * 50)) ms of polling\"
+        wait \$pid; cat /tmp/f64.out; rm -f /tmp/f64.out" > "$out" 2>&1 &
+    local job=$!
+    for _ in $(seq 1 100); do grep -q '^trigger:' "$out" && break; sleep 0.05; done
+    tb "sudo -n sh -c 'exec 3> /data/share/fifo; sleep 2' > /dev/null 2>&1 &"
+    wait "$job"
+    grep '^trigger:' "$out" >&2
+    grep -v '^trigger:' "$out"
 }
 waited() { status_field window | sed -n 's/.*waited_total=\([0-9]*\).*/\1/p'; }
 w0=$(waited)   # the fast clients above may already have waited a little
 echo "before the FIFO run: requests=$(status_field requests) waited_total=$w0"
 tb 'sudo -n sh -c ": > /data/tether/audit.log"'
-fifo64 | tee "$SCRATCH/f64"
+fifo64 32 32 2> "$SCRATCH/trig" | tee "$SCRATCH/f64"; cat "$SCRATCH/trig"
+grep -q "^trigger: sent=32 waiting=32 " "$SCRATCH/trig"; check $? "the window filled: 32 opens held on B and 32 waiting on A before the writer appeared"
 grep -q '^ok count=64 ' "$SCRATCH/f64" && [ "$(grep -c . "$SCRATCH/f64")" = 1 ]; check $? "64 concurrent blocking opens (FIFO): all 64 succeed once the writer appears"
 w=$(status_field window); w1=$(waited); echo "window: $w (waited before: $w0); requests now: $(status_field requests)"
 # At least the 32 opens beyond the window wait; a client's generic devctl after open (denied on this
@@ -57,7 +76,7 @@ sleep 2.5
 echo "control: the same with the client window above B's limit (max_inflight 64)"
 ta 'sudo -n slay -f -Q tetherd; sleep 0.5'
 start_a "$POLICY"
-fifo64 | tee "$SCRATCH/f64c"
+fifo64 32 0 2> "$SCRATCH/trigc" | tee "$SCRATCH/f64c"; cat "$SCRATCH/trigc"
 grep -q '^EAGAIN count=' "$SCRATCH/f64c"; check $? "without the window B refuses the excess and clients see EAGAIN"
 sleep 2.5
 ta 'sudo -n slay -f -Q tetherd; sleep 0.5'

@@ -101,7 +101,8 @@ struct esess {
     struct ehandle   h[EXP_MAX_HANDLES];
     int              nopen;
     struct job       jobs[EXP_MAX_JOBS];
-    int              inflight;
+    int              inflight;      /* admitted requests not yet answered: the max_inflight_per_peer limit */
+    int              running;       /* job threads not yet finished (reply and audit included): teardown waits */
     double           tokens;
     uint64_t         refill_ms;
     int              down;
@@ -558,20 +559,18 @@ static void job_finish(struct job *j, int err, struct tp_reply *r)
     struct esess *s = j->s;
     uint64_t dur = tlink_now_us() - j->start_us;
     uint8_t op = (j->h.type == TP_IO) ? j->m.u.io.op : 0;
+    /* Release the job's slot BEFORE the reply goes out: the client frees its window slot when the reply
+     * arrives and may send the next request at once, so B must not still count this one (with a client
+     * window equal to max_inflight_per_peer that race produced spurious EAGAIN; found by M5.2). The reply
+     * is built from copies, because the slot can be reused as soon as it is released. */
+    struct tp_hdr h = j->h;
+    const char *opname = j->opname;
+    char path[TP_MAX_PATH + 1];
+    (void)snprintf(path, sizeof(path), "%s", j->path);
+    uint8_t *payload = j->payload;
     (void)pthread_mutex_lock(&s->lock);
     int send = !j->replied;
     j->replied = 1;
-    (void)pthread_mutex_unlock(&s->lock);
-    if (send) {
-        if (err != 0) {
-            reply_err(s, &j->h, op, err);
-        } else {
-            send_io_reply(s, &j->h, op, r);
-        }
-    }
-    audit(s->peer_name, j->opname, j->path, err, 0, dur, send ? NULL : "late (client already answered)");
-    free(j->payload);
-    (void)pthread_mutex_lock(&s->lock);
     if (j->hid != 0) {
         struct ehandle *eh = &s->h[j->hid - 1];
         if (--eh->busy == 0 && eh->closing) {
@@ -582,6 +581,19 @@ static void job_finish(struct job *j, int err, struct tp_reply *r)
     j->payload = NULL;
     j->used = 0;
     s->inflight--;
+    (void)pthread_cond_broadcast(&s->cv);
+    (void)pthread_mutex_unlock(&s->lock);
+    if (send) {
+        if (err != 0) {
+            reply_err(s, &h, op, err);
+        } else {
+            send_io_reply(s, &h, op, r);
+        }
+    }
+    audit(s->peer_name, opname, path, err, 0, dur, send ? NULL : "late (client already answered)");
+    free(payload);
+    (void)pthread_mutex_lock(&s->lock);
+    s->running--;
     (void)pthread_cond_broadcast(&s->cv);
     (void)pthread_mutex_unlock(&s->lock);
 }
@@ -866,12 +878,18 @@ static void admit(struct esess *s, const struct tp_hdr *h, const uint8_t *p)
     }
     memset(j, 0, sizeof(*j));
     j->used = 1;
+    /* Not overdue until it is fully set up below: the reaper scans used slots every 10 ms, and with the
+     * zeroed deadline it answered a job ETIMEDOUT before its id and header were even filled in (M5.2). */
+    j->deadline_ms = UINT64_MAX;
+    j->replied = 1; /* nothing to cancel yet; cleared together with the real deadline */
     s->inflight++;
+    s->running++;
     if (h->type == TP_DEVCTL || (h->type == TP_IO && op != TP_IO_STATPATH)) {
         uint32_t hid = (h->type == TP_IO) ? m.u.io.handle : m.u.devctl.handle;
         if (!s->h[hid - 1].used || s->h[hid - 1].closing) {
             j->used = 0;
             s->inflight--;
+            s->running--;
             (void)pthread_mutex_unlock(&s->lock);
             reply_err(s, h, op, EBADF);
             return;
@@ -888,6 +906,9 @@ static void admit(struct esess *s, const struct tp_hdr *h, const uint8_t *p)
     (void)snprintf(j->path, sizeof(j->path), "%s", path);
     j->payload = malloc(h->len > 0 ? h->len : 1);
     if (j->payload == NULL) {
+        (void)pthread_mutex_lock(&s->lock);
+        j->replied = 0; /* so that job_finish() answers the client */
+        (void)pthread_mutex_unlock(&s->lock);
         job_finish(j, ENOMEM, NULL);
         return;
     }
@@ -899,7 +920,10 @@ static void admit(struct esess *s, const struct tp_hdr *h, const uint8_t *p)
         budget = h->deadline_ms;
     }
     j->start_us = tlink_now_us();
+    (void)pthread_mutex_lock(&s->lock);
     j->deadline_ms = ms_now() + budget;
+    j->replied = 0;
+    (void)pthread_mutex_unlock(&s->lock);
 
     pthread_attr_t at;
     (void)pthread_attr_init(&at);
@@ -1023,7 +1047,7 @@ static void serve(const struct tether_policy *pol, int peer, SSL *ssl, int fd)
     }
     /* Link down: interrupt running jobs, wait for them, release every handle. */
     uint64_t give_up = ms_now() + 5000;
-    while (s->inflight > 0 && ms_now() < give_up) {
+    while (s->running > 0 && ms_now() < give_up) {
         for (int i = 0; i < EXP_MAX_JOBS; i++) {
             if (s->jobs[i].used && s->jobs[i].started) {
                 s->jobs[i].replied = 1;
@@ -1046,7 +1070,7 @@ static void serve(const struct tether_policy *pol, int peer, SSL *ssl, int fd)
             released++;
         }
     }
-    int stuck = s->inflight;
+    int stuck = s->running;
     (void)pthread_mutex_unlock(&s->lock);
     tlog(LOG_INFO, "peer %s: session ended: %d handle(s) released, %ld denied, %ld timed out, %ld rate-limited, %ld busy%s",
          s->peer_name, released, s->denied, s->timeouts, s->rate_limited, s->busy,
