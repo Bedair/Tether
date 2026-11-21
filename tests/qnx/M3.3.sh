@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # M3.3 blocking open (M0 lesson 5): an exported FIFO with no writer must not hold exporter workers.
 # 20 such opens get ETIMEDOUT at the deadline while a normal read on the same peer answers within 50 ms;
 # the slots are free again afterwards; after a writer appears nothing leaks. QEMU, not representative.

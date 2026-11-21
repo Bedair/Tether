@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * Corpus replay driver: runs a libFuzzer target over files without libFuzzer, so the fuzz corpus
  * is checked with gcc + AddressSanitizer + UBSan on hosts without clang.

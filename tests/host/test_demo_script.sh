@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # Host test of scripts/check_demo_script.py: the real docs/DEMO_SCRIPT.md passes against the last passing
 # QNX run (evidence/M8.3/output.txt), and drift is caught: a command that was never run, a scene number
 # scripts/demo.sh does not have, a timeline over 3:00 or a gap in it.

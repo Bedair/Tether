@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Check docs/DEMO_SCRIPT.md against scripts/demo.sh and the last passing QNX run of the scenes.
 
   check_demo_script.py [DOC [TRANSCRIPT]]   defaults: docs/DEMO_SCRIPT.md, evidence/M8.3/output.txt

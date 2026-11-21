@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # M5.1 heartbeats, down detection, reconnect with back-off, /net/<node>/.status, fast recovery.
 # The link is cut on node A with pf (the image's packet filter): every TCP packet from B:7755 is
 # silently dropped, so A sees silence as after a cable cut (tests/qnx/target/cut.py). Times use A's

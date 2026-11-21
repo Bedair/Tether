@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * M0.1 probe: can this process attach a directory-style path with resmgr_attach()?
  * Prints uid/euid, whether PATHSPACE is held, and the result of attaching a path.

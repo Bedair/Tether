@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # M7.1 static check: the wire format cannot depend on the machine's struct layout or byte order.
 #   1. proto.c/proto.h include only standard C and POSIX headers (no QNX or OS-specific headers);
 #   2. proto.c has no packed structs, no host byte-order helpers (htonl ...), no casts of byte pointers

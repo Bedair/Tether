@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
 # M0.3 checks, run ON THE TARGET from ~/spike with the loopback proxy at /net/local (2 s deadline).
 # Client unblocks (TimerTimeout, signals, client death) on held requests, then leak checks.
 cd "$(dirname "$0")/.." 2>/dev/null || cd ~/spike

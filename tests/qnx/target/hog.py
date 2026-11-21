@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """CPU load with a duty cycle (runs on a QNX node, started with `on -p <prio>`).
   hog.py BUSY_MS IDLE_MS SECONDS
 Spins for BUSY_MS, sleeps IDLE_MS, repeats for SECONDS. At a priority above a thread, it delays that

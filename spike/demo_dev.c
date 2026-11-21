@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * M0 spike: demo device. Serves /dev/<name>: each open reads one line with a simulated reading,
  * devctl sets the rate, returns statistics, or echoes text upper-cased.

@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # Shared helpers for tests/qnx/*.sh (sourced). Needs TA_IP and TB_IP (scripts/verify_qnx.sh exports them).
 # shellcheck disable=SC2034
 SSH_OPTS="-i $HOME/.ssh/qnx_qemu_ed25519 -o UserKnownHostsFile=$HOME/.ssh/known_hosts_qnxqemu -o ConnectTimeout=5 -o BatchMode=yes"

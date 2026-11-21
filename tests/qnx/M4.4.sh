@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # M4.4 proof for threat-model row 5 (Qnet's broadcast discovery): Tether finds peers only from the
 # policy. Checks on QNX: every tetherd socket on both nodes is TCP (no UDP socket at all), connected
 # only to the configured peer; a packet capture on B (tcpdump on vtnet0, the image's own tool) during

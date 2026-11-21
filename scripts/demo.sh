@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # Demo scenes for the video (docs/DEMO_SCRIPT.md), run for real on the two QEMU nodes.
 #   scripts/demo.sh setup        deploy-free start: node_setup + tether_up (after make build, scripts/deploy.sh)
 #   scripts/demo.sh <1-7>        run one scene: each command is printed as "node-a$ ..." / "node-b$ ..." /

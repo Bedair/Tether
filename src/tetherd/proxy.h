@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Proxy role of tetherd: /net/<peer> resource managers forwarding to peers (see proxy.c). */
 #ifndef TETHER_PROXY_H
 #define TETHER_PROXY_H

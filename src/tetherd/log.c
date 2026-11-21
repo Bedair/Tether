@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * Logging and audit (see log.h). On QNX every log line and every audit record also goes to slogger2:
  * buffer set "tetherd" with a buffer "log" and a buffer "audit" (read with `slog2info -b tetherd`).

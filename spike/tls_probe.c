@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * M0.6 probe: TLS 1.3 with mutual certificate authentication and per-peer SHA-256 fingerprint pinning,
  * built with qcc against the OpenSSL shipped in QNX SDP 8.0.

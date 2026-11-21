@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Codelab step 2: a forwarding resource manager (docs/CODELAB.md).
  *
  * Attaches a folder in the path space (default /fwd) with _RESMGR_FLAG_DIR, so every path below it

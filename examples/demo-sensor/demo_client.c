@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * demo-client: an ordinary QNX program for /dev/demo_sensor. It knows nothing about Tether: point it at
  * /dev/demo_sensor on the sensor's node, or at /net/<node>/dev/demo_sensor from any other node.

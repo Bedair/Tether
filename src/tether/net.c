@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * tether status [node]       one line per peer from /net/<node>/.status (or the whole file for one node)
  * tether ls <node>           the exports of <node> that this node may use: walks /net/<node>; folders the

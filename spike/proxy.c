@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * M0 spike: forwarding resource manager (the "proxy" role of tetherd).
  *

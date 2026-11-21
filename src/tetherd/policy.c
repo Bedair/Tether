@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * Tether policy parser and validator (see policy.h and docs/POLICY.md).
  *

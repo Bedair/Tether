@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Hold remote handles open across failures (runs on QNX node A).
   hold.py SECONDS PATH...
 Opens every PATH once, then one thread per handle reads it every 100 ms for SECONDS and prints a line

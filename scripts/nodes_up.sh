@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # Make sure both QEMU nodes are running and reachable over SSH, then sync their clocks to the host
 # (the VMs run no NTP; skew broke certificate validity in M0.6) and set B's hostname.
 #   scripts/nodes_up.sh          exit 0 when A and B both answer over SSH

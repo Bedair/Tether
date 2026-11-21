@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Round trips open+read+close on a path (runs on a QNX node, often under `on -p <prio>`).
   rtt.py N PATH OUTFILE
 Writes one sample per line (microseconds) to OUTFILE and prints

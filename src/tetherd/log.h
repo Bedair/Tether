@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * Logging and audit. Log lines go to stderr and, on QNX, to slog2 (buffer set "tetherd", buffer "log");
  * audit records go to the policy's audit file (one line per request: time, peer, operation, path, result,

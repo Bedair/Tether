@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * libFuzzer target for the v1 protocol decoder (src/tetherd/proto.c).
  * Input: byte 0 selects the mode, the rest is fed to the decoders.

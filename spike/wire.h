@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * M0 spike: request/reply format shared by the proxy, the backends and the exporter.
  *

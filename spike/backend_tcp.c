@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * M0 spike: TCP backend. Forwards requests to an exporter over plain TCP (no TLS in the spike).
  *

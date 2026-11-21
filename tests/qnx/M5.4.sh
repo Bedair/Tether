@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # M5.4 make bench: one full run (N=1000 per latency case, 64 MiB per throughput case, 10 link cuts)
 # into this evidence folder (bench/), then sanity checks on the results. QEMU, not representative.
 set -u

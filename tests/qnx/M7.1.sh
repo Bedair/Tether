@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # M7.1 aarch64 build and wire-format layout independence.
 #   1. A clean `make build ARCH=aarch64` (qcc -Vgcc_ntoaarch64le, -Wall -Wextra -Werror) builds every
 #      binary; each is an AArch64 ELF for QNX (interpreter ldqnx-64.so.2). There is no aarch64 target

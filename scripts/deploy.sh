@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # Copy the QNX build to one or more nodes over SSH (default: both nodes from logs/ip_a and logs/ip_b).
 #   build/<arch>/bin/*      -> ~/tether/bin/
 #   tests/qnx/target/*      -> ~/tether/tests/

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * Wire-format layout independence (M7.1). The bytes of every message type are written out by hand from
  * docs/PROTOCOL.md, not produced by this machine, and the test checks that:

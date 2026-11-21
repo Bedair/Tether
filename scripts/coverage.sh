@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # Line coverage of the portable modules (protocol, policy, TLS, link) by the host unit tests plus a
 # replay of the committed fuzz corpora, measured with gcc --coverage and gcov. Host-verified only: the
 # proxy and exporter (QNX resource-manager code) are covered by the QNX integration tests instead.

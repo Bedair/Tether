@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # Node B: a second QEMU instance of the QNX 8.0 quick-start image, on the same bridge as node A.
 # Runtime folder ~/qnx800/images/qemu-b/qemu (an unpacked copy of the quick-start tarball, own disk).
 # No image rebuild and no host sudo: the setuid qemu-bridge-helper attaches it to virbr0.

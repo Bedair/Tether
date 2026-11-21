@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* M0 spike: devctl commands of the demo device (spike/demo_dev.c). */
 #ifndef SPIKE_DEMO_H
 #define SPIKE_DEMO_H

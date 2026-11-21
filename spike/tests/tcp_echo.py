@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # M0.4: minimal TCP reachability check. "server PORT" echoes one line; "client HOST PORT" sends one and times it.
 import socket, sys, time
 if sys.argv[1] == "server":

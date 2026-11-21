@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # Prepare both QEMU nodes for Tether (idempotent; run after scripts/deploy.sh):
 #   - local users: tether (uid 900, runs tetherd), tether_a (901, node A's requests on B),
 #     tether_b (902, node B's requests on A); no login shell

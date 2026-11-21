@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # M3.2 exporter: export allowlist, operation allowlist, devctl allowlist, per-peer worker as the mapped
 # user (B's own permission checks apply), non-root listener with only setuid/setgid for the mapped
 # uids, limits (open handles, requests in flight). Every denial is audited.

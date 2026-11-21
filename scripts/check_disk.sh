@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # Free-space check for the WSL disk that holds the repo and the QEMU images.
 #   scripts/check_disk.sh     exit 0 if >= WARN_GB free, 1 if below WARN_GB (warning), 2 if below MIN_GB (stop)
 # overnight.sh and make doctor stop the run on exit code 2.

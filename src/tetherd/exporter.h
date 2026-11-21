@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Exporter role of tetherd: serve this node's exports to authenticated peers (see exporter.c). */
 #ifndef TETHER_EXPORTER_H
 #define TETHER_EXPORTER_H

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Link-cut measurement on the client node (runs on QNX node A as root: it drives pfctl).
   cut.py RUNS NET PEER_IP PORT CUT_S FILE [idle]
 For each run: wait for "state: up" in NET/.status; enable a pf ruleset that silently drops every TCP

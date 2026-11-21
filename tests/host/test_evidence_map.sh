@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # Host test of scripts/check_evidence_map.py: the real docs/EVIDENCE_MAP.md passes, and each kind of
 # drift (wrong function, missing file, missing test, wrong evidence pairing, invented excerpt, a folder
 # without QNX evidence, broken row) is caught.

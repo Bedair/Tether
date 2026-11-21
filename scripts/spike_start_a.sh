@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # Start the M0 spike services on a target: demo devices and the loopback proxy at /net/local.
 set -eu
 here=$(cd "$(dirname "$0")/.." && pwd)

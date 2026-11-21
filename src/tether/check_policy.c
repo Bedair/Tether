@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * tether check-policy <file>: parse and validate a policy, print what it allows.
  * Exit 0 = valid, 1 = invalid (one error with line number and fix), 2 = usage.

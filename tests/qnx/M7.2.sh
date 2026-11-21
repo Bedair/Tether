@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # M7.2 Security-policy confinement of tetherd (QNX 8.0 security policies, config/secpol/tether.pol).
 #   1. The compiled policy is pushed on both nodes at run time (secpolpush); untyped processes (the
 #      whole quick-start image) keep working.

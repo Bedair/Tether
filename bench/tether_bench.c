@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * tether-bench: latency and throughput of ordinary file operations, run on a QNX node against a local
  * path or a /net/<node>/... path (it knows nothing about Tether).

@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # M3.5 examples/demo-sensor: the resource manager on B and the demo client, locally on B and from A
 # through Tether (allowed devctls work, DCMD_DEMO_CALIBRATE is refused by B's policy for A only).
 set -u

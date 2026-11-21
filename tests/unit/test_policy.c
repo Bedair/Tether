@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Unit tests for the policy parser and validator (src/tetherd/policy.c).
  * Runs from the repository root: the example policies in config/ must be valid, and every file in
  * tests/policy/invalid must fail with the error text given on its first line: "# expect: <text>". */

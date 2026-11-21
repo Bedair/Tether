@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # Run a command with the QNX SDP 8.0 environment loaded (QNX_HOST, QNX_TARGET, qcc on PATH).
 # Usage: scripts/with_qnx.sh <command...>
 set -u

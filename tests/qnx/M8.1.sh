@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # M8.1 codelab: run every command block of docs/CODELAB.md in order (host blocks on this host, target
 # blocks on node A over ssh) and compare each output with the doc. The transcript lands in the evidence
 # folder; make docs-check then checks the doc against it (scripts/codelab.py check).

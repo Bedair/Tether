@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * Demo sensor (/dev/demo_sensor): devctl commands and their data. Portable header: the values are
  * written out so the policy parser can resolve the names on any host; demo_sensor.c checks at compile

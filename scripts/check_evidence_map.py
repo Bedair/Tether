@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Check docs/EVIDENCE_MAP.md against the repository (run with python3 -I).
 
 Every table row between the markers <!-- map:begin --> and <!-- map:end --> has six cells:

@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # Host test of scripts/codelab.py check: a doc that matches its code and its transcript passes, and each
 # kind of drift (edited excerpt, excerpt of a missing file, changed command, changed expected output, a
 # failed run, a block added since the run, an output block without a run block, an unclosed block) is caught.

@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # M1.3: make build + deploy. The binaries on both nodes are the ones built on the host with qcc, they
 # run on QNX 8.0, and an end-to-end request crosses the nodes (M0 spike proxy on A, exporter on B).
 set -u

@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # make verify-qnx: build with qcc, deploy to both QEMU nodes over SSH, run the two-node tests, save evidence.
 #   EVIDENCE_ROOT=evidence (default)   where evidence folders go; the reviewer uses logs/review/<iter>
 #   TESTS="M1.3 M3.1"                  run only these tests (default: every tests/qnx/*.sh)

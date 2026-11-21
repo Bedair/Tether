@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* M0 spike: show how readdir() behaves on a path (open flags, raw read size, entries). */
 #include <dirent.h>
 #include <errno.h>

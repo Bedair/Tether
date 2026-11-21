@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * Tether policy: parser and validator for /etc/tether/policy.yaml. Portable C17 (host tests and qcc).
  * The file format is a strict YAML subset, documented in docs/POLICY.md. Nothing is exported unless

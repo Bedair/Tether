@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # M2.2: long libFuzzer campaign on the host. Results go to evidence/M2.2/ (log, stats, date); new corpus
 # entries are merged (minimised) back into fuzz/corpus/<target> so they are committed and replayed by
 # make verify-host. Usage: scripts/fuzz_campaign.sh [proto_seconds] [policy_seconds]

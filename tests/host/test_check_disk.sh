@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # The disk check stops the run (exit 2) below MIN_GB, warns (exit 1) below WARN_GB, passes otherwise.
 set -u
 cd "$(dirname "$0")/../.." || exit 1

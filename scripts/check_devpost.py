@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Check docs/DEVPOST.md (or the file given) against the repository.
 
 Rules, each one printed with a fix when it fails:

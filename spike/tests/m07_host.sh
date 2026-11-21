@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # M0.7 checks, run ON THE HOST: the exporter's per-connection worker process on node B switches to an
 # unprivileged mapped user, and B's normal permission checks then apply to requests from node A.
 set -u

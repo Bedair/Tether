@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: Apache-2.0
 # M0 spike helper, runs on a QNX target: time file operations through the proxy and report errno names.
 #   timed.py open-read PATH            one open + read + close
 #   timed.py hold PATH SECONDS         open once, then read every 0.5 s for SECONDS (stale-handle behaviour)

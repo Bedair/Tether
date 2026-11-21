@@ -1,4 +1,5 @@
 #!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
 # M0.2 checks, run ON THE TARGET from ~/spike with the loopback proxy at /net/local
 # (scripts/spike_start_a.sh). Prints each check and PASS/FAIL; exit status = number of failures.
 cd "$(dirname "$0")/.." 2>/dev/null || cd ~/spike

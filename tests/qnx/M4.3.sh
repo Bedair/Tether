@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # M4.3 audit log via slog2 and a file; tether audit --tail.
 #   1. Every request is one audit record in B's file: time, peer, operation, path, result, duration.
 #   2. The same records are in slog2 (buffer set "tetherd", buffer "audit"), denials at WARNING; the

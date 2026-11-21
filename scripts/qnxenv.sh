@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # Source this: sets QNX SDK env, target A IP and an ssh helper.
 # shellcheck disable=SC1090
 # shellcheck source=/dev/null

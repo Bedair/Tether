@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # make docs-check: every repository path written in backticks in the Markdown docs must exist, and every
 # `make <target>` named in the docs must be a real Makefile target. M8 extends this to run the codelab.
 set -u

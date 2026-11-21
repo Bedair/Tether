@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # tether audit (host build): --tail N, --denied, --peer, a file over the 1 MiB read window, --follow with
 # appends and truncation, and the error messages for a policy without audit.file or an unreadable file.
 set -u

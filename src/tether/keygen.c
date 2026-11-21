@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * tether keygen <node-name> <dir> [days]: create <dir>/node.key (Ed25519, mode 0600, never overwritten) and
  * <dir>/node.crt (self-signed, CN = node name, notBefore 24 h in the past because the QEMU nodes run no NTP),

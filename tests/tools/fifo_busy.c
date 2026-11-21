@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Reproduce the EBUSY from QNX's pipe manager without Tether (M5.2 investigation, BLOCKERS.md).
  *   fifo_busy FIFO N MODE
  * Starts N threads that block in open(FIFO, O_RDONLY). After 1 s it releases them all at once, then

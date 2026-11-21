@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * One authenticated TLS connection carrying Tether frames. A single I/O thread owns the SSL object
  * (OpenSSL forbids concurrent use of one SSL), reads and decodes frames, writes the send queue, sends a

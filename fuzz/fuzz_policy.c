@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * libFuzzer target for the policy parser (src/tetherd/policy.c): any input must either parse into a
  * policy that satisfies the validator's invariants or fail with a "file:line: ... fix: ..." message.

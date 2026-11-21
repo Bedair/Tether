@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Unit tests for the v1 wire protocol (src/tetherd/proto.c). */
 #include <errno.h>
 #include <fcntl.h>

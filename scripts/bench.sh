@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # make bench: latency per operation (p50/p99/p99.9/max), throughput, failure-detection time, on the two
 # QEMU nodes. Needs both nodes up (scripts/nodes_up.sh). Builds, deploys and starts Tether itself.
 #   scripts/bench.sh [OUTDIR]   (default logs/bench; the committed run is evidence/M5.4/bench)

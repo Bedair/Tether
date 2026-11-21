@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * M0 spike: local backend. Performs requests with ordinary POSIX calls on this node.
  * Used directly by the loopback proxy (M0.2/M0.3) and by the exporter (M0.5).

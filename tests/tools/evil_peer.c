@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * evil-peer: a malicious or broken Tether peer for the M4 negative tests. It completes a TLS handshake
  * with the given certificate and then sends hand-made frames that bypass the encoder's checks.

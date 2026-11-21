@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # M4.2 negative tests: unknown certificate, forged peer name, denied path, denied devctl, root mapping,
 # oversized message, malformed frames, request flood, second session per peer, handshake flood.
 # All refused and logged (B's log and audit file). The malicious peer is tests/tools/evil_peer.c.

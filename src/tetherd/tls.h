@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * TLS 1.3 with mutual certificate authentication and SHA-256 fingerprint pinning (OpenSSL 3 as shipped
  * with QNX SDP 8.0; the same code builds on the host for tests). No CA, no hostname trust: a peer is

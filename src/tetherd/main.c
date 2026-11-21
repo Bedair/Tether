@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * tetherd: Tether daemon. One binary, two roles chosen by the policy:
  *   proxy    (peers with an address): attach /net/<peer> and forward requests over TLS

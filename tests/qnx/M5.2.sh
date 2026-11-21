@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # M5.2 failure tests: link cut, peer kill, tetherd restart on either side, 64 concurrent clients.
 # Held handles: /data/share/hello.txt (stateful: must fail with ENOTCONN and stay failed) and
 # /dev/demo_sensor (reopen: stateless: must work again after the reconnect), via tests/qnx/target/hold.py.

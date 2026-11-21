@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # M0.6 checks, run ON THE HOST: TLS 1.3 mutual authentication between node A and node B with the SDK's
 # OpenSSL (spike/tls_probe.c, built with qcc). Each node makes its own key with the target's openssl;
 # keys stay on the node (~/tether-keys, mode 0600); only certificates and fingerprints are exchanged.

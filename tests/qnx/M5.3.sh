@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # M5.3 priority across nodes, measured before/after. Node A reads /net/qnxqemu-b/dev/demo_sensor
 # (open+read+close, 200 samples, tests/qnx/target/rtt.py) from a client thread at priority 10 or 30.
 # Load on B: two duty-cycle CPU hogs (20 ms busy / 5 ms idle, one per CPU) at priority 15.

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * M0 spike: test client. Ordinary POSIX/QNX calls only: it does not know about the proxy.
  *

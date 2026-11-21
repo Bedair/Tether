@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # M3.1 proxy: directory attach per peer, v1 operations, combined messages, deferred replies, deadlines,
 # non-root start with only the path-space ability, error semantics (client timeout/signal -> EINTR,
 # Tether's deadline -> ETIMEDOUT). Timings: QEMU, not representative.

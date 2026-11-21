@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # M6.1 tether CLI on the target: status, ls, ping, keygen, check-policy, audit (and fingerprint).
 set -u
 here=$(cd "$(dirname "$0")/../.." && pwd)

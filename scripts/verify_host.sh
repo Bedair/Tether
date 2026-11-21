@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # make verify-host: everything that can be checked on the WSL host. Required by the pre-push gate.
 #   0. PROGRESS.md line times are not later than their commits (scripts/check_progress_times.sh)
 #   1. lint: shellcheck (warnings and errors) on scripts/, tests/, overnight.sh; no TODO/FIXME markers

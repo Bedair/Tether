@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # Check that every timed PROGRESS.md line ("YYYY-MM-DD HH:MM | ...") is consistent with git: the line's time
 # must not be later than the commit that last changed it: a later time can only be typed or guessed.
 # (Earlier is allowed: a line may cite an evidence time, or be committed in a batch or a correction.)

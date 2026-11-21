@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * tether: command-line tool for Tether nodes.
  *   tether check-policy <file>         validate a policy and show what it allows

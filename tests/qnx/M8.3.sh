@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # M8.3 demo script: every scene of docs/DEMO_SCRIPT.md, run with scripts/demo.sh on the two QEMU nodes,
 # shows what its caption says. The transcript is the evidence (and what the video records).
 set -u

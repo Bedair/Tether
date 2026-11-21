@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # Build the M0 spike with qcc and copy it to a target (default: target A).
 # Usage: scripts/spike_deploy.sh [ip]   Stops running spike processes there first.
 set -eu

@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # M4.1 TLS 1.3 with mutual certificate authentication and pinned fingerprints; tether keygen.
 #   1. tether keygen on the node: Ed25519 key mode 0600, CN = node name, notBefore backdated 24 h,
 #      printed fingerprint equals OpenSSL's, an existing key is never overwritten.

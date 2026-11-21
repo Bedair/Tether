@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # Host test of scripts/check_devpost.py: the real docs/DEVPOST.md passes, and each kind of drift (too
 # long, a URL not in docs/SOURCES.md, a measured number without an evidence file, a number the named file
 # does not contain, a named evidence file that does not exist) is caught.

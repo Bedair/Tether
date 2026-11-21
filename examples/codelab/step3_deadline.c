@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Codelab step 3: deferred replies, a deadline per request, and client unblocks (docs/CODELAB.md).
  *
  * Step 2, but a read no longer runs on the receive thread. fwd_read() hands the request to a reader

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Codelab step 3 client: one read, and how it ended (docs/CODELAB.md).
  *
  *   step3_client PATH          read once; wait as long as the server lets us

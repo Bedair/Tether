@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * Tether wire protocol v1: encoder and decoder. Portable C17, no QNX headers (built for the host
  * tests and fuzzers and with qcc for the targets). Specification: docs/PROTOCOL.md.

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Write the seed corpus for fuzz/fuzz_proto.c: one valid example of every message and reply layout.
 Usage: python3 -I fuzz/make_corpus.py fuzz/corpus/proto"""
 import os

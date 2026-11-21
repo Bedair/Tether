@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # M2.3 on QNX: the qcc-built `tether check-policy` accepts the example policies and rejects every invalid
 # fixture with a line number and a fix, with exactly the same messages as the host build.
 set -u

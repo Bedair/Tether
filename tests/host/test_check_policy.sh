@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # tether check-policy: exit 0 and a summary for the example policies, exit 1 with "file:line: ... fix:" for
 # every invalid fixture, exit 2 for bad usage.
 set -u

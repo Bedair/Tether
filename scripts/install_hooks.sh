@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # Install the pre-push gate (scripts/prepush_check.sh) as .git/hooks/pre-push. Idempotent.
 set -eu
 cd "$(git rev-parse --show-toplevel)"

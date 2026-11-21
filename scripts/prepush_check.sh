@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # Pre-push gate. Installed as .git/hooks/pre-push by scripts/install_hooks.sh; overnight.sh pushes only
 # through it. Fails (exit 1) if anything that would be pushed contains:
 #   - private key material (PEM/OpenSSH private keys) or key files (*.pem, *.key, *_ed25519, id_rsa, ...)

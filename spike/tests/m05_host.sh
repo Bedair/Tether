@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # M0.5 checks, run ON THE HOST. Node A: proxy at /net/b (TCP to B, 2 s deadline). Node B: exporter + demo_dev.
 # Covers remote access with unchanged tools, round-trip time, a network cut on B, and an exporter kill.
 # All timings: QEMU on WSL2, not representative.

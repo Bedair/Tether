@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # Start or stop Tether on the two QEMU nodes (after scripts/deploy.sh and scripts/node_setup.sh).
 #   scripts/tether_up.sh start   B: demo devices + exporter (uid tether, only setuid:901-902 and
 #                                setgid:900-902 added); A: proxy (uid tether, only pathspace added);

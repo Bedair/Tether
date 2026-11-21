@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Minimal unit-test helpers for host tests (tests/unit/test_*.c). */
 #ifndef TETHER_UNIT_H
 #define TETHER_UNIT_H

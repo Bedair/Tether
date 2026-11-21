@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * demo-sensor: a small QNX resource manager serving /dev/demo_sensor, used to show Tether with a device
  * that exists only on one node. Each open() reads one line with a simulated temperature (a slow sine

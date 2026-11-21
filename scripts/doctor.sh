@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # make doctor: environment check with fix hints.
 # Exit 2 = stop the run (disk below 10 GB), 1 = problems found, 0 = all checks passed.
 # Each check prints "OK", "WARN" (optional tool missing) or "FAIL" with a fix line.

@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Keep docs/CODELAB.md honest: its code is the real code and its commands were really run.
 
 Markers in the Markdown (an HTML comment on the line right before a fenced block):

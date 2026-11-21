@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
 # Unattended driver for Claude Code. Run it from the repository root (see KICKOFF.md). Each iteration:
 #   1. preflight: disk check (stop below 10 GB), both QEMU nodes running and reachable, clocks synced
 #   2. worker: a fresh Claude Code session works through docs/PLAN.md (re-reads CLAUDE.md, PROGRESS.md).

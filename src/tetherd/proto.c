@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * Tether wire protocol v1 (see proto.h and docs/PROTOCOL.md).
  */

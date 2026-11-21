@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # make verify-qnx must take EVIDENCE_ROOT and TESTS from the command line and must refuse to run
 # without node IPs, naming the fix. Checked without touching the nodes: the script is run from a copy
 # of the repository's scripts in a temporary folder that has no logs/ip_* files.

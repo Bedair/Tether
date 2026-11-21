@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Host dashboard for Tether: reads /net/*/.status on QNX nodes over SSH and shows one line per link.
 
   tools/host/tether_dash.py [--once] [--interval S] [--key FILE] [--user USER] NODE_IP [NODE_IP ...]

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Codelab step 1: the smallest useful resource manager (docs/CODELAB.md).
  *
  * Attaches one name in the path space (default /dev/codelab_hello). Every open, stat and close is

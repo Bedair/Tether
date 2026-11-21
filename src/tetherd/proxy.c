@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * Proxy (client role of tetherd): a resource manager attached at /net/<peer> for every peer that has an
  * address in the policy. Unchanged programs open /net/<peer>/<path>; each request is forwarded over the

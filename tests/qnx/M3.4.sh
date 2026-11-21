@@ -1,4 +1,5 @@
 #!/bin/bash
+# SPDX-License-Identifier: Apache-2.0
 # M3.4 unchanged tools across nodes: ls, cat, dd, head, od, cp, wc, grep, find, python3 and the demo client
 # use /net/qnxqemu-b/... on A exactly as local paths. None of them knows about Tether.
 set -u

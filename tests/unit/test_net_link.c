@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /* Host test of the TLS layer and the link engine (src/tetherd/tls.c, link.c) over a local socketpair. */
 #include <errno.h>
 #include <pthread.h>

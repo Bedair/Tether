@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
 """Tether test helper, runs on a QNX node (python3 is on the quick-start image).
   tt.py par-open N PATH [read]  N threads open PATH at once (and read once); prints one line per result
                                 kind: "<ERRNO or ok> count=<n> min_ms=<..> max_ms=<..>"

@@ -1,3 +1,4 @@
+/* SPDX-License-Identifier: Apache-2.0 */
 /*
  * tether audit [-c policy.yaml] [--tail N] [--denied] [--peer NAME] [--follow]
  * Print the last N records (default 20, at most 500) of the audit file named in the policy, optionally
