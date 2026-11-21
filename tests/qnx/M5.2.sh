@@ -17,15 +17,24 @@ start_a() {  # $1: policy file on A
     ta "sudo -n sh -c 'nohup on -u tether -A nonroot,allow,pathspace $TETHERD -c $1 > /tmp/tetherd.log 2>&1 &'"
     wait_link_up 10
 }
-start_b() { tb "sudo -n sh -c 'nohup on -u tether $EXPORTER_ABILITIES $TETHERD -c $POLICY > /tmp/tetherd.log 2>&1 &'"; }
+start_b() { tb "sudo -n sh -c 'nohup on -u tether $EXPORTER_ABILITIES $TETHERD -c ${1:-$POLICY} > /tmp/tetherd.log 2>&1 &'"; }
 seq_of() { sed -n "s|^final path=$1 sequence=\\([^ ]*\\) .*|\\1|p" "$2"; }
 pids_b() { tb "sudo -n pidin -F '%a %N' | grep -E 'slogger2|io-sock|sshd\$|demo-sensor|demo_dev' | sort | tr -s ' ' | tr '\n' ';'"; }
 cut_rules="block drop in quick proto tcp from $TB_IP port 7755 to any\npass in all no state\npass out all no state"
 
 tether_start >/dev/null
 ta "sudo -n cat $POLICY | sed 's/max_inflight: 64/max_inflight: 32/' > /tmp/policy-w32.yaml; chmod 0644 /tmp/policy-w32.yaml; grep max_inflight /tmp/policy-w32.yaml"
+# Section 1 runs with an 8 s deadline on both sides (A's peer timeout_ms and B's /data/share export):
+# the FIFO writer is opened from the host over ssh, which can take more than a second on QEMU, and a
+# writer that comes after the 2 s deadline is a different test: the held opens are then interrupted,
+# and QNX's pipe manager answers opens of a FIFO that arrive while other blocked opens of it are being
+# interrupted with EBUSY (shown without Tether by tests/tools/fifo_busy.c, docs/DECISIONS.md).
+ta "sed 's/timeout_ms: 2000/timeout_ms: 8000/' /tmp/policy-w32.yaml > /tmp/policy-w32-8s.yaml; chmod 0644 /tmp/policy-w32-8s.yaml; grep -o 'timeout_ms: [0-9]*, max_inflight: [0-9]*' /tmp/policy-w32-8s.yaml"
+tb "sudo -n cat $POLICY | awk '{print} /^  - path: \\/data\\/share\$/ {print \"    timeout_ms: 8000\"}' > /tmp/policy-b-8s.yaml; chmod 0644 /tmp/policy-b-8s.yaml; grep -A1 'path: /data/share\$' /tmp/policy-b-8s.yaml"
 ta 'sudo -n slay -f -Q tetherd; sleep 0.5'
-start_a /tmp/policy-w32.yaml
+tb 'sudo -n slay -f -Q tetherd; sleep 0.5'
+start_b /tmp/policy-b-8s.yaml
+start_a /tmp/policy-w32-8s.yaml
 
 echo "== 1. 64 concurrent clients (client window max_inflight 32 = B's max_inflight_per_peer 32)"
 tb 'sudo -n sh -c ": > /data/tether/audit.log"'
@@ -75,11 +84,14 @@ tb 'sudo -n cut -d" " -f3,4,5 /data/tether/audit.log | sort | uniq -c'
 sleep 2.5
 echo "control: the same with the client window above B's limit (max_inflight 64)"
 ta 'sudo -n slay -f -Q tetherd; sleep 0.5'
-start_a "$POLICY"
+ta "sudo -n cat $POLICY | sed 's/timeout_ms: 2000/timeout_ms: 8000/' > /tmp/policy-8s.yaml; chmod 0644 /tmp/policy-8s.yaml; grep -o 'timeout_ms: [0-9]*, max_inflight: [0-9]*' /tmp/policy-8s.yaml"
+start_a /tmp/policy-8s.yaml
 fifo64 32 0 2> "$SCRATCH/trigc" | tee "$SCRATCH/f64c"; cat "$SCRATCH/trigc"
 grep -q '^EAGAIN count=' "$SCRATCH/f64c"; check $? "without the window B refuses the excess and clients see EAGAIN"
 sleep 2.5
 ta 'sudo -n slay -f -Q tetherd; sleep 0.5'
+tb 'sudo -n slay -f -Q tetherd; sleep 0.5'
+start_b
 start_a /tmp/policy-w32.yaml
 
 echo "== 2. link cut (4 s) with held handles"
@@ -134,6 +146,16 @@ sleep 3.5   # the slow device finishes the abandoned read
 n=$(tb "sudo -n pidin -F '%N' | grep -c tetherd"); echo "tetherd processes on B: $n"
 [ "$n" = 2 ]; check $? "B has only its listener and the one new session (old session gone)"
 [ "$(status_field in_flight)" = 0 ] && [ "$(status_field open_handles)" = 0 ]; check $? "no request or handle left on A"
-ta 'rm -f /tmp/policy-w32.yaml /tmp/cut.pf /tmp/hold.out /tmp/blk.out'
+ta 'rm -f /tmp/policy-w32.yaml /tmp/policy-w32-8s.yaml /tmp/policy-8s.yaml /tmp/cut.pf /tmp/hold.out /tmp/blk.out'
+tb 'rm -f /tmp/policy-b-8s.yaml'
 tether_stop
+
+echo "== 5. why section 1 uses an 8 s deadline: QNX's pipe manager alone, no Tether (observed, not a check)"
+# 32 threads block in open() of a fresh FIFO on B; then each is interrupted with SIGUSR2 and at once a new
+# thread opens the FIFO (interleave: what Tether's deadline plus its request window do), or all are
+# released by a writer. Results per batch; EBUSY in batch 2 is the pipe manager's answer.
+for m in interleave writer; do
+    tb "rm -f /data/share/xf; mkfifo /data/share/xf; echo \"mode=$m\"; tether/tests/fifo-busy /data/share/xf 32 $m; rm -f /data/share/xf"
+done
+tb 'sudo -n pidin -F "%a %N %J %B" | grep -c "fifo-busy"' | sed 's/^/fifo-busy processes left on B: /'
 finish

@@ -306,3 +306,16 @@ Format: date, decision, reason, alternatives considered.
   thread therefore checks its own deadline and replies ETIMEDOUT, the same rule as Tether (spec 4: Tether's
   deadline -> ETIMEDOUT, the client's own unblock -> EINTR).
 - 2026-11-21: M8.2 DEVPOST draft is checked by a script, like the codelab and the evidence map: every measured number must occur as a token in an `evidence/...` file named in the same paragraph, and every URL must be in `docs/SOURCES.md`. Reason: the Devpost text is what judges read first, so it must not quote a number that was never measured. Numbers are quoted exactly as recorded (4448 us, not 4.4 ms) so the check can find them. The category line stays a comment: the human chooses at submission.
+- 2026-11-21: [REVIEW] M5.2 EBUSY, cause found (BLOCKERS.md entry closed). Measured on node B without Tether
+  (`tests/tools/fifo_busy.c`, QNX 8.0.0): when blocked `open()`s of a FIFO are interrupted by a signal and new
+  opens of the same FIFO arrive at the same moment, the pipe manager answers most new opens with EBUSY
+  (interleaved, as Tether's deadline plus its request window do it: 29-31 of 32 in 5 of 5 rounds; all
+  interrupted first, then 32 new: 0-2 of 32); released by a writer instead: 0 of 32. In M5.2 this happened
+  whenever the host's FIFO writer (started over ssh, often over 1 s on QEMU) arrived after the 2 s deadline:
+  B correctly interrupted the held opens and forwarded the pipe manager's EBUSY for the next ones. Fix in
+  the test, not in Tether: section 1 runs with an 8 s deadline on both sides, so the writer always comes
+  first (3 of 3 runs and the full suite pass). Tether keeps forwarding the device's own error unchanged:
+  hiding or retrying it would change the exported device's semantics. A second contributor was found on
+  the way: writers left blocked forever on old, unlinked FIFOs by the earlier timer-based test (6 on B,
+  started 16:02-16:03); `scripts/node_setup.sh` now releases any opener of the old FIFO with an O_RDWR open
+  (never blocks on QNX) before it recreates the FIFO, and warns if anything stays blocked on the pipe manager.

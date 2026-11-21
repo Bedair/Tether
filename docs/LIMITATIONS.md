@@ -18,6 +18,10 @@ not try to be. These limits are deliberate (spec section 11) unless marked other
 - **No broadcast discovery.** Peers are configured statically in the policy file.
 - **Stateful handles do not survive a link loss.** An fd opened before the link dropped fails with
   `ENOTCONN` until it is closed, unless the export is marked `reopen: stateless`.
+- **The exported device's own errors are forwarded unchanged.** For example, when Tether's deadline
+  interrupts opens that are blocked on a FIFO, QNX's pipe manager answers other opens of that FIFO that
+  arrive at the same moment with `EBUSY`. This happens without Tether too (`tests/tools/fifo_busy.c`,
+  `tests/qnx/M5.2.sh` §5). Tether neither hides nor retries such errors.
 - **devctl payloads are limited to 16 KB** in each direction; larger requests get `E2BIG`.
 - **No certification claims** (functional safety or security).
 - **Unauthenticated connection floods are bounded, not prevented.** Anyone who can reach the listen port

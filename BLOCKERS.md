@@ -3,7 +3,13 @@
 Per entry: date, task, what failed, what was tried (at least two approaches), what the human must do.
 
 
-## 2026-11-21: M5.2, 64 blocking FIFO opens: intermittent EBUSY from B's open() (task M5.2 stays unticked)
+## 2026-11-21: M5.2, 64 blocking FIFO opens: intermittent EBUSY from B's open() — RESOLVED 2026-11-21
+
+**Resolved.** Cause measured on B without Tether (`tests/tools/fifo_busy.c`, M5.2 §5): QNX's pipe manager
+answers FIFO opens that arrive while other blocked opens of the same FIFO are being interrupted with EBUSY;
+the test's writer sometimes arrived after the 2 s deadline. Test fixed (8 s deadline for that section) and
+stale writers released by `scripts/node_setup.sh`; details in docs/DECISIONS.md. Original entry below.
+
 
 **What fails.** `tests/qnx/M5.2.sh` check "64 concurrent blocking opens (FIFO): all 64 succeed once the
 writer appears". In every full `make verify-qnx` run (3 of 3: `logs/review/02`, `logs/regress`,

@@ -51,7 +51,17 @@ on_node "$IP_B" 'set -e
     sudo -n sh -c "dd if=/dev/urandom of=/data/share/big.bin bs=65536 count=64 2>/dev/null"
     echo "nested" | sudo -n tee /data/share/sub/nested.txt >/dev/null
     sudo -n chmod 0644 /data/share/hello.txt /data/share/big.bin /data/share/sub/nested.txt
+    # A writer or reader still blocked in open() of the old FIFO (a test that failed before its other end
+    # appeared) would stay blocked forever once the FIFO is unlinked, and B'\''s pipe manager then answered
+    # later blocked opens with EBUSY (BLOCKERS.md, 2026-11-21). An O_RDWR open never blocks on QNX and
+    # releases them first.
+    [ -p /data/share/fifo ] && sudo -n sh -c "exec 4<> /data/share/fifo; sleep 0.2"
     sudo -n rm -f /data/share/fifo; sudo -n mkfifo /data/share/fifo; sudo -n chmod 0666 /data/share/fifo
+    pp=$(sudo -n pidin -p pipe 2>/dev/null | awk "NR==2 {print \$1}")
+    if [ -n "$pp" ]; then
+        left=$(sudo -n pidin -F "%a %N %J %B" | awk -v p="$pp" "\$3 == \"REPLY\" && \$4 == p && \$2 != \"pidin\" && \$2 != \"awk\" && \$2 != \"bash\"")
+        [ -z "$left" ] || echo "node_setup: WARNING: processes blocked on B'\''s pipe manager (old FIFO opens?): $left. fix: sudo slay those pids on B"
+    fi
     echo "root only" | sudo -n tee /data/tether/secret.txt >/dev/null; sudo -n chmod 0600 /data/tether/secret.txt
     sudo -n chown 0:0 /data/tether/secret.txt'
 echo "node_setup: OK"
