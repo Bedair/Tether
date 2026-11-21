@@ -80,7 +80,7 @@ while IFS= read -r line; do
 done <<< "$a_block"
 t1=$(date +%s.%N)
 secs=$(awk -v a="$t0" -v b="$t1" 'BEGIN {printf "%.0f", b - a}')
-echo "quickstart time from the fresh clone (nodes already booted): ${secs} s"
+echo "quickstart time from the fresh clone, README steps only (VM boot included if a VM was off; one-time setup not included): ${secs} s"
 o="$out/readme-node-a-output.txt"
 grep -q '^hello from node B$' "$o"; check $? "node A reads a file that exists only on B"
 grep -qE '^qnxqemu-b +up ' "$o"; check $? "tether status shows B up"
