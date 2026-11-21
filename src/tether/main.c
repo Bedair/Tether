@@ -4,6 +4,9 @@
  *   tether keygen <node> <dir> [days]  create this node's key and certificate, print the fingerprint
  *   tether fingerprint <cert>          print a certificate's SHA-256 fingerprint
  *   tether audit [-c policy] [--tail N] [--denied] [--peer NAME] [--follow]   show the audit log
+ *   tether status [node]               link state of each peer (from /net/<node>/.status)
+ *   tether ls <node>                   the exports of <node> this node may use
+ *   tether ping <node> [n]             round trips through Tether to <node>
  */
 #include <stdio.h>
 #include <string.h>
@@ -15,6 +18,9 @@ static const struct {
     int (*fn)(int, char **);
     const char *help;
 } cmds[] = {
+    { "status", cmd_status, "status [node]               link state of each peer (state, RTT, errors)" },
+    { "ls", cmd_ls, "ls <node>                   the exports of <node> this node may use" },
+    { "ping", cmd_ping, "ping <node> [n]             n round trips through Tether to <node>" },
     { "check-policy", cmd_check_policy, "check-policy <file>         validate a policy and show what it allows" },
     { "keygen", cmd_keygen, "keygen <node> <dir> [days]  create this node's key and certificate" },
     { "fingerprint", cmd_fingerprint, "fingerprint <cert>          print a certificate's SHA-256 fingerprint" },

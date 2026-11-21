@@ -12,7 +12,7 @@ CFLAGS  = -std=gnu17 -Wall -Wextra -Werror -O2 -g $(PORTABLE_INC) -Isrc/tether
 OUT     = build/$(ARCH)
 BIN     = $(OUT)/bin
 
-TETHER_SRCS  = src/tether/main.c src/tether/check_policy.c src/tether/keygen.c src/tether/audit.c
+TETHER_SRCS  = src/tether/main.c src/tether/check_policy.c src/tether/keygen.c src/tether/audit.c src/tether/net.c
 TETHERD_SRCS = src/tetherd/main.c src/tetherd/proxy.c src/tetherd/exporter.c src/tetherd/log.c
 LIBS         = -lssl -lcrypto -lsocket
 

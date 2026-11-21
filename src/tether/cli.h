@@ -6,5 +6,8 @@ int cmd_check_policy(int argc, char **argv);
 int cmd_keygen(int argc, char **argv);
 int cmd_fingerprint(int argc, char **argv);
 int cmd_audit(int argc, char **argv);
+int cmd_status(int argc, char **argv);
+int cmd_ls(int argc, char **argv);
+int cmd_ping(int argc, char **argv);
 
 #endif

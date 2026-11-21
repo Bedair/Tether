@@ -1,0 +1,10 @@
+usage: tether <command> [args]
+commands:
+  status [node]               link state of each peer (state, RTT, errors)
+  ls <node>                   the exports of <node> this node may use
+  ping <node> [n]             n round trips through Tether to <node>
+  check-policy <file>         validate a policy and show what it allows
+  keygen <node> <dir> [days]  create this node's key and certificate
+  fingerprint <cert>          print a certificate's SHA-256 fingerprint
+  audit [-c policy] [--tail N] [--denied] [--peer NAME] [--follow]  show the audit log
+exit=2

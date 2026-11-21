@@ -154,3 +154,10 @@ Unknown local errors are sent as `EIO`.
 | devctl payload over 16 KB | `E2BIG` |
 | Non-blocking open while the link is not up | `EAGAIN` |
 | Denied by the exporter's policy | `EACCES` |
+
+## Synthetic folders
+
+Ancestor folders of exports (`/`, `/dev`, `/data`, ...) are synthesised by the exporter: they list only
+the next component of each export the peer may use, and their stat has mode `040555`, inode 0, owner 0.
+`tether ls <node>` relies on this: it descends synthetic folders and reports anything else as an export.
+The mount point `/net/<node>` itself is answered by the proxy without a request.

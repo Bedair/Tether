@@ -244,3 +244,8 @@ Format: date, decision, reason, alternatives considered.
   baseline. Raw samples are kept per case. The committed run is the one `make verify-qnx TESTS=M5.4`
   records (`evidence/M5.4/bench/`); `make bench` alone writes to `logs/bench` (not committed) so a casual
   run never overwrites evidence. `docs/BENCHMARKS.md` copies the numbers from that run.
+- 2026-11-21: M6.1: `tether ls` finds exports by walking `/net/<node>` and treating folders with inode 0
+  and mode 0555 as synthetic (documented contract in `docs/PROTOCOL.md`), instead of a new "list exports"
+  message: no wire change, and it lists exactly what the exporter lets this peer reach. `tether ping`
+  stats the first entry of the peer's root, because the proxy answers the mount point itself locally
+  (measured: 0.06 ms vs 1.4-3.3 ms one level down).
