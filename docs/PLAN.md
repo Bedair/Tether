@@ -97,7 +97,7 @@ re-verification. Fix it, re-run the check, and leave the tick to the reviewer.
 - [x] [HOST] Optional host CLI or dashboard that reads `.status` over SSH (only if time allows).
 - [x] [HOST] README: problem, quickstart on two QEMU nodes in under 15 minutes, evidence of QNX use, limits.
       (19 s measured with the nodes booted; the full from-scratch time is part of the M8 clean-checkout test.)
-- [ ] [HOST] `docs/EVIDENCE_MAP.md`: each QNX feature used -> file and function -> test -> evidence path.
+- [x] [HOST] `docs/EVIDENCE_MAP.md`: each QNX feature used -> file and function -> test -> evidence path.
 
 ## M7 Hardware and stretch
 

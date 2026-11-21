@@ -1,0 +1,28 @@
+
+$ python3 -I scripts/check_evidence_map.py
+evidence-map: OK (28 rows)
+[exit 0]
+
+$ bash tests/host/test_evidence_map.sh
+PASS: docs/EVIDENCE_MAP.md passes (evidence-map: OK (28 rows))
+PASS: a correct row passes
+PASS: a function the file does not define is caught
+PASS: a missing code file is caught
+PASS: a missing test is caught
+PASS: a test paired with another test's evidence is caught
+PASS: an invented excerpt is caught
+PASS: a host-only evidence folder is caught
+PASS: a row without a function is caught
+PASS: a row with a missing cell is caught
+PASS: an excerpt outside the named section is caught
+PASS: a section that does not exist is caught
+PASS: a range mark (§2-3) matches the section headed '== 2-3.'
+PASS: §3 matches the section headed '== 2-3.'
+PASS: an empty map is caught
+test_evidence_map: 15 passed, 0 failed
+[exit 0]
+
+$ make -s docs-check
+evidence-map: OK (28 rows)
+docs-check: OK
+[exit 0]

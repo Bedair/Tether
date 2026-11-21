@@ -249,3 +249,9 @@ Format: date, decision, reason, alternatives considered.
   message: no wire change, and it lists exactly what the exporter lets this peer reach. `tether ping`
   stats the first entry of the peer's root, because the proxy answers the mount point itself locally
   (measured: 0.06 ms vs 1.4-3.3 ms one level down).
+- 2026-11-21: M6.4: `docs/EVIDENCE_MAP.md` is checked by a script (`scripts/check_evidence_map.py`, in
+  `make docs-check`), not by hand: each row must name a file that defines the listed functions, a test
+  paired with its own evidence folder, a folder with `uname` showing QNX 8.0.0, and an excerpt that occurs
+  verbatim in that folder's `output.txt` (inside the `§N` section if one is named). Reason: the map is what
+  judges and automated analysis read, so it must not drift from the code or quote output that never
+  happened. Host-only proofs (fuzzing, coverage) are listed below the table, not in it.

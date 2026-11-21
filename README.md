@@ -100,7 +100,9 @@ with `make bench`. Stop everything with `scripts/tether_up.sh stop`.
 ## Evidence of QNX use
 
 Each feature is tested on QNX 8.0 by a script in `tests/qnx/`. Its last recorded run, with `uname -a` from
-both nodes, is in `evidence/<task>/`.
+both nodes, is in `evidence/<task>/`. The full map, with the function that uses each feature and the
+output line that proves it, is [docs/EVIDENCE_MAP.md](docs/EVIDENCE_MAP.md) (28 rows, checked by
+`make docs-check`).
 
 | QNX technology | Where | Proof |
 |---|---|---|

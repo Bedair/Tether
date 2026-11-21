@@ -21,5 +21,9 @@ for doc in README.md docs/*.md; do
         echo "$targets" | grep -qx "$t" || { echo "docs-check: $doc names unknown target: make $t"; fail=1; }
     done < <(grep -oE '`make [a-z][a-z-]*' "$doc" | sed 's/`make //' | sort -u)
 done
+# docs/EVIDENCE_MAP.md: every function, test, evidence folder and quoted output line must be real.
+if [ -f docs/EVIDENCE_MAP.md ]; then
+    python3 -I scripts/check_evidence_map.py || fail=1
+fi
 [ "$fail" = 0 ] && echo "docs-check: OK"
 exit "$fail"
