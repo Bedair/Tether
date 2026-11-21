@@ -127,6 +127,11 @@ Unknown local errors are sent as `EIO`.
 4. Either side sends PING every heartbeat interval (default 200 ms) and answers PING with PONG. A peer
    that misses 3 heartbeats is declared down; the connection is closed and every request in flight fails.
 5. CANCEL asks the server to stop a request whose client gave up; the server sends no reply for it.
+   Reconnect (client): on a down verdict the socket is closed and a new connection is tried at once;
+   after a failed attempt the next one waits 100 ms, doubling to 2 s, reset on success. A request for a
+   down peer brings the next attempt forward to at most 100 ms after the previous one. One TCP connect
+   attempt gets a quarter of the peer's deadline (250-1000 ms), so a SYN lost during an outage cannot
+   hold the first request after the link returns for long. Measured in `evidence/M5.1/`.
 6. Connection limits at the server (M4.2): at most 8 connections may be in the TLS handshake at once
    (more are closed at once, audited as `too many pending handshakes`), the handshake must finish within
    5 s, and each peer may have **one** authenticated session. A second session is answered with ERROR

@@ -639,7 +639,11 @@ static int connect_once(struct peer *p)
 {
     char err[256];
     uint64_t t0 = ms_now();
-    int fd = tcp_connect(p, 1000, err, sizeof(err));
+    /* A SYN lost during an outage would hold a fixed 1 s attempt (and the first request after the link
+     * returns) for too long: an attempt gets a quarter of the peer's deadline, 250..1000 ms (M5.1). */
+    uint32_t cto = p->cfg->timeout_ms / 4u;
+    cto = cto < 250u ? 250u : (cto > 1000u ? 1000u : cto);
+    int fd = tcp_connect(p, cto, err, sizeof(err));
     SSL *ssl = NULL;
     uint8_t fp[32];
     if (fd >= 0) {
@@ -922,6 +926,13 @@ static int status_text(struct peer *p, char *buf, size_t cap)
         inflight += (g.jobs[i].used && g.jobs[i].p == p);
     }
     uint64_t now = ms_now();
+    /* Last outage: from the down verdict to the next link up (or until now while it lasts). */
+    uint64_t outage = 0;
+    int outage_open = 0;
+    if (p->last_down_ms != 0) {
+        outage_open = (p->last_up_ms < p->last_down_ms);
+        outage = (outage_open ? now : p->last_up_ms) - p->last_down_ms;
+    }
     int n = snprintf(buf, cap,
                      "peer: %s\n"
                      "address: %s:%u\n"
@@ -932,6 +943,8 @@ static int status_text(struct peer *p, char *buf, size_t cap)
                      "rtt_us: last=%u min=%u avg=%llu max=%u\n"
                      "heartbeat: interval_ms=%u misses=%u pings=%llu pongs=%llu last_rx_ms_ago=%llu\n"
                      "connects: %ld\nconnect_failures: %ld\nlink_losses: %ld\n"
+                     "reconnect: backoff_ms=%llu next_try_in_ms=%llu\n"
+                     "last_outage_ms: %llu%s\n"
                      "requests: %ld\ntimeouts: %ld\nunblocks: %ld\nremote_errors: %ld\nstale_handles: %ld\nreopens: %ld\n"
                      "in_flight: %d\nopen_handles: %ld\n"
                      "last_error: %s\n",
@@ -941,7 +954,9 @@ static int status_text(struct peer *p, char *buf, size_t cap)
                      (unsigned long long)(st.pongs_in > 0 ? st.rtt_sum_us / st.pongs_in : 0), st.rtt_max_us,
                      g.pol->heartbeat_ms, g.pol->heartbeat_misses, (unsigned long long)st.pings_sent,
                      (unsigned long long)st.pongs_in, (unsigned long long)st.last_rx_age_ms, p->connects,
-                     p->connect_failures, p->link_losses, p->requests, p->timeouts, p->unblocks, p->errors_remote,
+                     p->connect_failures, p->link_losses, (unsigned long long)p->backoff_ms,
+                     (unsigned long long)(p->state == P_DOWN && p->next_try_ms > now ? p->next_try_ms - now : 0),
+                     (unsigned long long)outage, outage_open ? " (ongoing)" : "", p->requests, p->timeouts, p->unblocks, p->errors_remote,
                      p->stale, p->reopens, inflight, g.live_ocbs, p->last_err[0] != '\0' ? p->last_err : "-");
     (void)pthread_mutex_unlock(&g.lock);
     return (n < 0) ? 0 : ((size_t)n >= cap ? (int)cap - 1 : n);

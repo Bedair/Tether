@@ -204,3 +204,17 @@ Format: date, decision, reason, alternatives considered.
   the test asks per protocol and requires the UDP list to contain mdnsd, so an empty list cannot pass.
   Row 6's coverage report is gcov on the host (`scripts/coverage.sh`, portable modules only; the
   resource-manager code is covered by the QNX tests). Rows 2 and 4 stay marked **Pending** until M5.
+- 2026-11-21: M5.1: **link-cut method.** The cut is made on node A with pf (`pfctl`, on the image) so the
+  cut, the verdict and the recovery are timed on one monotonic clock. Two pf pitfalls found and avoided:
+  (1) dropping *outbound* packets makes the local send() fail with EPERM, so the link dropped at once on a
+  socket error (detect ~200 ms) and the heartbeat was never tested; only inbound packets from B are
+  dropped now, which A sees as silence like a cable cut. (2) With the default stateful `pass all`, a
+  connection opened during the cut got a state entry, its SYN-ACK bypassed the block rule and the entry
+  kept later cuts from working; the ruleset is stateless and states are flushed before each cut.
+  `pfctl -f` exits 1 on this image (no /etc/pf.os) but loads the rules; the script does not rely on it.
+- 2026-11-21: M5.1: TCP connect attempts get a quarter of the peer's deadline, 250..1000 ms (500 ms by
+  default), instead of a fixed 1 s. Reason: a SYN lost during the outage held the attempt for 1 s after
+  the link was back, and the request waiting on it failed. An idle link (no requests) follows the
+  back-off alone and may take up to about 2.5 s to come back (measured 1101 ms in one 10 s cut); a
+  request brings the next attempt forward, which is what the 1 s target is about. `.status` now shows
+  `reconnect: backoff_ms=.. next_try_in_ms=..` and `last_outage_ms`.

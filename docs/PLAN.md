@@ -81,7 +81,7 @@ re-verification. Fix it, re-run the check, and leave the tick to the reviewer.
 
 ## M5 Robustness and performance
 
-- [ ] [QNX] Heartbeats, down detection, reconnect with back-off, `/net/<node>/.status`.
+- [x] [QNX] Heartbeats, down detection, reconnect with back-off, `/net/<node>/.status`.
       Fast recovery (M0 lesson 6: plain TCP took 3.1-20 s): on a missed-heartbeat verdict close the socket
       and reconnect at once (back-off 100 ms doubling to 2 s, reset on success), never wait for TCP
       retransmission. Check: down detected within 3 heartbeats + 100 ms; first successful request within 1 s

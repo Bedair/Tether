@@ -27,9 +27,10 @@ for ip in "$@"; do
         # shellcheck disable=SC2086
         scp -q $SSH_OPTS "build/$ARCH/tests/"* "qnxuser@$ip:tether/.new/tests/"
     fi
-    if [ -n "$(ls -A tests/qnx/target 2>/dev/null)" ]; then
+    mapfile -t target_files < <(find tests/qnx/target -maxdepth 1 -type f)   # regular files only (no __pycache__)
+    if [ ${#target_files[@]} -gt 0 ]; then
         # shellcheck disable=SC2086
-        scp -q $SSH_OPTS tests/qnx/target/* "qnxuser@$ip:tether/.new/tests/"
+        scp -q $SSH_OPTS "${target_files[@]}" "qnxuser@$ip:tether/.new/tests/"
     fi
     # shellcheck disable=SC2086
     scp -q $SSH_OPTS "build/$ARCH/spike/"* "qnxuser@$ip:spike/.new/"
