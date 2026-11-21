@@ -59,7 +59,7 @@ scene4() {
 scene5() {
     title "Cut the link: explicit, bounded failure, fast recovery"
     show a "sudo -n timeout 60 python3 tether/tests/cut.py 1 /net/qnxqemu-b $TB_IP 7755 3 /net/qnxqemu-b/data/share/hello.txt"
-    show a "cat /net/qnxqemu-b/.status"
+    show a "grep -E '^(state|connects|link_losses|last_outage_ms|rtt_us):' /net/qnxqemu-b/.status"
 }
 scene6() {
     title "Measured on QEMU (not representative); raw data in evidence/"

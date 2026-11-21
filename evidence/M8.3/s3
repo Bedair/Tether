@@ -9,7 +9,7 @@ spike_slow
 zero
 
 node-a$ /data/tether/bin/demo-client /net/qnxqemu-b/dev/demo_sensor read
-demo_sensor seq=1 temp_c=21.514 rate_hz=10
+demo_sensor seq=1 temp_c=24.487 rate_hz=10
 
 node-a$ cat /net/qnxqemu-b/data/share/hello.txt
 hello from node B

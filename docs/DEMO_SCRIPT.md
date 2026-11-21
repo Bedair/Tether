@@ -58,7 +58,7 @@ node-b$ sudo -n /data/tether/bin/tether audit -c /data/tether/etc/policy.yaml --
 Scene 5: `scripts/demo.sh 5`
 ```
 node-a$ sudo -n timeout 60 python3 tether/tests/cut.py 1 /net/qnxqemu-b <ip-b> 7755 3 /net/qnxqemu-b/data/share/hello.txt
-node-a$ cat /net/qnxqemu-b/.status
+node-a$ grep -E '^(state|connects|link_losses|last_outage_ms|rtt_us):' /net/qnxqemu-b/.status
 ```
 
 Scene 6: `scripts/demo.sh 6`

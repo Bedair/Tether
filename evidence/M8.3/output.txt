@@ -1,6 +1,6 @@
 
 $ tests/qnx/M8.3.sh
-2026-11-21T19:31:59.365Z tetherd[495480861] info: /net/qnxqemu-b: link up to qnxqemu-b (192.168.122.147:7755, TLS 1.3, generation 1) in 12 ms
+2026-11-21T20:24:30.567Z tetherd[4972573] info: /net/qnxqemu-b: link up to qnxqemu-b (192.168.122.147:7755, TLS 1.3, generation 1) in 11 ms
 tether_up: link A -> B is up: try  ssh qnxuser@192.168.122.146 cat /net/qnxqemu-b/data/share/hello.txt
 
 === Two QNX 8.0 nodes ===
@@ -25,7 +25,7 @@ node-b$ sudo -n sed -n '/path: \/dev\/demo_sensor/,/priority/p' /data/tether/etc
 
 node-a$ /data/tether/bin/tether status
 PEER             STATE          FOR_MS     RTT_US  LOSSES IN_FLIGHT  WAITING  LAST_ERROR
-qnxqemu-b        up               1115       1622       0         0        0  -
+qnxqemu-b        up               1186       1926       0         0        0  -
 PASS: scene 2: B's export entry and A's status with B up
 
 === Unchanged programs on A use B's devices ===
@@ -38,7 +38,7 @@ spike_slow
 zero
 
 node-a$ /data/tether/bin/demo-client /net/qnxqemu-b/dev/demo_sensor read
-demo_sensor seq=1 temp_c=21.514 rate_hz=10
+demo_sensor seq=1 temp_c=24.487 rate_hz=10
 
 node-a$ cat /net/qnxqemu-b/data/share/hello.txt
 hello from node B
@@ -58,9 +58,9 @@ node-a$ rm -rf /tmp/rogue; /data/tether/bin/tether keygen qnxqemu-a /tmp/rogue >
 result: HELLO as 'evil-peer' -> connection closed by the server
 
 node-b$ sudo -n /data/tether/bin/tether audit -c /data/tether/etc/policy.yaml --denied --tail 3
-2026-11-21T19:32:01.749Z peer=qnxqemu-a op=devctl path=/dev/demo_sensor result=DENIED:Permission denied dur_us=0 detail=devctl 0x80040564 not in devctl_allow
-2026-11-21T19:32:01.916Z peer=qnxqemu-a op=open path=/etc/passwd result=DENIED:Permission denied dur_us=0 detail=not exported to this peer
-2026-11-21T19:32:02.372Z peer=192.168.122.146:64856 op=connect path=- result=DENIED:Permission denied dur_us=0 detail=peer certificate refused: its fingerprint is not pinned in the policy. fix: compare cert_fingerprint with 'tether fingerprint' on the peer
+2026-11-21T20:24:33.208Z peer=qnxqemu-a op=devctl path=/dev/demo_sensor result=DENIED:Permission denied dur_us=0 detail=devctl 0x80040564 not in devctl_allow
+2026-11-21T20:24:33.380Z peer=qnxqemu-a op=open path=/etc/passwd result=DENIED:Permission denied dur_us=0 detail=not exported to this peer
+2026-11-21T20:24:33.885Z peer=192.168.122.146:46502 op=connect path=- result=DENIED:Permission denied dur_us=0 detail=peer certificate refused: its fingerprint is not pinned in the policy. fix: compare cert_fingerprint with 'tether fingerprint' on the peer
 PASS: scene 4: the CALIBRATE devctl is refused
 PASS: scene 4: the unexported path is refused too
 PASS: scene 4: a certificate that is not pinned is refused
@@ -69,33 +69,15 @@ PASS: scene 4: tether audit shows the denials
 === Cut the link: explicit, bounded failure, fast recovery ===
 
 node-a$ sudo -n timeout 60 python3 tether/tests/cut.py 1 /net/qnxqemu-b 192.168.122.147 7755 3 /net/qnxqemu-b/data/share/hello.txt
-run=1 detect_ms=561.7 pfctl_e_ms=24.6 state=connecting during_cut=EHOSTDOWN in 496.7 ms recover_ms=298.1 pfctl_d_ms=26.4 tries=2 result=ok reason=link down: no heartbeat for 602 ms (3 missed)
-summary runs=1 detect_ms min=561.7 max=561.7 mean=561.7 recover_ms min=298.1 max=298.1 mean=298.1
+run=1 detect_ms=561.5 pfctl_e_ms=26.0 state=down during_cut=EHOSTDOWN in 501.3 ms recover_ms=308.8 pfctl_d_ms=28.7 tries=2 result=ok reason=link down: no heartbeat for 602 ms (3 missed)
+summary runs=1 detect_ms min=561.5 max=561.5 mean=561.5 recover_ms min=308.8 max=308.8 mean=308.8
 
-node-a$ cat /net/qnxqemu-b/.status
-peer: qnxqemu-b
-address: 192.168.122.147:7755
+node-a$ grep -E '^(state|connects|link_losses|last_outage_ms|rtt_us):' /net/qnxqemu-b/.status
 state: up
-state_for_ms: 245
-remote_node: qnxqemu-b
-generation: 2
-rtt_us: last=1190 min=1190 avg=2243 max=3297
-heartbeat: interval_ms=200 misses=3 pings=2 pongs=2 last_rx_ms_ago=43
+rtt_us: last=1416 min=1416 avg=3254 max=5092
 connects: 2
-connect_failures: 4
 link_losses: 1
-reconnect: backoff_ms=0 next_try_in_ms=0
-last_outage_ms: 2739
-requests: 26
-timeouts: 0
-unblocks: 0
-remote_errors: 5
-stale_handles: 0
-reopens: 0
-in_flight: 0
-open_handles: 0
-window: max_inflight=64 sent=0 waiting=0 waited_total=0
-last_error: -
+last_outage_ms: 2744
 PASS: scene 5: the request during the cut fails explicitly, the first one after it succeeds
 PASS: scene 5: .status says up again
 
@@ -127,7 +109,7 @@ node-b$ sudo -n slay -f tetherd; sleep 1; sudo -n sh -c 'nohup on -u tether -A n
 
 node-a$ /data/tether/bin/tether status
 PEER             STATE          FOR_MS     RTT_US  LOSSES IN_FLIGHT  WAITING  LAST_ERROR
-qnxqemu-b        up               1764       1514       2         0        0  -
+qnxqemu-b        up               1726       2614       2         0        0  -
 
 node-a$ cat /net/qnxqemu-b/data/share/hello.txt
 hello from node B
