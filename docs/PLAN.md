@@ -14,6 +14,7 @@ re-verification. Fix it, re-run the check, and leave the tick to the reviewer.
 
 - [x] [REVIEW] PROGRESS.md M3.5 line says remote p50 4.9 ms vs local 24 us, but raw data shows p50=4765 us remote and 23 us local; correct the line to the measured numbers (evidence/M3.5/output.txt:28,30)
 - [x] [REVIEW] M5.2 check 'requests beyond the window waited on A' fails on re-run: 28 waits (needs >= 32) in the full run, 0 waits when M5.2 is run alone; evidence/M5.2 shows 32, so the test is timing-dependent or the max_inflight window behaviour regressed after M7.2. Fix the cause or the test and re-run `make verify-qnx` (tests/qnx/M5.2.sh:53, logs/review/02/M5.2/output.txt:15, logs/review/02b/M5.2/output.txt)
+- [ ] [REVIEW] M8.1 codelab check fails on re-run: block at docs/CODELAB.md:294 got `catexit status 1` then `: /fwd/missing.txt: No such file or directory` (stderr of `cat` interleaved with stdout over the merged ssh stream) instead of the documented order; make the transcript capture deterministic (e.g. `cat /fwd/missing.txt 2>&1; echo ...` or sort stderr), re-run M8.1 and `make verify-qnx` (logs/review/04/M8.1/output.txt:33-56)
 
 ## M0 Feasibility spike (gate) — see `spike/SPIKE.md`
 
@@ -111,7 +112,7 @@ re-verification. Fix it, re-run the check, and leave the tick to the reviewer.
 
 ## M8 Documentation and submission
 
-- [x] [HOST] Codelab (bonus prize): "Write a forwarding resource manager on QNX 8.0", tested by `make docs-check`.
+- [ ] [HOST] Codelab (bonus prize): "Write a forwarding resource manager on QNX 8.0", tested by `make docs-check`.
 - [x] [HOST] `docs/DEVPOST.md` draft (under 600 words) built from verified facts and `docs/SOURCES.md`.
 - [x] [HOST] `docs/DEMO_SCRIPT.md` updated to match what works, with exact commands.
 - [x] [HOST] Clean-checkout test: follow the README from scratch; licence, secret and SDK-file scans.
