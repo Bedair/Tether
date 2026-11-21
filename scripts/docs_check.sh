@@ -21,6 +21,24 @@ for doc in README.md docs/*.md; do
         echo "$targets" | grep -qx "$t" || { echo "docs-check: $doc names unknown target: make $t"; fail=1; }
     done < <(grep -oE '`make [a-z][a-z-]*' "$doc" | sed 's/`make //' | sort -u)
 done
+# docs/CODELAB.md: excerpts equal the code in examples/codelab/, commands and outputs equal the last
+# passing QNX run (tests/qnx/M8.1.sh), and the codelab code still builds with qcc -Werror.
+if [ -f docs/CODELAB.md ]; then
+    python3 -I scripts/codelab.py check || fail=1
+    if [ -f "$HOME/qnx800/qnxsdp-env.sh" ]; then
+        out=$(mktemp -d)
+        for c in examples/codelab/*.c; do
+            # shellcheck disable=SC1091
+            (source "$HOME/qnx800/qnxsdp-env.sh" > /dev/null && \
+                qcc -Vgcc_ntox86_64 -std=gnu17 -Wall -Wextra -Werror -o "$out/$(basename "$c" .c)" "$c") ||
+                { echo "docs-check: $c does not build with qcc -Werror"; fail=1; }
+        done
+        rm -rf "$out"
+    else
+        echo "docs-check: QNX SDP not found at ~/qnx800: codelab build not checked. fix: install the SDP (make doctor)"
+        fail=1
+    fi
+fi
 # docs/EVIDENCE_MAP.md: every function, test, evidence folder and quoted output line must be real.
 if [ -f docs/EVIDENCE_MAP.md ]; then
     python3 -I scripts/check_evidence_map.py || fail=1

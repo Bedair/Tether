@@ -127,6 +127,13 @@ remote `ionotify`/`select` in v1, no real-time guarantee over the network, and n
 Throughput is one request per read (20.8 MiB/s with 64 KiB reads on QEMU), with no read-ahead. Details are
 in [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
+## Codelab
+
+[Write a forwarding resource manager on QNX 8.0](docs/CODELAB.md): three small programs, from a one-file
+resource manager to deferred replies with a deadline and client unblocks. Every command and output in it
+comes from a real QNX 8.0 run (`tests/qnx/M8.1.sh`), and `make docs-check` keeps the page, the code in
+`examples/codelab/` and that run in sync.
+
 ## More
 
 [Specification](docs/PROJECT_SPEC.md) · [Protocol](docs/PROTOCOL.md) · [Policy format](docs/POLICY.md) ·
