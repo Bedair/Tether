@@ -17,7 +17,7 @@ TETHERD_SRCS = src/tetherd/main.c src/tetherd/proxy.c src/tetherd/exporter.c src
 LIBS         = -lssl -lcrypto -lsocket
 
 .PHONY: all spike
-all: $(BIN)/tether $(BIN)/tetherd $(BIN)/demo-sensor $(BIN)/demo-client $(OUT)/tests/evil-peer spike
+all: $(BIN)/tether $(BIN)/tetherd $(BIN)/demo-sensor $(BIN)/demo-client $(OUT)/tests/evil-peer $(OUT)/tests/tether-bench spike
 	@echo "build: $(ARCH) -> $(BIN): $(notdir $(filter-out spike,$^))"
 
 $(BIN):
@@ -39,6 +39,10 @@ $(BIN)/demo-client: examples/demo-sensor/demo_client.c examples/demo-sensor/demo
 $(OUT)/tests/evil-peer: tests/tools/evil_peer.c $(PORTABLE_SRCS) $(NET_SRCS) | $(BIN)
 	mkdir -p $(OUT)/tests
 	$(CC) $(CFLAGS) -o $@ tests/tools/evil_peer.c $(PORTABLE_SRCS) $(NET_SRCS) $(LIBS)
+
+$(OUT)/tests/tether-bench: bench/tether_bench.c examples/demo-sensor/demo_sensor.h | $(BIN)
+	mkdir -p $(OUT)/tests
+	$(CC) $(CFLAGS) -o $@ bench/tether_bench.c
 
 # M0 spike, kept for the record and as a regression of the M0 results.
 spike:

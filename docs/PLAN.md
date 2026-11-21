@@ -89,7 +89,7 @@ re-verification. Fix it, re-run the check, and leave the tick to the reviewer.
 - [x] [QNX] Failure tests: link cut, peer kill, tetherd restart on either side, 64 concurrent clients.
       Then replace the **Pending** parts of rows 2 and 4 in `docs/THREAT_MODEL.md` with links to the tests.
 - [x] [QNX] M5.3 Priority across nodes, with a measured before/after.
-- [ ] [QNX] `make bench`: latency percentiles per operation, throughput, failure-detection time; raw data committed.
+- [x] [QNX] `make bench`: latency percentiles per operation, throughput, failure-detection time; raw data committed.
 
 ## M6 Product polish
 

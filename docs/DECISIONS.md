@@ -239,3 +239,8 @@ Format: date, decision, reason, alternatives considered.
   duty-cycle hogs (20 ms busy / 5 ms idle, priority 15, one per CPU of B), 200 open+read+close samples per
   case; "before" is the same code with the export at `[10, 10]`, i.e. no propagation at all (job and I/O
   threads at 10). Python helpers on the target keep every raw sample.
+- 2026-11-21: M5.4: `make bench` uses a small C tool (`bench/tether_bench.c`, qcc) that times ordinary
+  POSIX calls, so the numbers are what an unchanged program sees; the same calls run locally on B as the
+  baseline. Raw samples are kept per case. The committed run is the one `make verify-qnx TESTS=M5.4`
+  records (`evidence/M5.4/bench/`); `make bench` alone writes to `logs/bench` (not committed) so a casual
+  run never overwrites evidence. `docs/BENCHMARKS.md` copies the numbers from that run.
