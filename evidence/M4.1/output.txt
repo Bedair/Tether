@@ -1,0 +1,70 @@
+
+$ tests/qnx/M4.1.sh
+policy OK: /data/tether/etc/policy.yaml
+policy OK: /data/tether/etc/policy.yaml
+node_setup: OK
+== 1. tether keygen on node A (QNX 8.0, SDK OpenSSL)
+key:  /tmp/kg/node.key (mode 0600, keep it on this node)
+cert: /tmp/kg/node.crt
+fingerprint: sha256:0ce268ed103223a4e8fa42afc8fe526cf1ff438d8a88b382f44635ec31c9f50c
+-rw-r--r--  1 qnxuser qnxuser 351 2026-11-21 11:00 /tmp/kg/node.crt
+-rw-------  1 qnxuser qnxuser 119 2026-11-21 11:00 /tmp/kg/node.key
+PASS: node.key is created with mode 0600
+ED25519 Private-Key:
+PASS: the key is Ed25519
+subject=CN = demo-node
+notBefore=Nov 20 11:00:57 2026 GMT
+notAfter=Dec 21 11:00:57 2026 GMT
+PASS: certificate CN is the node name
+notBefore is 24 h in the past; validity 31 days from notBefore (30 days + 1 day backdate)
+PASS: notBefore is backdated about 24 h (clock tolerance)
+PASS: notAfter honours the requested 30 days
+tether: sha256:0ce268ed103223a4e8fa42afc8fe526cf1ff438d8a88b382f44635ec31c9f50c  openssl: sha256:0ce268ed103223a4e8fa42afc8fe526cf1ff438d8a88b382f44635ec31c9f50c
+PASS: tether's fingerprint equals openssl x509 -fingerprint -sha256
+tether: keygen failed: cannot create /tmp/kg/node.key: File exists. fix: keygen never overwrites a key; remove it first if you mean to replace it
+exit=1
+PASS: a second keygen into the same folder refuses and leaves the key unchanged
+PASS: tether fingerprint prints the same value
+== 2-3. B's listener: TLS 1.3 only, client certificate required, pinned certificate accepted
+01000000:error:0A00042E:SSL routines:ssl3_read_bytes:tlsv1 alert protocol version:ssl/record/rec_layer_s3.c:918:SSL alert number 70
+PASS: a TLS 1.2 client gets a protocol-version alert
+PASS: ...and B audits the refusal
+Protocol version: TLSv1.3
+Ciphersuite: TLS_AES_256_GCM_SHA384
+PASS: a TLS 1.3 client without a certificate is refused by B (mutual authentication)
+Protocol version: TLSv1.3
+Ciphersuite: TLS_AES_256_GCM_SHA384
+Peer certificate: CN = qnxqemu-b
+2026-11-21T11:01:02.072Z peer=192.168.122.146:10035 op=connect path=- result=DENIED:Permission denied dur_us=0 detail=TLS handshake failed: error:0A0000C7:SSL routines::peer did not return a certificate
+2026-11-21T11:01:02.366Z peer=qnxqemu-a op=connect path=- result=ok dur_us=0 detail=192.168.122.146:19918
+PASS: A's pinned certificate is accepted over TLS 1.3; B names the peer from the certificate
+PASS: the proxy link over TLS 1.3 works
+== 4. A's proxy refuses a server that is not the pinned one
+  qnxqemu-b: { address: "192.168.122.147:7755", cert_fingerprint: "sha256:7d5a44117d0678a3e08dbb30bbe439ed48d6827397e5fa256b6bc0a0303a09b8", timeout_ms: 2000 }
+cat: /net/qnxqemu-b/data/share/hello.txt: Host is down
+PASS: open through a peer with the wrong pin fails with EHOSTDOWN
+peer: qnxqemu-b
+address: 192.168.122.147:7755
+state: down
+state_for_ms: 187
+remote_node: -
+generation: 1
+rtt_us: last=0 min=0 avg=0 max=0
+heartbeat: interval_ms=200 misses=3 pings=0 pongs=0 last_rx_ms_ago=0
+connects: 0
+connect_failures: 6
+link_losses: 0
+requests: 1
+timeouts: 0
+unblocks: 0
+remote_errors: 0
+stale_handles: 0
+reopens: 0
+in_flight: 0
+open_handles: 0
+last_error: peer certificate refused: its fingerprint is not pinned in the policy. fix: compare cert_fingerprint with 'tether fingerprint' on the peer
+PASS: status shows the link down with the reason (fingerprint is not pinned) and the fix
+== 5. no key material in logs
+PASS: no PEM or key material in tetherd logs or the audit file
+== result: 0 failure(s)
+[exit 0]

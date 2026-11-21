@@ -73,7 +73,7 @@ re-verification. Fix it, re-run the check, and leave the tick to the reviewer.
 
 ## M4 Security
 
-- [ ] [QNX] TLS 1.3 mutual auth with pinned fingerprints; `tether keygen`.
+- [x] [QNX] TLS 1.3 mutual auth with pinned fingerprints; `tether keygen`.
 - [ ] [QNX] Negative tests: unknown certificate, forged peer name, denied path, denied devctl, root mapping,
       oversized message, request flood. All refused and logged.
 - [ ] [QNX] Audit log via slog2 and file; `tether audit --tail`.

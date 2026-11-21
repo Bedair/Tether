@@ -185,7 +185,10 @@ SSL *tls_handshake(SSL_CTX *ctx, int fd, int server, uint32_t timeout_ms, uint8_
             long v = SSL_get_verify_result(ssl);
             char d[256];
             tls_errors(d, sizeof(d));
-            if (v != X509_V_OK) {
+            if (v == X509_V_ERR_CERT_REJECTED) {
+                (void)snprintf(err, errcap, "peer certificate refused: its fingerprint is not pinned in the policy. "
+                                            "fix: compare cert_fingerprint with 'tether fingerprint' on the peer");
+            } else if (v != X509_V_OK) {
                 (void)snprintf(err, errcap, "peer certificate refused: %s", X509_verify_cert_error_string(v));
             } else {
                 (void)snprintf(err, errcap, "TLS handshake failed: %s", d);

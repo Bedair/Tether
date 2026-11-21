@@ -161,3 +161,8 @@ Format: date, decision, reason, alternatives considered.
   input is kept as `fuzz/corpus/policy/regress-empty-devctl-allow-bf9122ba` (replayed by `make verify-host`),
   as the unit case `test_regress_empty_devctl_allow` and as fixture `29_empty_devctl_allow.yaml`.
   `scripts/fuzz_campaign.sh` now defaults to 1800 s for both fuzzers (the policy fuzzer had 600 s).
+- 2026-11-21: M4.1: TLS 1.3 is checked from the outside with the target's own `openssl s_client` (TLS 1.2
+  client gets alert 70, a client without a certificate is refused and audited, the pinned certificate is
+  accepted), not only through tetherd. The client context pins only the configured peer, so a wrong server
+  is refused inside the verify callback (X509_V_ERR_CERT_REJECTED); its message now says the fingerprint is
+  not pinned and how to compare it (`tether fingerprint` on the peer). Reason: actionable errors.
