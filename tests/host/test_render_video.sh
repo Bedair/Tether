@@ -33,7 +33,7 @@ elif grep -q 'recording is 5.0 s, its slot is 2 s' <<< "$o"; then ok "a recordin
 else no "unexpected message: $o"; fi
 
 # The header says "real run on QNX" only for scenes with a command on a node.
-lab=$(cd scripts && python3 -c 'import render_video as r
+lab=$(cd scripts && python3 -B -c 'import render_video as r
 print(r.where([(0, "node-a$ ls")])); print(r.where([(0, "node-host$ grep x")]))')
 [ "$(sed -n 1p <<< "$lab")" = "real run on QNX 8.0 (two QEMU nodes)" ] && ok "node scene labelled as a QNX run" || no "node label: $lab"
 grep -q '^committed results of QNX 8.0 runs, shown on the host$' <<< "$lab" && ok "host-only scene labelled as committed results" || no "host label: $lab"
