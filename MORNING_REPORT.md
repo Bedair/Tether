@@ -27,7 +27,7 @@
 - M1.1, M1.2, M1.4, M1.5, M2.1, M2.2, M0.8 (documents and host checks, as labelled in PROGRESS.md).
 
 ## Blocked / needs the human
-- Nothing blocked. Not pushed (as instructed); main is 2 commits ahead of origin after this report.
+- Nothing blocked. Not pushed (as instructed); main is 19 commits ahead of origin/main (overnight.sh pushes after a PASS review).
 - Optional: delete `wip/2026-11-20` once M4 is redone. Its old M2.2 evidence is replaced by the new run.
 
 ## Next three tasks
