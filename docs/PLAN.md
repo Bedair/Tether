@@ -113,7 +113,7 @@ re-verification. Fix it, re-run the check, and leave the tick to the reviewer.
 
 - [x] [HOST] Codelab (bonus prize): "Write a forwarding resource manager on QNX 8.0", tested by `make docs-check`.
 - [x] [HOST] `docs/DEVPOST.md` draft (under 600 words) built from verified facts and `docs/SOURCES.md`.
-- [ ] [HOST] `docs/DEMO_SCRIPT.md` updated to match what works, with exact commands.
+- [x] [HOST] `docs/DEMO_SCRIPT.md` updated to match what works, with exact commands.
 - [ ] [HOST] Clean-checkout test: follow the README from scratch; licence, secret and SDK-file scans.
 - [ ] [HOST] Demo video, produced unattended: record each scene of `docs/DEMO_SCRIPT.md` from real runs on
       the two QEMU nodes with asciinema (`pip install --user asciinema`; casts committed under `release/casts/`),

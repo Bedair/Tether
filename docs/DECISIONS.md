@@ -319,3 +319,4 @@ Format: date, decision, reason, alternatives considered.
   the way: writers left blocked forever on old, unlinked FIFOs by the earlier timer-based test (6 on B,
   started 16:02-16:03); `scripts/node_setup.sh` now releases any opener of the old FIFO with an O_RDWR open
   (never blocks on QNX) before it recreates the FIFO, and warns if anything stays blocked on the pipe manager.
+- 2026-11-21: M8.3 demo scenes are a script (`scripts/demo.sh N`) that prints each command as typed and runs it on the node, instead of hand-typed commands. Reason: the video task records it unattended, the QNX test checks the same scenes, and `make docs-check` compares the commands in docs/DEMO_SCRIPT.md with the recorded transcript, so the script, the doc and the footage cannot drift apart. Scene 6 shows committed evidence files rather than a new benchmark run, which would take minutes of footage.
