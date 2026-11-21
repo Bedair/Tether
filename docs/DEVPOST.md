@@ -65,7 +65,7 @@ Resource managers make transparent remoting possible without kernel changes; the
 
 ## What's next
 
-Remote `select`/`ionotify`, read-ahead, real boards.
+Event-driven readiness instead of long-polls, read-ahead, real boards.
 
 ## Built with
 
