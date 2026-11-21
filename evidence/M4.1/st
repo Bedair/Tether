@@ -1,7 +1,7 @@
 peer: qnxqemu-b
 address: 192.168.122.147:7755
 state: down
-state_for_ms: 187
+state_for_ms: 184
 remote_node: -
 generation: 1
 rtt_us: last=0 min=0 avg=0 max=0

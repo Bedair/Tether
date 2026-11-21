@@ -23,6 +23,10 @@ for ip in "$@"; do
         # shellcheck disable=SC2086
         scp -q $SSH_OPTS "build/$ARCH/bin/"* "qnxuser@$ip:tether/.new/bin/"
     fi
+    if [ -d "build/$ARCH/tests" ] && [ -n "$(ls -A "build/$ARCH/tests")" ]; then
+        # shellcheck disable=SC2086
+        scp -q $SSH_OPTS "build/$ARCH/tests/"* "qnxuser@$ip:tether/.new/tests/"
+    fi
     if [ -n "$(ls -A tests/qnx/target 2>/dev/null)" ]; then
         # shellcheck disable=SC2086
         scp -q $SSH_OPTS tests/qnx/target/* "qnxuser@$ip:tether/.new/tests/"

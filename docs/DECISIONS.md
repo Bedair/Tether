@@ -166,3 +166,21 @@ Format: date, decision, reason, alternatives considered.
   accepted), not only through tetherd. The client context pins only the configured peer, so a wrong server
   is refused inside the verify callback (X509_V_ERR_CERT_REJECTED); its message now says the fingerprint is
   not pinned and how to compare it (`tether fingerprint` on the peer). Reason: actionable errors.
+- 2026-11-21: M4.2: **listener bounds.** The exporter forked one worker per TCP connection without a limit,
+  so a host without a certificate could create unlimited handshake workers, and a valid peer could open
+  several sessions and multiply `max_open_per_peer`, `max_inflight_per_peer` and `rate_per_s`. Fix: the
+  listener keeps a control socketpair per worker; at most 8 workers may be unauthenticated at once (excess
+  connections are closed at once, audited with a log line every 100), and after authentication a worker
+  asks the listener for admission: one session per peer, a second gets an ERROR (EBUSY) and a lingering
+  close (half-close + 500 ms drain, otherwise the unread HELLO turns the close into a TCP reset that
+  discards the ERROR). Chosen over "the new session replaces the old one" because the non-root listener
+  (uid tether) has no ability to signal workers running as the mapped users, and a stale session ends
+  by itself after 3 missed heartbeats (600 ms).
+- 2026-11-21: M4.2: the request-flood test runs the exporter with `rate_per_s: 500` and a pipelined
+  malicious client (window 16, below `max_inflight_per_peer`), so only the rate limit can refuse. At the
+  test policy's 5000/s a QEMU exporter serves about 4300 stat requests/s, so the limiter would hardly fire
+  and the test would prove nothing. Measured (evidence/M4.2/output.txt): 5000 requests in 1.17 s, ok=1078 (500 burst + 500/s), EAGAIN=3922
+  , every request answered.
+- 2026-11-21: The unfinished M4.1/M4.2 work on `wip/2026-11-20` was reused file by file
+  (`tests/tools/evil_peer.c`, `tests/qnx/M4.2.sh`, the build and deploy hunks); its test helper passed the
+  arguments in the wrong order, which is why it never passed. Fixed and extended.

@@ -2,7 +2,10 @@
  * Exporter (server role of tetherd).
  *
  * The listener accepts TCP connections and forks one worker process per connection (the listener is
- * forked from tetherd before any thread exists, so fork() is safe). The worker:
+ * forked from tetherd before any thread exists, so fork() is safe). It bounds the workers: at most
+ * EXP_MAX_PENDING connections may be in the TLS handshake at once (more are closed at once and logged),
+ * and each peer may have one authenticated session (a second one is refused with an ERROR frame), so a
+ * peer cannot multiply its limits by opening more connections. The worker:
  *   1. completes the TLS 1.3 handshake within 5 s; the peer is the node whose pinned certificate it
  *      presented (never a name or user id it claims) and must have a map_user;
  *   2. drops to the mapped user (setgroups, setgid, setuid) and checks that setuid(0) now fails, so the
@@ -51,6 +54,8 @@
 #define EXP_MAX_HANDLES 1024
 #define EXP_MAX_JOBS    256
 #define EXP_SYN_MAX     POL_MAX_EXPORTS
+#define EXP_MAX_PENDING 8                                 /* connections in the TLS handshake at once */
+#define EXP_MAX_KIDS    (EXP_MAX_PENDING + POL_MAX_PEERS) /* plus one session per peer */
 
 struct ehandle {
     int    used;
@@ -1080,7 +1085,56 @@ static int drop_to(const char *user, const char *peer)
     return 0;
 }
 
-static void worker(const struct tether_policy *pol, SSL_CTX *ctx, int fd, const char *addr)
+/* Ask the listener over the control socket whether this peer may start a session. 0 = admitted. */
+static int admit_session(int ctl, int peer)
+{
+    int32_t msg = peer;
+    if (write(ctl, &msg, sizeof(msg)) != (ssize_t)sizeof(msg)) {
+        return -1;
+    }
+    struct pollfd pf = { ctl, POLLIN, 0 };
+    uint8_t verdict = 0;
+    if (poll(&pf, 1, 2000) != 1 || read(ctl, &verdict, 1) != 1) {
+        return -1;
+    }
+    return verdict == 1 ? 0 : -1;
+}
+
+/* Tell a refused peer why (one ERROR frame), then close TLS. Best effort: the socket is non-blocking.
+ * The peer's HELLO is still unread: closing now would send a TCP reset that discards the ERROR frame, so
+ * half-close and drain the socket for at most 500 ms first (lingering close). */
+static void refuse_session(SSL *ssl, int fd, const char *why)
+{
+    uint8_t pl[256], hb[TP_HDR_LEN];
+    struct tp_error e = { TP_EBUSY, (uint16_t)strlen(why), why };
+    int n = tp_enc_error(&e, pl, sizeof(pl));
+    struct tp_hdr h = { TP_VERSION, TP_ERROR, 0, 0, 0, 0, (uint32_t)(n > 0 ? n : 0) };
+    if (n > 0 && tp_hdr_encode(&h, hb) == (int)TP_HDR_LEN) {
+        uint8_t frame[TP_HDR_LEN + sizeof(pl)];
+        memcpy(frame, hb, TP_HDR_LEN);
+        memcpy(frame + TP_HDR_LEN, pl, (size_t)n);
+        (void)SSL_write(ssl, frame, (int)(TP_HDR_LEN + (size_t)n));
+    }
+    (void)SSL_shutdown(ssl);
+    (void)shutdown(fd, SHUT_WR);
+    uint64_t until = tlink_now_us() + 500000u;
+    for (;;) {
+        uint64_t now = tlink_now_us();
+        if (now >= until) {
+            break;
+        }
+        struct pollfd pf = { fd, POLLIN, 0 };
+        if (poll(&pf, 1, (int)((until - now) / 1000u) + 1) != 1) {
+            break;
+        }
+        uint8_t junk[512];
+        if (read(fd, junk, sizeof(junk)) <= 0) {
+            break; /* end of file: the peer has closed too */
+        }
+    }
+}
+
+static void worker(const struct tether_policy *pol, SSL_CTX *ctx, int fd, int ctl, const char *addr)
 {
     uint8_t fp[32];
     char err[256];
@@ -1105,6 +1159,15 @@ static void worker(const struct tether_policy *pol, SSL_CTX *ctx, int fd, const 
     (void)snprintf(tag, sizeof(tag), "tetherd-exporter[%s]", pol->peers[peer].name);
     log_set_tag(tag);
     tlog(LOG_INFO, "peer %s authenticated from %s", pol->peers[peer].name, addr);
+    if (admit_session(ctl, peer) != 0) {
+        tlog(LOG_WARN, "connection from %s refused: peer %s already has a session (one per peer)", addr,
+             pol->peers[peer].name);
+        audit(pol->peers[peer].name, "connect", NULL, EBUSY, 1, 0, "peer already has a session");
+        refuse_session(ssl, fd, "this peer already has a session on this node (one per peer); retry after it ends");
+        SSL_free(ssl);
+        (void)close(fd);
+        return;
+    }
     if (drop_to(pol->peers[peer].map_user, pol->peers[peer].name) != 0) {
         SSL_free(ssl);
         (void)close(fd);
@@ -1113,6 +1176,13 @@ static void worker(const struct tether_policy *pol, SSL_CTX *ctx, int fd, const 
     audit(pol->peers[peer].name, "connect", NULL, 0, 0, 0, addr);
     serve(pol, peer, ssl, fd);
 }
+
+/* A worker as the listener sees it: control socket, and the peer it serves once admitted (-1 before). */
+struct kid {
+    pid_t pid;
+    int   ctl;
+    int   peer;
+};
 
 int exporter_run(const struct tether_policy *pol, SSL_CTX *ctx)
 {
@@ -1146,12 +1216,59 @@ int exporter_run(const struct tether_policy *pol, SSL_CTX *ctx)
     }
     tlog(LOG_INFO, "exporter listening on %s:%u, %d export(s), %d peer(s)", pol->listen_host, pol->listen_port,
          pol->nexports, pol->npeers);
+    struct kid kids[EXP_MAX_KIDS];
+    int nkids = 0;
+    long overflow = 0;
     for (;;) {
+        struct pollfd pf[1 + EXP_MAX_KIDS];
+        pf[0].fd = ls;
+        pf[0].events = POLLIN;
+        pf[0].revents = 0;
+        for (int i = 0; i < nkids; i++) {
+            pf[1 + i].fd = kids[i].ctl;
+            pf[1 + i].events = POLLIN;
+            pf[1 + i].revents = 0;
+        }
+        int pr = poll(pf, (nfds_t)(1 + nkids), -1);
+        if (pr < 0) {
+            if (errno == EINTR) {
+                continue;
+            }
+            tlog(LOG_ERR, "poll: %s", strerror(errno));
+            return 1;
+        }
+        /* Control messages from workers: an admission request, or end of file when the worker exits. */
+        for (int i = nkids - 1; i >= 0; i--) {
+            if (pf[1 + i].revents == 0) {
+                continue;
+            }
+            int32_t peer = -1;
+            ssize_t r = read(kids[i].ctl, &peer, sizeof(peer));
+            if (r == (ssize_t)sizeof(peer) && kids[i].peer < 0 && peer >= 0 && peer < pol->npeers) {
+                int busy = 0;
+                for (int k = 0; k < nkids; k++) {
+                    busy |= (k != i && kids[k].peer == peer);
+                }
+                uint8_t verdict = busy ? 0 : 1;
+                if (!busy) {
+                    kids[i].peer = peer;
+                }
+                if (write(kids[i].ctl, &verdict, 1) == 1) {
+                    continue;
+                }
+            }
+            /* EOF, error or a malformed message: forget the worker (it has exited or will). */
+            (void)close(kids[i].ctl);
+            kids[i] = kids[--nkids];
+        }
+        if ((pf[0].revents & POLLIN) == 0) {
+            continue;
+        }
         struct sockaddr_in pa;
         socklen_t pl = sizeof(pa);
         int fd = accept(ls, (struct sockaddr *)&pa, &pl);
         if (fd < 0) {
-            if (errno == EINTR || errno == ECONNABORTED) {
+            if (errno == EINTR || errno == ECONNABORTED || errno == EAGAIN) {
                 continue;
             }
             tlog(LOG_ERR, "accept: %s", strerror(errno));
@@ -1161,18 +1278,49 @@ int exporter_run(const struct tether_policy *pol, SSL_CTX *ctx)
         char ip[INET_ADDRSTRLEN] = "?";
         (void)inet_ntop(AF_INET, &pa.sin_addr, ip, sizeof(ip));
         (void)snprintf(addr, sizeof(addr), "%s:%u", ip, ntohs(pa.sin_port));
+        int pending = 0;
+        for (int k = 0; k < nkids; k++) {
+            pending += (kids[k].peer < 0);
+        }
+        if (pending >= EXP_MAX_PENDING || nkids >= EXP_MAX_KIDS) {
+            (void)close(fd);
+            overflow++;
+            if (overflow == 1 || overflow % 100 == 0) {
+                tlog(LOG_WARN, "connection from %s refused: %d handshakes already pending (limit %d), %ld refused so far",
+                     addr, pending, EXP_MAX_PENDING, overflow);
+                audit(addr, "connect", NULL, EAGAIN, 1, 0, "too many pending handshakes");
+            }
+            continue;
+        }
+        int sv[2];
+        if (socketpair(AF_UNIX, SOCK_STREAM, 0, sv) != 0) {
+            tlog(LOG_ERR, "socketpair: %s", strerror(errno));
+            (void)close(fd);
+            continue;
+        }
         pid_t pid = fork();
         if (pid < 0) {
             tlog(LOG_ERR, "fork: %s", strerror(errno));
             (void)close(fd);
+            (void)close(sv[0]);
+            (void)close(sv[1]);
             continue;
         }
         if (pid == 0) {
             (void)close(ls);
+            (void)close(sv[0]);
+            for (int k = 0; k < nkids; k++) {
+                (void)close(kids[k].ctl);
+            }
             (void)setsockopt(fd, IPPROTO_TCP, TCP_NODELAY, &one, sizeof(one));
-            worker(pol, ctx, fd, addr);
+            worker(pol, ctx, fd, sv[1], addr);
             _exit(0);
         }
         (void)close(fd);
+        (void)close(sv[1]);
+        kids[nkids].pid = pid;
+        kids[nkids].ctl = sv[0];
+        kids[nkids].peer = -1;
+        nkids++;
     }
 }

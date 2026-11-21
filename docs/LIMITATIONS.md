@@ -20,6 +20,10 @@ not try to be. These limits are deliberate (spec section 11) unless marked other
   `ENOTCONN` until it is closed, unless the export is marked `reopen: stateless`.
 - **devctl payloads are limited to 16 KB** in each direction; larger requests get `E2BIG`.
 - **No certification claims** (functional safety or security).
+- **Unauthenticated connection floods are bounded, not prevented.** Anyone who can reach the listen port
+  can hold the 8 handshake slots (each for at most 5 s), which delays a *new* connection from a real peer
+  during that time; established sessions keep working (measured in `evidence/M4.2/`). Restrict the port
+  with a firewall to the peers' addresses where possible.
 
 ## Current state (updated as milestones land)
 

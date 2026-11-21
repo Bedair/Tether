@@ -6,20 +6,20 @@ node_setup: OK
 == 1. tether keygen on node A (QNX 8.0, SDK OpenSSL)
 key:  /tmp/kg/node.key (mode 0600, keep it on this node)
 cert: /tmp/kg/node.crt
-fingerprint: sha256:0ce268ed103223a4e8fa42afc8fe526cf1ff438d8a88b382f44635ec31c9f50c
--rw-r--r--  1 qnxuser qnxuser 351 2026-11-21 11:00 /tmp/kg/node.crt
--rw-------  1 qnxuser qnxuser 119 2026-11-21 11:00 /tmp/kg/node.key
+fingerprint: sha256:752e563e7318b9872b043f38ffe424ed287f1cf8122d6b3de17f1aa24ba3ef61
+-rw-r--r--  1 qnxuser qnxuser 351 2026-11-21 11:15 /tmp/kg/node.crt
+-rw-------  1 qnxuser qnxuser 119 2026-11-21 11:15 /tmp/kg/node.key
 PASS: node.key is created with mode 0600
 ED25519 Private-Key:
 PASS: the key is Ed25519
 subject=CN = demo-node
-notBefore=Nov 20 11:00:57 2026 GMT
-notAfter=Dec 21 11:00:57 2026 GMT
+notBefore=Nov 20 11:15:16 2026 GMT
+notAfter=Dec 21 11:15:16 2026 GMT
 PASS: certificate CN is the node name
 notBefore is 24 h in the past; validity 31 days from notBefore (30 days + 1 day backdate)
 PASS: notBefore is backdated about 24 h (clock tolerance)
 PASS: notAfter honours the requested 30 days
-tether: sha256:0ce268ed103223a4e8fa42afc8fe526cf1ff438d8a88b382f44635ec31c9f50c  openssl: sha256:0ce268ed103223a4e8fa42afc8fe526cf1ff438d8a88b382f44635ec31c9f50c
+tether: sha256:752e563e7318b9872b043f38ffe424ed287f1cf8122d6b3de17f1aa24ba3ef61  openssl: sha256:752e563e7318b9872b043f38ffe424ed287f1cf8122d6b3de17f1aa24ba3ef61
 PASS: tether's fingerprint equals openssl x509 -fingerprint -sha256
 tether: keygen failed: cannot create /tmp/kg/node.key: File exists. fix: keygen never overwrites a key; remove it first if you mean to replace it
 exit=1
@@ -35,8 +35,8 @@ PASS: a TLS 1.3 client without a certificate is refused by B (mutual authenticat
 Protocol version: TLSv1.3
 Ciphersuite: TLS_AES_256_GCM_SHA384
 Peer certificate: CN = qnxqemu-b
-2026-11-21T11:01:02.072Z peer=192.168.122.146:10035 op=connect path=- result=DENIED:Permission denied dur_us=0 detail=TLS handshake failed: error:0A0000C7:SSL routines::peer did not return a certificate
-2026-11-21T11:01:02.366Z peer=qnxqemu-a op=connect path=- result=ok dur_us=0 detail=192.168.122.146:19918
+2026-11-21T11:15:22.873Z peer=192.168.122.146:14238 op=connect path=- result=DENIED:Permission denied dur_us=0 detail=TLS handshake failed: error:0A0000C7:SSL routines::peer did not return a certificate
+2026-11-21T11:15:23.169Z peer=qnxqemu-a op=connect path=- result=DENIED:Resource busy dur_us=0 detail=peer already has a session
 PASS: A's pinned certificate is accepted over TLS 1.3; B names the peer from the certificate
 PASS: the proxy link over TLS 1.3 works
 == 4. A's proxy refuses a server that is not the pinned one
@@ -46,7 +46,7 @@ PASS: open through a peer with the wrong pin fails with EHOSTDOWN
 peer: qnxqemu-b
 address: 192.168.122.147:7755
 state: down
-state_for_ms: 187
+state_for_ms: 184
 remote_node: -
 generation: 1
 rtt_us: last=0 min=0 avg=0 max=0

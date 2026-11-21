@@ -4,9 +4,13 @@
                                 kind: "<ERRNO or ok> count=<n> min_ms=<..> max_ms=<..>"
   tt.py hold-open N PATH        open PATH N times and keep the fds; prints how many opened and the errors
   tt.py time-open PATH          one open (+read); prints "<result> in <ms> ms"
+  tt.py hold-tcp N HOST PORT S  open N TCP connections that never start TLS, hold them S seconds; prints
+                                how many the server closed within 1 s and how many it kept open
 """
 import errno
 import os
+import select
+import socket
 import sys
 import threading
 import time
@@ -62,6 +66,30 @@ def hold_open(n, path):
         os.close(fd)
 
 
+def hold_tcp(n, host, port, secs):
+    socks, failed = [], 0
+    for _ in range(n):
+        try:
+            socks.append(socket.create_connection((host, port), timeout=2))
+        except OSError:
+            failed += 1
+    time.sleep(1.0)
+    closed = 0
+    for s in socks:
+        r, _, _ = select.select([s], [], [], 0)
+        if r:
+            try:
+                if s.recv(1) == b"":
+                    closed += 1
+            except OSError:
+                closed += 1
+    print("connected=%d connect_failed=%d closed_by_server=%d kept_open=%d" % (len(socks), failed, closed, len(socks) - closed))
+    sys.stdout.flush()
+    time.sleep(max(0.0, secs - 1.0))
+    for s in socks:
+        s.close()
+
+
 if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd == "par-open":
@@ -71,5 +99,7 @@ if __name__ == "__main__":
     elif cmd == "time-open":
         r, ms = one(sys.argv[2], True)
         print("%s in %.1f ms" % (r, ms))
+    elif cmd == "hold-tcp":
+        hold_tcp(int(sys.argv[2]), sys.argv[3], int(sys.argv[4]), float(sys.argv[5]))
     else:
         sys.exit("unknown command")

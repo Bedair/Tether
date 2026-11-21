@@ -127,6 +127,12 @@ Unknown local errors are sent as `EIO`.
 4. Either side sends PING every heartbeat interval (default 200 ms) and answers PING with PONG. A peer
    that misses 3 heartbeats is declared down; the connection is closed and every request in flight fails.
 5. CANCEL asks the server to stop a request whose client gave up; the server sends no reply for it.
+6. Connection limits at the server (M4.2): at most 8 connections may be in the TLS handshake at once
+   (more are closed at once, audited as `too many pending handshakes`), the handshake must finish within
+   5 s, and each peer may have **one** authenticated session. A second session is answered with ERROR
+   `EBUSY` ("this peer already has a session ...") and closed, so a peer cannot multiply its per-peer
+   limits by opening more connections. A proxy that reconnects after a link loss is admitted as soon as
+   the old session has ended (the server ends it after 3 missed heartbeats).
 
 ## Error semantics seen by applications (decided after M0.3)
 
