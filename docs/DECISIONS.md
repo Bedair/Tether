@@ -139,3 +139,18 @@ Format: date, decision, reason, alternatives considered.
   and an empty group list is checked against gid 0 (works only with setgid:0-902, rejected: it would let the
   daemon join group root). So the worker sets its groups to exactly its own gid and verifies afterwards that
   uid, gid and groups are the mapped ones and that setuid(0)/setgid(0) fail. Root-listener remains possible.
+- 2026-11-21: **Correction.** Twelve PROGRESS.md lines (M1.1 to M3.5) had times typed by the worker, up to 1 h 31 min
+  later than the commits that added them (for example M3.1 said 22:45, committed 21:39). They were rewritten to
+  their commit times with `scripts/check_progress_times.sh --fix`. Rule from now on: times come only from
+  `date` or git; the check is part of `make verify-host`, the pre-push gate and the review. A line earlier than
+  its commit is allowed (evidence times, batch commits), a later one is not.
+- 2026-11-21: The automatic "uncommitted worker changes" commit cf14899 (an unfinished M2.2 fuzz campaign
+  with an unfixed policy crash, partial M4.1/M4.2 evidence with scratch files k, n, s, t, w, x) was moved
+  off main to branch `wip/2026-11-20`; main was reset to ed50beb (both unpushed). Nothing was re-ticked.
+  `overnight.sh` now puts leftovers on `wip/<date>` instead of main. Reason: main must hold only finished,
+  verified work.
+- 2026-11-21: Usage limits are not failures: `overnight.sh` parses the reset time from the limit message and
+  sleeps until then plus 5 min (30 min if no time is given), then retries the same step. The run continues
+  until DONE or 2026-12-14 12:00 Berlin; it stops on three consecutive real failures (non-zero exit that is
+  not a limit and leaves no repository progress). The reviewer runs on Sonnet with fewer turns to save usage;
+  the worker keeps the default model. Reason: on 2026-11-20 the run stopped after three limit errors in 30 min.

@@ -69,6 +69,14 @@ Deadline 15 Dec 2026 20:00 Berlin time. Feature freeze 10 Dec. Release candidate
 8. At the end of each session, rewrite `MORNING_REPORT.md`: done and verified (with evidence paths),
    host-verified only, blocked and what the human must do, next three tasks, deadline risks. Under 60 lines.
 
+## Times and partial work
+
+- Every time in `PROGRESS.md`, evidence and reports comes from `date` (for example `date '+%F %H:%M'`) or from
+  git commit times, never typed or estimated. `scripts/check_progress_times.sh` (part of `make verify-host` and
+  the review) fails any PROGRESS line dated later than its commit.
+- Commit finished, verified work only to `main`. Unfinished work left at the end of a session is moved by
+  `overnight.sh` to a branch `wip/<date>`; reuse it with `git checkout wip/<date> -- <path>`, never merge it blindly.
+
 ## Definition of done
 
 Acceptance check passes and is logged; unit tests pass; `-Wall -Wextra -Werror` clean; no TODOs; docs updated

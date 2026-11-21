@@ -1,5 +1,6 @@
 #!/bin/bash
 # make verify-host: everything that can be checked on the WSL host. Required by the pre-push gate.
+#   0. PROGRESS.md line times are not later than their commits (scripts/check_progress_times.sh)
 #   1. lint: shellcheck (warnings and errors) on scripts/, tests/, overnight.sh; no TODO/FIXME markers
 #      in src/, tests/, fuzz/, examples/, scripts/; portable C builds with -Wall -Wextra -Werror -Wpedantic
 #   2. unit tests (gcc + AddressSanitizer + UBSan)
@@ -32,6 +33,9 @@ if grep -rnE '\b(TODO|FIXME|XXX)\b' src tests fuzz examples scripts 2>/dev/null 
 else
     echo "verify-host: no markers"
 fi
+
+step "PROGRESS.md times match git (never typed)"
+if ! scripts/check_progress_times.sh; then bad "PROGRESS.md times (fix: scripts/check_progress_times.sh --fix, then commit)"; fi
 
 step "unit tests"
 if ! make -s -f mk/host.mk unit; then bad "unit tests"; fi
