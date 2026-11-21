@@ -1,42 +1,49 @@
-# Morning report (2026-11-21 session: review and repair only, no new tasks)
+# Morning report (session ending 2026-11-21 22:38)
+
+Every non-human task in docs/PLAN.md is ticked and verified; `DONE` was created. Not pushed: overnight.sh
+pushes after the independent review.
 
 ## Done and verified this session
-- **Policy fuzz crash fixed** (input `bf9122ba` from `wip/2026-11-20`). Root cause: the validator accepted
-  `ops: [.., devctl]` with `devctl_allow: []`, because it only checked that the key was there. It was not a
-  security hole (run time would deny every devctl), but it broke the validator's own deny-by-default rule.
-  Now it is an error with a fix hint (`src/tetherd/policy.c`, devctl_allow parsing).
-  - Reproduced with the gcc+ASan/UBSan replay binary (`build/host/fuzz_policy_replay`: abort, rc 134).
-  - Regression in three places: `fuzz/corpus/policy/regress-empty-devctl-allow-bf9122ba` (replayed by
-    `make verify-host`), unit case `test_regress_empty_devctl_allow` in `tests/unit/test_policy.c`, fixture
-    `tests/policy/invalid/29_empty_devctl_allow.yaml`.
-  - Before the fix: test_policy had 139 checks, 5 failed. After: 139 checks, 0 failed.
-- **M2.2 campaign, 30 min per fuzzer** (`scripts/fuzz_campaign.sh 1800 1800`, 10:48:26 to 11:48:43):
-  proto 1,023,759,832 runs, policy 30,014,073 runs, **0 crashes**. Merged corpus committed (proto 236,
-  policy 661 files). Evidence: `evidence/M2.2/` (host-verified). M2.2 ticked.
-  The campaign script already ran both fuzzers. I raised the policy default from 600 s to 1800 s.
-- Policy parser change re-checked on QNX (qcc build, both nodes): M2.3 31/31, M3.2 21/21, written to
-  `logs/review/` so the committed evidence was not overwritten.
-- `scripts/check_progress_times.sh` OK, `make verify-host` OK (`logs/verify_host_final.log`).
+- **M8.5 demo video** (host-verified render of real QNX recordings): the 7 asciinema casts from the two QNX
+  8.0 QEMU nodes (`release/casts/`) rendered by `scripts/render_video.py` (pyte + Pillow + imageio-ffmpeg,
+  no host sudo) to `release/tether-demo.mp4`: ffprobe 00:02:45.00, H.264 1920x1080, 1.8 MB (git-ignored,
+  so it is only on this machine; rebuild with `release/BUILD_VIDEO.md`). Captions are burned in and also in
+  `release/captions.srt`. Fixed: scene 6 (committed numbers printed on the host) was labelled "real run on
+  QNX"; it now says "committed results of QNX 8.0 runs, shown on the host". Host test 8/8 in
+  `make verify-host`. Evidence: `evidence/M8.5/`.
+- **M7.3 remote readiness** (qnx-verified, 18/18, `evidence/M7.3/`): unchanged `select()`, `poll()` and
+  `ionotify()` on `/net/<node>` paths. The proxy's `io_notify` uses `iofunc_notify*()` and answers from
+  remembered readiness (QNX docs forbid `_RESMGR_NOREPLY` there). A new POLL io op (7) waits in `poll()` on
+  B until shortly before the deadline. Measured on B's FIFO:
+  - wakes at 1503 ms for a write at 1500 ms; ready in 1 ms when data is already there;
+  - 6 s without data: not ready, with 4 POLL requests (no busy loop);
+  - write-to-wake p50 2.3 ms, max 3.5 ms over 20 runs, vs 0.1 ms locally (QEMU, not representative);
+  - B killed during `select()`: the wait ends and the read reports `ENOTCONN`; a killed client leaves nothing.
+  - Python's `select.select()` works unchanged.
+  - Protocol unit tests and golden bytes added; 10 min proto fuzz, 2.8e8 runs, 0 crashes
+    (`evidence/M7.3-fuzz/`).
+  - Docs updated: PROTOCOL, LIMITATIONS, POLICY, README, THREAT_MODEL row 4, EVIDENCE_MAP rows 31-32,
+    DECISIONS, DEVPOST "what's next".
 
-## Plan state
-- Ticked on main: M0.1-M0.8, M1 (5), M2.1, M2.2, M2.3, M3 (5). Each has a PROGRESS line and evidence.
-- M4 and later: not started on main. The partial M4.1/M4.2 work (plus scratch files) stays on
-  `wip/2026-11-20`; reuse it only file by file (`git checkout wip/2026-11-20 -- <path>`).
-
-## Host-verified only
-- M1.1, M1.2, M1.4, M1.5, M2.1, M2.2, M0.8 (documents and host checks, as labelled in PROGRESS.md).
+## Regression
+- Full `make verify-qnx` with the new code (`logs/regress4`): 20/21 suites OK.
+- M3.2 failed 2 checks once: B's pipe manager answered 10 FIFO opens with `EBUSY`. Re-runs: 5 of 5 pass.
+  It is in BLOCKERS.md as an open, intermittent issue. The likely cause is the QNX pipe-manager behaviour
+  from M5.2. The independent review may see it again.
 
 ## Blocked / needs the human
-- Nothing blocked. Not pushed (as instructed); main is 19 commits ahead of origin/main (overnight.sh pushes after a PASS review).
-- Optional: delete `wip/2026-11-20` once M4 is redone. Its old M2.2 evidence is replaced by the new run.
+- Decide on M3.2 (BLOCKERS.md): keep the strict FIFO window check, or move it to `/dev/spike_slow`.
+- [HUMAN] Watch `release/tether-demo.mp4` (local file) and check every caption against the footage.
+  Then upload to YouTube, make the repo public (13 Dec) and submit on Devpost (14 Dec).
+- The demo video does not show M7.3 yet. A readiness scene would need a re-record and a new timeline row.
+  Total length must stay under 3:00.
+- Contest checklist: pick the category, check the employment contract clauses.
 
-## Next three tasks
-1. M4.1 TLS 1.3 mutual auth with pinned fingerprints + `tether keygen` (the partial work is on the wip branch).
-2. M4.2 negative tests (unknown cert, forged name, denied path/devctl, root mapping, oversize, flood).
-3. M4.3 audit log via slog2 and file, `tether audit --tail`.
+## Next three tasks (if more unattended time is given)
+1. Find the cause of the M3.2 `EBUSY` (tracelogger on B during a full run) or move the check to a slow device.
+2. Optional demo scene for remote `select()` (with a re-render, still under 3:00).
+3. A clean-checkout re-run (`scripts/clean_checkout.sh`) after the M7.3 changes.
 
 ## Deadline risks
-- The M1-M3 target (28 Nov) is met. M4-M5 are due 3 Dec. M5 recovery (first request within 1 s after the link
-  returns) is the main technical risk.
-- The policy fuzzer is slow (about 17k exec/s, against 570k for proto). Keep an eye on its coverage
-  growth: 16k new units in 30 min means it is still finding paths.
+- Low. Feature freeze is 10 Dec. The rest is human review, upload and submission.
+- The MP4 is git-ignored, so the file on this machine is the only copy until it is uploaded.
