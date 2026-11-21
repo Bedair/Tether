@@ -1,0 +1,8 @@
+# eorort'
+node: b
+listen: 0:7755
+identity: { cert: /ectert, key: / }
+peers:
+  a: { cert_fingerprint: "sha256:370AAÿÿ",map_user: teth}
+exports:
+ -  •e

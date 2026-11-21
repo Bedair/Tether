@@ -1,0 +1,10 @@
+# o  th ex }
+s:
+  - p: /dev/demo_sensor
+    ops: [open, read, dvctl, stat]
+    devctlow: [DCMD_DEMO_GE36]
+  - s: [open, read, k, s9, 40]
+  - path: /data/share
+    ops: [open, read, lseéek,èstat, readœ r]
+    pers: [qu-a]
+li/ 

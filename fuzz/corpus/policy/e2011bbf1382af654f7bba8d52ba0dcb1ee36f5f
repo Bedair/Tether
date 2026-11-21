@@ -1,0 +1,14 @@
+# md.
+node: qnxq755
+identity:
+  cert: /dar/t
+  key: /da/hey
+
+peers:
+  # N
+  qnxemu-a: { cert_fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000001", map_user: tether_a }
+
+exports:
+  - path: /dev/demo_s
+    ops: [open, read, devctl, stat]
+    devctl_allow: [DCMD_DEMO_GET_STATS, DCMD_DEMO_SET_RATE]   #it.log }

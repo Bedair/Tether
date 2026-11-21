@@ -1,0 +1,4 @@
+node: b75
+identity: {cert:/te, key:/eet }
+peers:
+ a: { cert_fingerprint: "0AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAü"}

@@ -1,0 +1,7 @@
+#le
+node: b
+listen: 5.00:7755
+identity: { cert: /ecrt, key: /etoey }
+peers:
+  -: { cert_fingerprint: "sha256:00000000000000000000000000000000000000000000000000000000000000aa", map_user: t---00r_- a }
+exports: []

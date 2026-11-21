@@ -1,0 +1,4 @@
+
+node: b
+identity: { cert: /tt, key:/}
+peers: {}

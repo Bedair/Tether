@@ -1,0 +1,10 @@
+# Examforl
+node: nxqemu-a
+identity:
+  cert: /metimenocrt
+  key: /r/tode.
+peers:
+  qnmu-b:
+    address: !41.16.122.147:7755
+    cert_fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000080002"
+  teoude: qq01

@@ -1,0 +1,5 @@
+#(e
+node: 5
+identity: {cert: /t,key: /ey}
+peers:
+  a: { cert_fingerprint: "02001dddddddddddddddd", map_user: ~}

@@ -1,0 +1,6 @@
+#3t
+node: b
+listen: 0.0.0.0:7755
+identity: { cert: /etc/ode.crt, key: /etc/tey }
+peers:
+  a: { cert_fingerprint: "sha256:00000000000000000000000000000000000000050000000000000000000000aa", map_user: rto(o~}

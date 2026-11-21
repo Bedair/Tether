@@ -1,0 +1,13 @@
+
+node: b
+listen: 0.00:7755
+identity: { cert: /etrt, key: /etc/e^y }
+peers:
+  a: { cert_fingerprint: "sha256:00000000000000000000000000000000000000000000000000000000000000aa", map_user: tether_0}
+exports:
+  - path: /dev~x
+    ops: [open, read]
+    peers: [a]
+  - path: /dev/x
+    ops: [open]
+    peers: [a]

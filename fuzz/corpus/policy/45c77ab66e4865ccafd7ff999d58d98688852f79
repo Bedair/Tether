@@ -1,0 +1,8 @@
+#e 8
+node: b
+listen: 1.0:7755
+identity: { cert:/e.crt, key: /ety }
+peers:
+ a: { cert_fingerprint: "sha256:0AAAAAAAA00a˜a", map_user: teer_a }
+exports:
+ - /

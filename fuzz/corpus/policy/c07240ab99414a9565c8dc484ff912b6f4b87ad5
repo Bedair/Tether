@@ -1,0 +1,5 @@
+node: 755
+identity: { cert:/_e,key: /er/no0}
+exports:
+  - path: /dev/tc
+

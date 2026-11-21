@@ -1,0 +1,6 @@
+#d t 
+node: b5
+identity: { cert: /tc/te,key: /y}
+peers:
+ a: { cert_fingerprint: "0000000000000000000000000000000000000000000000AAAAAAAAAAAAAAAAAACA", map_user:ete}
+

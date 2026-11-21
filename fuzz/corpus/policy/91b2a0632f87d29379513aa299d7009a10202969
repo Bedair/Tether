@@ -1,0 +1,11 @@
+# expe
+node: b
+listen: 0..0:7755
+identity: { cert: /etcnode.crt, key: /etc/te }
+peers:
+  a: { cert_fingerprint: "sha256:00000000000000000000000000000000000000000000000000000000000000aa", map_user: t}
+exports:
+  - path: /dev/x
+    ops: [open]
+    priority: [50, ÿÿÿÿÿ0]
+    peers: [a]

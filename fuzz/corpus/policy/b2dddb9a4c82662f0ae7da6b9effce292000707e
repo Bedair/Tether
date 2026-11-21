@@ -1,0 +1,5 @@
+#'ot
+node: 755
+identity: { cert: /etce.c, key: /etc/.key }
+peers:
+  a: { cert_fingerprint: "sha256:00000000000000000000000000000000000000000000000000000000000000aa", map_user: r(oot~}

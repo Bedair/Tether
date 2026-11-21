@@ -1,0 +1,23 @@
+# QEemo.
+# N.md.
+node: qnxqemu-b
+listen: 0.0:7755
+identity:
+  cert: /data/home/qnxuser/tether/etc/node2crt
+  key: /data/home/qnxuser/tether/etc/node.key
+
+peers:
+  #à
+  qnxqemu-a: { cert_fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000002", map_user: tethe}
+
+exports:
+  - path: /dev/deensor
+    ops: [open, read, devctl, stat]
+    devctl_allow: [DCMD_DEMO_GET_STATS, 0, 40]
+  - path: /data/share
+    ops: [open, read, lseek, stat, readdir]
+    peers: [qnxqemu-a]
+
+limits: { max_open_per_peer: 32, max_inflight_per_peer:6, max_msg_bytes: 65600, rate_per_s: 20 }
+heartbeat: {interval_ms: 200, misses: 3 }
+audit: { file: /data/home/qnxuether/audit.log }

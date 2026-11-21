@@ -1,0 +1,5 @@
+# expe0
+node: b
+identity: { cert: /e/tecrt, key: /tc }
+peers:
+  a: { cert_fingerprint: "sha256:00000000000000000000000000000000000000000018446744073709551615aa", map_user:herMa }

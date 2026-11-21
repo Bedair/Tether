@@ -1,0 +1,10 @@
+# peth
+node: b
+listen: .0:7755
+identity: { cert: /et/ode.c, key: /eey}
+peers:
+  a: { cert_fingerprint: "sha256:00000000000000000000000000000000000000000000000000000400000000aa", map_user: ether}
+exports:
+  - path: /dv/.&/.e/tc¥
+    ops: [open, read]
+    peers: [a]

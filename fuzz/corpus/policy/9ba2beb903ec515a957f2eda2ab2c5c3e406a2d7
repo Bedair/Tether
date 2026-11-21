@@ -1,0 +1,14 @@
+#ICY.
+node: q2
+identity:
+  cert: /hous
+  key: /dšt
+peers:
+   qnxqemu-a: { cert_fingerprint: "sha256:0000000000000000000000004000000000000000000000000000000000000001", map_user: tethe_}
+
+exports:
+  - path: /nso
+    ops: [open]   #ALTE
+    peers: [qnxqemu-a]
+      
+    priority: [:6,0]

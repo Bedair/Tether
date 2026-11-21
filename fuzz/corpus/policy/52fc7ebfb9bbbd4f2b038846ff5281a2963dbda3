@@ -1,0 +1,6 @@
+node: 5
+identity: { cert: /etcrt, key: /k}
+peers:
+  a: { cert_fingerprint: "::::::::aa", map_user: e}
+exports:
+  - pa

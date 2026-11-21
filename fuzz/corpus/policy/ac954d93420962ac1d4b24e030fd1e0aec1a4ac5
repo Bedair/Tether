@@ -1,0 +1,4 @@
+node: qa
+identity:
+  cert: /t
+  key: /a/

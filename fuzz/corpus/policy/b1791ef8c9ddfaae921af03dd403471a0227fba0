@@ -1,0 +1,10 @@
+
+node: qx
+identity:
+  cert: /dte.t
+  key: /da
+
+exports:
+  - path: /d
+    ops: [open,devctl]
+    devctl_allow: [DCMD_DEMO_GET_STATS, u-a]

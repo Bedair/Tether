@@ -1,0 +1,7 @@
+#OL.m.
+node: qnxqem55
+identity:
+  cert: /node.cr.
+  key: /
+  # ›ste
+limits: { max_open_per_peer: 5, max_inflight_per_peer: g }

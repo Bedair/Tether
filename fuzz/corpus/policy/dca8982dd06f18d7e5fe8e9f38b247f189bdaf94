@@ -1,0 +1,8 @@
+#..' th
+node: b755
+identity: { cert: /etc/t, key: /ke }
+peers:
+  a: { cert_fingerprint: "56:00:", map_user: _q }
+exports:
+
+   4ees: [a]

@@ -1,0 +1,7 @@
+#ove  10
+node: b
+identity: { cert:/node.ct, key: /_a }
+exports:
+  - path: /x
+    ops: [open]
+    peers: [a]

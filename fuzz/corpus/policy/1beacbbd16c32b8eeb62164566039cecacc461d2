@@ -1,0 +1,6 @@
+#xe@éínt
+node: b
+listen: 0.:7
+identity: { cert: /e.crt, key:/o}
+peers:
+ nnnnnnnnnnnnnnnn a: {}

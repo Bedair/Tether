@@ -1,0 +1,5 @@
+start 2026-11-21T10:48:26+01:00
+end   2026-11-21T11:48:43+01:00
+Linux DESKTOP-GPVA8HU 6.18.58.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Tue Oct 27 00:24:11 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
+clang version 20.1.8 (https://github.com/llvm/llvm-project 87f0227cb60147a26a1eeb4fb06e3b505e9c7261)
+host-verified (WSL2 host, libFuzzer + ASan + UBSan). Regression input for the earlier finding bf9122ba: fuzz/corpus/policy/regress-empty-devctl-allow-bf9122ba

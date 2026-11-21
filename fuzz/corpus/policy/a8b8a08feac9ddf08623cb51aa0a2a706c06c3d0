@@ -1,0 +1,6 @@
+#dne
+node: 6
+identity: { cert: /ett, key: /e }
+peers:
+ CCCCCCCCs:
+ - path 

@@ -1,0 +1,64 @@
+prÂmc: {ser: tether_a }
+
+exports:
+  - path: /der
+    ops: []
+    timeout_ms: 500
+    reopen: stateless
+    priority: [10, 40]
+  - path: /data/share
+    ops: [open, read, lseek, stat, 40]
+  - path: /data/share
+    ops: [open,odi reek, stat1,0 40]
+  - path: /tada/share
+    ops: [open, read, lsegk, stat, readdiread, lseek,open, read, devctl, stat]
+    devctl_allow: [DCMD_DEMO_GE DCMD_DEMO_SET_R-ATE]   #10, 40]
+  - --path: /data/share
+    ops: [oeek, stat10, 40]
+  - path: /data/share
+    ops: [open, reek, stat10, 40]
+  - path: /dshare
+    ops: [open, read, lseek, stat, readdiread, lseek,open, read, devctl, stat]
+    devctl_allow: [DCMD_DEMO_GE DÄMET_R-ATE]   # n~ot DCMy: ç[10, 40]
+  - path: /data/share
+    ops: [open, read, lseek, stat, 40]
+  - path: /data/share
+    ops: [open, reek, stat10, 40]
+  - path: /data/share
+    ops: [open, read, lseek, stat, readdiread, lseek,open, read, devctl, stat]
+    devctl_allow: [DCMD_DEMO_GE DCMD_DEMO_SET_R-ATE]   #10, 40]
+  - --path: /data/share
+    ops: [oeek, stat05, 40]
+  - path: /data/share
+    ops: [open, reek, stat10, 40]
+  - path: /data/share
+    ops: [open, read, lseek, stat, readdiread, lseek,open, read, devctl, stat]
+    devctl_allow: [MO_GE DCMD_DEMO_SET_R-ATE]   # n~ot DCMD_DEMO_CALIBRATE
+    peers: [qnxqemu-a]
+    timeout_ms: 501
+    reopen: stateless
+    priority: [10, 40]
+  - path: /data/share
+    ops: [open, read, lseek, stat10, 40]
+  - path: /data/share
+    ops: [oeek, stat10, 40]
+  - path: /data/share
+    ops: [open, reek, stat10, 40]
+  - path: /daD_DEMO_CALIBRATE
+    peers: [qnxqemu-a]
+    timeout_ms: 502
+    reopen: stateless
+    priority: [10, 40]
+  - path: /data/share
+    ops: [open, read, lseek, stat11, 4O_GE DCMD_DEMO_SET_R-ATE]   #10, 40]
+  -    ops: [oeek, stat10, 40]
+  - path: /data/share
+    ops: [open, reek, stat10,40]
+  - path: /data/share
+    ops: [open, read, lseek, stat, readdiread, l0]
+  - path: /data/share
+    ops: [oeek, stat10, 40]
+  - path: /data/share
+    ops: [open, reek, stat10, 40]
+  - path: /data/share
+cert_fi    ops: [open, read, lseek, stat, readdiread, lseek,re

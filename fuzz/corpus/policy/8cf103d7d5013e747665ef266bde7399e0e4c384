@@ -1,0 +1,6 @@
+# minàa 10
+node: b
+identity: { cert: /etc/thrt, key: /tet}
+peers:
+  a: { cert_fingerprint: "sha256:00000000000000000000000000000000000000000018446744073709551615aa", map_user: Btyth---(aW}
+exports: [a]

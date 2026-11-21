@@ -1,0 +1,5 @@
+node: q
+identity:
+  cert: /dt
+  key: /a
+audit: {}

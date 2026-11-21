@@ -1,0 +1,9 @@
+
+node: qnxqemub
+identity:
+  cert: /dat
+  key: /dao
+exports:
+  - path: /dor
+    ops: [open, devctl,stat]
+    devctl_allow: [-D_] #}

@@ -1,0 +1,6 @@
+node:
+ s:
+  a: {}
+exports:
+ -:
+  - c

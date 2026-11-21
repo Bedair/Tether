@@ -1,0 +1,5 @@
+#cl8
+node: 5
+identity: { cert: /ct, key: /et }
+peers:
+  a: { cert_fingerprint: "a256:0000000AAAAAe", map_user:r• }

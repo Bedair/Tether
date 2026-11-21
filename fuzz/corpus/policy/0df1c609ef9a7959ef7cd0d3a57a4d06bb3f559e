@@ -1,0 +1,5 @@
+#t
+node: 75
+identity: { cert:/tt, key: / }
+peers:
+  CCCCCCCCCCCCCCCCCCCCACCCCCCCCCCCh:  []

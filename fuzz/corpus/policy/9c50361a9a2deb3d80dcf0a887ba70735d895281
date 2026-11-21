@@ -1,0 +1,7 @@
+#t
+node: q
+identity:
+  cert: /
+  key: /dnoy
+peers:
+ ndqe4443t: 2

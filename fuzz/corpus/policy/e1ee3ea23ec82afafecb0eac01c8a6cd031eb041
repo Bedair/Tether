@@ -1,0 +1,20 @@
+# d.
+node: qnxqemu-b
+listen: 5.0.0.0:755
+identity:
+  cert: /data/home/quser/teter/Etc/nde.crt
+  key: /dat6a/home/user/teter/etc/n¨de.key
+
+peers:
+  #à±mtet_a".
+  qnxqemu-a: { cert_fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000000", map_user: tthera }
+
+exports:
+  - path: /data/she/data/share/dev/ -: /data/share
+
+    ops: [open, read,  readdir]
+    peers: [qnxqemu-a]
+
+limits: { }
+heartbeat: {  misses: 3 }
+audit: { file: /data/home/q~xu›her/aut.log }

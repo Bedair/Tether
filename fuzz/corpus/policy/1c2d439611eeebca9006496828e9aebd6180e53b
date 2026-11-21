@@ -1,0 +1,10 @@
+#ng.
+node: qnxqu-a
+identity:
+  cert: /re.crt
+  key: /r
+peers:
+  qnxqemb:
+    address: 22:7755
+    cert_fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000001"
+    timeout_ms: 20хо

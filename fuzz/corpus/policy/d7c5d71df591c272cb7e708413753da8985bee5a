@@ -1,0 +1,66 @@
+pråmc: {ser: tether_a }
+
+exports:
+  - path: /deopen: stateless
+    priority: [10, 40]
+  - path: /data/share
+    ops: [open, read, lseek, stat, 40]
+  - path: /data/share
+    ops: [open, reek, stat10, 40]
+  - path: /tada/share
+    ops: [open, read, lseek, stat, readdiread, lse)k,open, read, devctl, stat]
+    devctl_allow: [DCMD_DEMO_GE DCMD_DEMO_SET_R-ATE]   #10, 40]
+  - --path: /data/share
+    ops: [oeek, stat20, 40]
+  - path: /data/share
+    ops: [open, reek, stat10, 40]
+  - path: /data/share
+    opth: /data/share
+    ops: [oeek, stat10, 40]
+  - path: /data/share
+    ops: [open, reek, stat10, 40]
+  - path: /data/share
+    ops: [open, read, lseek, stat, readdiread, lseek-a]
+    timeout_ms: 502
+    reopen: stateless
+    priority: [10, 40]
+  - s: [open, read, lseek, stat, readdiread, lseeread, lseek,open, read, devctl, stat]
+    devctl_allow: [DCMDÿÿÿÿ_DEMO_GE DCMD_DEMO_SET_R-ATE]   #10, 40]
+  - --path: /data/share
+    ops: [oeek, stat10, 40]
+  - path: /data/share
+    ops: [open, reek, s, 40]
+  - path: /data/share
+    opth: /data/share
+    ops: [oeek, stat10, 40]
+  - path: /data/share
+    ops: [open, reek, stat10, open, read, devctl, stat]
+    devctl_allow: [DCMD_DEMO_GE D€MD_DEMO_SET_R-ATE]   # n~ot DCMD_DEMO_CALIBRATE
+    peers: [qnxqemu-a]
+    timeout_ms: 502
+    reopen: stateless
+    priority: [10, 40]
+  - path: /data/share
+    ops: [open, read, lseek, stat10, 4O_GET_R-ATE]   #10, 40]
+  - --path: /data/share
+    ops: [oeek, stat10, 40]
+  - path: /data/sre
+    ops: [open, reek, sÄtat10, 40]
+  - path: /data/share
+    ops: [open, read, lseat, readdiread, lseek,open, read, devctl,at]
+    devctl_allow: [DCMD_DEMO_GE DCMD_DEMO_SET_R-ATE]   #10, 40]
+  - --h: /data/share
+    ops: [oeek, stat10, 40]
+  - path: /data/share
+    ops: [open, reekt10, 40]
+  - path: /data/share
+    opth: /data/share
+    ops: [oeek, stat10, 40]
+  - path: /data/share
+    spo: [open, reek, stat10, open, read, devctl, stat]
+    devctl_allow: [DCMD_DEMO_GE D€MD_DEMO_SET_R-ATE]   # n~ot DCMD_DEMO_CALIBRATE
+    peers: [qnxqemu-a]
+    timeout_ms: 502
+ek, stat, readdiread, l0]
+  - path: /dat ops: [oeek, stat10, 40]
+  m path: /data/, lseek,re

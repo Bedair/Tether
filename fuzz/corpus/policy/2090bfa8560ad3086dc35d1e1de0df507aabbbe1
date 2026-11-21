@@ -1,0 +1,6 @@
+# e
+node: b
+listen: 0.0:5
+identity: { cert: /e, key:/t }
+peers:
+ a: { cert_fingerprint: "sha256:00000000000000000000000000000000000000000000000000003709551615aa", map_user: te__t_____r_xpor }

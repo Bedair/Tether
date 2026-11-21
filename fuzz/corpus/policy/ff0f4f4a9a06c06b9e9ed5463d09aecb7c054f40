@@ -1,0 +1,6 @@
+# e10
+node: b
+listen: .70:752
+identity: { cert: /d, key: /r_a }
+exports:
+  - pat e: [a]

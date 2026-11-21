@@ -1,0 +1,131 @@
+pråmc: {ser: tether_a }
+
+exports:
+  - path: /ÿÿder
+    ops: []
+    timeout_ms:node:,ma reopen: stateless
+    priority: [10, 40]
+  - path: /data/share
+    ops: [open, read, lseek,40]
+  - path: /data/share
+    ops: [open, read, lseek, stat, 40]
+  - path: /data/share
+    ops: [open, rpen, reek, stat10, 40]
+  - pah: /tada/share
+    ops: [open, re readdiread, lseek,open, read, devctl, stat]
+    devctlops: [open, read, lseek, stat, readdiread, l0]
+  - path: /data/share
+    ops: [oeek, stat10 40]
+  - path: /tada/share
+    o path: /data/share
+    ops: [oeek, stat10, 4stat10, 40]
+  - path: /data/share
+    ops: [open, reek, stat10, 40]
+  - path: /data/share
+    opth: /data/share
+    ops: [oeek, stat10eek, stat, stat10, 40]
+  - path: /data/share
+    opth: /data/share
+    ops: [oeek, stt10, 40]
+  - path: Adata/share
+    ops: [open, reek, stat10, 40]
+  - path: /data/share
+    ops: [open, read, lseek, stat, readdiread, lseek,open, read, devctl, stat]
+    devctl_allow: [DCMD_DEMO_GE`D€MD_DEMO_SET_R-ATE]   # n~ot DCMD_DEMO_CaLIBRATE
+    peers: [qnxqemu-a]
+    timeout_ms: 502
+    reopen: stateless
+    priority: [10, 40]
+  - s: [open, read, lse, staT_40]
+  - path: /data/share
+    ops: [open, reek, stat10, 40]
+  - path: /data/share
+    opth: /data/share
+    ops: [oeek, stat10, 40]
+  - path: /data/share
+    ops: [open, reek, stat10, 40]
+  - path: /data/share
+    ops: [open, read, lseek, stat, readdiread, lseek,open, read, devctl, stat]   # n~open: stless
+    priority: [10, 40]
+  - s: [open, read, lseek, stat, readdiread, lsel, stat]
+    devctl_allow: [DCMD_, 4stat10, 40]
+  - path: /data/share
+    ops: [open, reek, stat11, 40]
+  - path: /data/share
+    opth: /data/share
+    ops: [oeek, stat10eek, stat10, 40]
+  - path: /tada/share
+    ops: [open, read, lseek, stat, readdiread, lseek,open, read, devctl, stat]
+    devctl_allow: [DCMD_DEMO_GE DCMD_DEMO_SET_R-ATE]   #08, 40]
+  - --path: /data/share
+    ops: [oeek, stat10, k, stat10, 40]
+  - path: /tada/share
+    op - path: /data/share
+    ops: [open, rpen, reek, stat10, 40]
+  - path: /tada/share
+    ops: [open, read, lseek, stat, readdiread, lseek,open, read, devctl, stat]
+    devctlops: [open, read, lseek, stat, readdiread, l0]
+  - path: /data/share
+    ops: [oeek, stat10, 4stat10, 40]
+  - path: /data/share
+    ops: [open, reek, stat10, 40]
+  - path: /data/share
+    opth: /data/share
+    ops: [oeek, stat10eek, stat10, 40]
+  - path: /tada/share
+    o path: /data/share
+    ops: [oeek, stat10, 4stat10, 40]
+  - path: /data/share
+    ops: [open, reek, stat10, 40]
+  - path: /data/share
+    opth: /data/share
+    ops: [oeek, stat10eek, stat, stat10, 40]
+  - path: /data/share
+    opth: /data/share
+    ops: [oeek, stt10, 40]
+  - path: Adata/share
+    ops: [open, reek, stat10, 40]
+  - path: /data/share
+    ops: [open, read, lseek, stat, readdiread, lseek,open, read, devctl, stat]
+    devctl_allow: [DCMD_DEMO_GE`D€MD_DEMO_SET_R-ATE]   # n~ot DCMD_DEMO_CaLIBRATE
+    peers: [qnxqemu-a]
+    timeout_ms: 502
+    reopen: stateless
+    priority: [10, 40]
+  - s: [open, read, lseek, stat, readdiread, lseek,open, read, devctl, stat]
+    devctl_allow: [DCMD_DEMO_GE D€MD_DEMO_SET_40]
+  - path: /data/share
+    ops: [open, reek, stat10, 40]
+  - path: /data/share
+    opth: /data/share
+    ops: [oeek, stat10, 40]
+  - path: /data/share
+    ops: [open, reek, stat10, 40]
+  - path: /data/share
+    ops: [open, read, lseek, stat, readdiread, lseek,open, read, devctl, stat]   # n~open: stless
+    priority: [10, 40]
+  - s: [open, read, lseek, stat, readdiread, lsel, stat]
+    devctl_allow: [DCMD_DEMO_GE D€MD_DEMO_SET_R-ATE]   # n~ot DCMD_DEMO_CALIBRATE
+    peers: [qnxqemu-a]
+    timeout_ms: 502
+    reopen: stateless
+    priority: [10, 40]
+  - path: /data/share
+    ops: [open, read, lseek, stat10, 4O_GE DCMD, 40]
+  - path: /data/share
+    ops: [open, reek, stat10, 40]
+  - path: /data/share
+    @ow: [DCMD_DEMO_GE DCMD_DEMO_SET_R-APE]   #10, 40]
+  - --path: /data/share
+    ops: [oeek, stat10, 40]
+  - path: /data/shar_
+    ops: [open, reekseek, stat, raaddiread, lseek,open, read, devctl, stat]
+    devctlops: [open, read, lseek, stat, readdiread, l0]
+  - path: /data/share
+    ops: [oeek, stat10, 4stat10, 40]
+  - path: /data/share
+    ops: [open, reek, stat10, 40]
+  - path: /data/share
+    opth: /data/share
+    ops: [oeek, stat10eek, stat10, 40]
+iread, lseek,re

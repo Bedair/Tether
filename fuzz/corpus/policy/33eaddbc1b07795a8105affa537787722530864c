@@ -1,0 +1,6 @@
+# l
+node: b
+listen: 0.0:7
+identity: { cert: /etc/t, key: /}
+exports:
+ - p

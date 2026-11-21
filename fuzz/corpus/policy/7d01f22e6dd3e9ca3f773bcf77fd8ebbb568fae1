@@ -1,0 +1,5 @@
+# c lin 8
+node: b55
+identity: { cert: /et.crt, key: /eee^y }
+peers:
+  A: { cert_fingerprint: "sha256:00000000000000000000000000000000000000000000000000000000000000aa", map_user: 000000000a}

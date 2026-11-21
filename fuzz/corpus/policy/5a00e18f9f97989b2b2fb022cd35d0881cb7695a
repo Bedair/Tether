@@ -1,0 +1,6 @@
+
+node: q5
+identity:
+  cert: /o
+  key: /de
+audit: { file:ÿ}

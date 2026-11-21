@@ -1,0 +1,5 @@
+#m X
+node: b5
+identity: { cert: /N, key: /te}
+peers:
+  apee: { }

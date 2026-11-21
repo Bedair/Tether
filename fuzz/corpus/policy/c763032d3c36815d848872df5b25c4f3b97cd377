@@ -1,0 +1,13 @@
+#
+node: b
+listen: 0:75
+identity: { cert: /, key: /}
+peers:
+  a: { cert_fingerprint: "00000000700000000000000000000000001000000000000000000447775616aa",map_user: t }
+exports:
+  - path: /dev
+    ops: [open,read]
+    peers: [a]
+  - path: /d
+    ops: [open]
+    peers: [a]

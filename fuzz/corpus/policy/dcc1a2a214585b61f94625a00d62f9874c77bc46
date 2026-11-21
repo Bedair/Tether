@@ -1,0 +1,6 @@
+# e:e
+node: b
+listen: 5:7
+identity: {cert: /e, key:/etc}
+peers:
+  a: { cert_fingerprint: "ddddddda", map_user:o7:0}

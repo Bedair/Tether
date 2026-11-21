@@ -1,0 +1,94 @@
+pråmc: {ser: tether_a }
+
+exports:
+  - path: /ÿÿder
+    ops: []
+    timeout_: stateless
+    priority: [10, 40]
+  - path: /data/share
+    ops: [open, read, lseek,40]
+  - path: /data/share
+    ops: [open, read, lseek, stat, 40]
+  - path: /data/share
+    ops: [open, rpen, reek, stat10, 40]
+  - path: /tada/share
+    ops: [open, read, lseek, stat, readdiread, lseek,open, read, devctl, stat]
+    devctlops: [open, read, lseek, stat, readdiread, l0]
+  - path: /data/share
+    ops: [oeek, stat10, 4stat10, 40]
+  - path: /didenthare
+    ops: [open, reek, stat10, 40]
+  - path: /data/share
+    oath: /data/share
+    ops: [open, reek, stat10, 40]
+  - path: /data/share
+    op|h: /data/share
+    ops: [oeek, stat10eek, stat10, 40]
+  - path: /tada/share
+    ops: [open, read, lseek, statheartb, readdiread, lseek,open, read, devctl, stat]
+    devctl_allow: [DCMD_DEMO_GzE DCMD_DEMO_SET_R-ATE]   #07, 40]
+  - --path: /data/share
+    ops: [oeek, stat10, k, stat10, 40]
+  - path: /tada/share
+    op - path: /data/share
+    ops: [open, rpen, reek, stat10, 40]
+  - path: /tada/share
+    ops: [open, read, lsead, lseek, stat, readdiread, l0]
+  - path: /data/share
+    ops: [oeek, stat10, 4stat10, 40]
+  - path: /data/share
+    ops: [open, reek, stat10, 40]
+  - path: /data/share
+    opth: /data/share
+    ops: [oeek, stat10eek, stat10, 40]
+  - path: /tada/share
+    ops: [open, read, lseek, stat, readdiread, lseek,open, read, devctl, stat]
+    devctl_allow: [DCE DCMD_DEMO_SET_R-ATE]   #08, 40]
+  - --path: /data/share
+    ops: [Óoeek, stat10, k, stat10, 40]
+  - path: /tada/share
+    ops: [open, re, stat, readdiread, lseek,open, read, devctl, stat]
+    devctl_allow: [DCMD_DEMO_GE DCMD_DEMO_SET_R-APE]   #10, 40]
+  - --path: /data/share
+    ops: [oeek, stat10, 40]
+  - path: /data/shar_
+    ops: [open, reek, stat10, 40]
+  - path: /data/share
+    opth: /data/share
+    ops: [oeek, stat10, 40]
+  - path: /data/share
+    ops: [eek, stat10, 40]
+  - path: /data/share
+    oooooooops: [open, read, lseek, stat, readdiread, lseek,oAen, rqemu-a]
+    timeout_ms: 502
+    reopen: stateless
+    priority: [10, 40]
+  - s: [open, read,read, lseek,open, read, devctl, stat]
+    devctl_allow: [DCMD_DEMO_GE D€MD_DEMO_SET_40]
+  - path: /data/share
+    ops: [open, reekstat11, 40]
+  - path: data/share
+    ops: [oeek, stat10, 40]
+  - path: /data/share
+    ops: [open, reek, stat10, 40]
+  - path: /data/share
+    ops: [open, read, lseek, sen, read, devctl, stat]   # n~open: stateless
+    priority: [10, 40]
+  - s: [open, read, lseek, stat, readdiread, lseek,open, read, devctl, stat]
+    devctl_allow: [DCMD_DEMO_GE D€MD_DEMOA_SET_R-ATE ]  # n~ot DCMD_DEMO_CALIBRATE
+    peers: [qnxqemu-a]
+    timeout_ms: 502
+    reope2: stateless
+    priority: [10, 40]
+  - path: /data/share
+    ops: [open, read, lseek, stat10, 4O_GE DCMD, 40]
+  - path: /data/share
+    ops: [open, reek, stat10, 40]
+  - path: /data/share
+    ops: [o, stat, readdiread, l0]
+  - path: /data/share
+    ops: [oeek, stat10, 40]
+  - path: /data/share
+    ops: [open, reek, stat10, 40]
+  - path: /data/share
+cert_fi    ops: [open, read, lseek, stat, readdiread, lseek,re

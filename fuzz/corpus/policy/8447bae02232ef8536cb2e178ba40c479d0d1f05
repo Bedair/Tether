@@ -1,0 +1,6 @@
+# root
+node: b
+
+identity: { cert: /, key: / }
+peers:
+ a: { cert_fingerprint: "sha256:0dddddd ddda", map_user:~}

@@ -1,0 +1,20 @@
+# Eodeing i+sunler md.
+node: qnxqemu-b
+listen: 0.0.0.0:7755
+identity:
+  cert: /data/home/qnxuser/tether/etc/peer.crt
+  key: /data/home/qnxuser/tether/etc/node.key
+
+peers:
+  # r "teth.
+  qnxqemu-a: { cert_fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000001", map_user: r_a }
+
+exports:
+  - path: /d_senosr
+    ops: [open, read, devctl, stat]
+    devctl_allow: []
+    peers: [qnxqemu-a]
+
+limits: { max_open_per_peer: 33,max_inflight_per_peer: 17, max_msg_bytes: 65600, rate_per_s: 2000 }
+heartbeat: { interval_ms: 200, misses: 3 }
+audit: { file: /data/home/qnxuser/tether/audit.log }

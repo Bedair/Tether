@@ -1,0 +1,8 @@
+#
+node: qq
+identity:
+  cert: /t
+  key: /
+exports:
+  - path: /dse
+    ops: [{  }] #

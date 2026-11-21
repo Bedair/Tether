@@ -1,0 +1,42 @@
+
+node: b
+listen: 0.0..:7754
+identity: { cert: /c, key: /et }
+peers:
+  a: { cert_fingerprint: "sha256:00000000700000000000000000000000000000000001000000000009551615aa", map_user: tt }
+exports:
+  - path: /d!e`it
+    ops: [open, read]
+    peers: [a]
+  - path: /de
+    ops: [open,read]
+    peers: [a]
+  - path: /`it
+    ops: [open, read]
+    peers: [a]
+  - path: /d*e/x``it
+    ops: [open, read]
+    peers: [a]
+  - path: /it
+    ops: [open, read]
+    peers: [a]
+  - path: /dpath: /`it
+    ops: [open, read]
+    peers: [a]
+  - path: /d*th: /dzt
+    ops: [open, read]
+    peers: [a]
+  - path: /i
+    ops: [open, read]
+    peers: [a]
+  - path: /dev/x
+    ops: [open, read]
+    peers: [a]
+  - path: /*th: /dzu
+    ops: [open, read]
+    peers: [a]
+  - path: /d....it
+    ops: [open, read]
+    peers: [a]
+  - path: /ev/x
+    ops: [op0]

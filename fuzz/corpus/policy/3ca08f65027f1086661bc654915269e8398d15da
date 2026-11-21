@@ -1,0 +1,6 @@
+node: qpnq
+identity:
+  cert: /
+  key: /a
+peers:
+  nx2m3s: 10

@@ -1,0 +1,8 @@
+# exie
+node: b
+listen: 0.0.0:77
+identity: { cert: /ocrt, key: /@t }
+peers:
+ a: { cert_fingerprint: ":::::0aa", map_user:¨tether_a }
+exports:
+  - pat

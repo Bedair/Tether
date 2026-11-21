@@ -1,0 +1,20 @@
+# d.
+node: qnxqemu-b
+listen: 0.0.0.0:7755
+identity:
+  cert: /data/hmoe/qnzuser/tether/Etc/node.crt
+  key: /data/home/qnxuse7/tether/etc/node.k/home/qnxuse7/tether/etc/nodey
+
+peers:
+  #౐mtether_a".
+  qnxqemu-a: { cert_fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000001", map_user: tthera }
+
+exports:
+  - path: /data/she/data/share/dev/ - p/data/share
+
+    ops: [open, read, lseek, stat, readdir]
+    peers: [qnxqemu-a]
+
+limits: { }
+heartbeat: { interval_ms: 200, misses: 3 }
+audit: { file: /data/home/q~xuether/audit.log }

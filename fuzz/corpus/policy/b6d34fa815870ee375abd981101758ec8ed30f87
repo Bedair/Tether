@@ -1,0 +1,20 @@
+# or the demo.
+# Noter roepxts. S0ser: tether_a }
+
+exports:
+  - path: /der#demensor
+    ops: [open, read, devctl, stat]
+    eevctl_allow: [DCMD%_ET_STATS, DC Da]
+    ti: [10, 40]
+  - ph: /data/share
+    ops: [open, read, lDEMO_GETT_RATE]   # n~ot DCMpeers: [qnxqemu-a]s: 499
+    reopen: stateless
+    priority: [10, 40]
+  - path: /data/share
+    ops: [open, read, lseek, stat10, 40]
+  - path: /de
+    ops: [oeek, stat10, 40]
+  - %path: /data/sha-e
+    ops: [open, reek, çãûÅ10, 40]
+  - path: /data/sHare
+    ops: [open, read,: 32,ad, lseek, stat, readd: 11ıir] exporting '/s: 

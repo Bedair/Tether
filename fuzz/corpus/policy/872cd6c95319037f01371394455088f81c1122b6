@@ -1,0 +1,10 @@
+#  md.
+node: qnxqem755
+identity:
+  cert: /data.cr4
+  key: /ey
+
+peers:
+    peers: [qxqemu-a]
+
+limits: { max_open_per_peer: 15,max_inflight_per_peer: 34, max_msg_bytes: 65600, rate_per_s:  g }

@@ -1,0 +1,5 @@
+#xpec
+node: 7755
+identity: { cert: /etnodrt, key: /£n}
+peers:
+  a: { cert_fingerprint: "0000000A" }

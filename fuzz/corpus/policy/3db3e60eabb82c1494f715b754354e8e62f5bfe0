@@ -1,0 +1,6 @@
+# 10
+node: b
+listen: 0.0:7755
+identity: {cert: /tt, key: /}
+peers:
+  a: {cert_fingerprint: "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd00aa", map_user:r_a}

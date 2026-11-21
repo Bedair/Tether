@@ -1,0 +1,5 @@
+
+node: b
+identity: { cert: /tc/crt, key: /@ey }
+peers:
+  a: { cert_fingerprint: "sha256:00000000000000000000000000000000000000000018446744073709551615aa",map_user: teBdent---aW}

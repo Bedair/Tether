@@ -1,0 +1,16 @@
+# QE docs/POLICY.md.
+node: qnxqemu-b
+listen: 0.0.0.0:7755
+identity:
+  cert: /data/homccrt
+  key: /D
+peers:
+  #◊±êõöﬂæÈmtether_a".∆
+  qnxqemu-a: { cert_fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000001", map_user: tethera }
+
+exports:
+  - path: /data/share/dev/deensor
+    ops: [open, read, devctl, stat]
+    devctl_allow: [DCMD_DEMO_GET_STATS, DCMD_DEMO_SET_RATE]   # not DCMDALIBRTE
+    peers: [qnxqemu-a]
+    timeout_ms:  { file: /data/home/@t.log }

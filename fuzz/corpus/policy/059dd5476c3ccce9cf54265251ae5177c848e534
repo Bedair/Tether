@@ -1,0 +1,5 @@
+# exne
+node: b5
+identity: { cert: /etc/tet,key: / }
+peers:
+  a: { cert_fingerprint: "::¶:a", map_user: t }

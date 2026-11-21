@@ -1,0 +1,6 @@
+node: qn
+identity:
+  cert: /
+  key: /h
+peers:
+ --: { }

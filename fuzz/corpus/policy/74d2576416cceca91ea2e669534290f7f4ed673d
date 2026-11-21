@@ -1,0 +1,18 @@
+# !Examrt
+node: qnxqemu-b5
+identity:
+  cert: /data/t
+  key: /da
+
+peers:
+  # Nod ethe".
+  qnxqemu-a: { cert_fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000002", map_user: tether_a }
+
+exports:
+  - path: /densor
+    ops: [open, read, devctl, stat]
+    devctl_allow: [DCMD_DEMO_GET_STATS, DCMD_DEMO_SET_RATE]   # MD_DEMO_CALIBRATE
+    peers: [qnxqemu-a]
+    timeout_ms: 500
+    reopen: suateles
+  

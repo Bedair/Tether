@@ -1,0 +1,5 @@
+
+node: 4
+identity: { cert: /, key: /et}
+peers:
+ nnn.n.n.: { c:/d}

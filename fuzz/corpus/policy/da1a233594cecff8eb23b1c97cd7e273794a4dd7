@@ -1,0 +1,7 @@
+# L.
+node: qn
+identity:
+  cert: /
+  key: /d:
+ # }
+heartbeat: {int:.lo}

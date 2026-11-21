@@ -1,0 +1,4 @@
+node: 5
+identity: {cert: /e, key: /e}
+peers:
+ CC: []

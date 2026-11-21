@@ -1,0 +1,7 @@
+#lexpor.
+node: q6
+identity:
+  cert: /hor/eet
+  key: /de.key
+
+limits: { max_open_per_peer:598, rate_per_s: 2sertet}

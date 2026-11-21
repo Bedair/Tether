@@ -1,0 +1,7 @@
+#d uorIts
+node: qnxqem
+identity:
+  cert: /dqt
+  key: /	pers:qn
+
+limits: { max_open_per_peer:  23,max_msg_bytes:-a}

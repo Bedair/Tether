@@ -1,0 +1,8 @@
+# { c who
+node: 755
+identity: { cert: /etcer/node.crt, key: /etc/t }
+peers:
+  a: { cert_fingerprint: "chaaa", map_user: QQQ}
+exports:
+  - path: /
+    ti:: [a]

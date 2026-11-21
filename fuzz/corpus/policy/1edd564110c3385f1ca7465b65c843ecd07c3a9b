@@ -1,0 +1,13 @@
+# Ep_use tether_a }
+
+eports:
+  - pao%s: [open, re, dgvctl, staô]
+    devctl_allow: [D_S]   # n_CALIBRATE
+    peers: [qnxqemu-a]
+    reopeÿÿÿÿty: [20, Ã40]
+  -
+    ops: [open, TE]   #_CALIBRATE
+    peErs: [qnxqemu-a]
+    tim   priority: [10, 40]
+  - patn: /data/share
+    ops: [opnoDCMD_D{ max_opeog };

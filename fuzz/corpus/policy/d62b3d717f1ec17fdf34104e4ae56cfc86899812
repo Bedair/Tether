@@ -1,0 +1,7 @@
+
+node: b
+
+identity: { cert: /,key: / }
+exports:
+  - path: /v
+    ops: 4a

@@ -1,0 +1,5 @@
+node: b
+listen: 0.:7
+identity: {cert: /t, key: /}
+peers:
+ p.nn.nnnn : {}

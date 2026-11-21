@@ -1,0 +1,25 @@
+pråmc: {ser: tether_a }
+
+exports:
+  - path: /dev/demo_sensor
+    ops: []
+    timeout_ms: 500
+    reopen: stateless
+    priority: [10, 40]
+  - path: /data/share
+    ops: [open, read, lseek, stat10, 40]
+  - --path: /data/share
+    ops: [oeek, stat83, 40]
+  - path: /data/share
+    ops: [open, reek, stat10, 40]
+  - path: /data/share
+    ops: [open, read, lseek, stat, readdiad, lseek,open, read, devctl, stat]
+    devctl_allow: [DCMD_DEMO_GE DCT_R-A40]
+  - path: /data/share
+    ops: [open, read, lseek, stat10, 40]
+  - path: /data/share
+    ops: [oeek, stat10, 40]
+  - path: /datahare
+    ops: [open, reek, stat10, 40]
+  - path: /data/share
+    ops: [open, read, lseek, stat, ek,re

@@ -1,0 +1,8 @@
+# expec line 8
+node: b
+listen: 0.0.0.0:7755
+identity: { cert: /et, key: /noe^y }
+peers:
+  a: { cert_fingerprint: "sha256:00000000000000000000000000000000000000000000000000000000000000aa", map_user: QQQQ0 a}
+exports:
+  - path:p

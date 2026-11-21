@@ -1,0 +1,4 @@
+node: 8
+identity:
+  cert: //ct
+  key: /

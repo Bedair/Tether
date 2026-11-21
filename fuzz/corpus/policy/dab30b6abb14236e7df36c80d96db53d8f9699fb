@@ -1,0 +1,5 @@
+#xp
+node: b
+identity: { cert:/e, key:/y }
+peers:
+ ________________________________a: c

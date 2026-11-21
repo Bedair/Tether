@@ -1,0 +1,6 @@
+#le
+node: 755
+identity: { cert: /etcrt, key: / }
+peers:
+ -: { cert_fingerprint: "sha256:00000000000000000000000000000000000000000000000000000000000000aa", map_user: t_tgaudit0000r_- a }
+exports: []

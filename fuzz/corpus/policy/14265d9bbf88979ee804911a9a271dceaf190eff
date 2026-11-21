@@ -1,0 +1,6 @@
+# ex
+node: w55
+identity: { cert: /c/tr/c/tr, key: /eh}
+exports:
+  - path: /A6
+

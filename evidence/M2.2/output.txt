@@ -1,0 +1,17 @@
+fuzz_proto exit 0
+Done 1023759832 runs in 1801 second(s)
+stat::number_of_executed_units: 1023759832
+stat::average_exec_per_sec:     568439
+stat::new_units_added:          1199
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              500
+corpus fuzz/corpus/proto now 236 files
+fuzz_policy exit 0
+Done 30014073 runs in 1801 second(s)
+stat::number_of_executed_units: 30014073
+stat::average_exec_per_sec:     16665
+stat::new_units_added:          16170
+stat::slowest_unit_time_sec:    0
+stat::peak_rss_mb:              129
+corpus fuzz/corpus/policy now 661 files
+campaign exit proto=0 policy=0

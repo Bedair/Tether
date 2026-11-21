@@ -1,0 +1,9 @@
+node: qna
+identity:
+  cert: /d/dcr°
+  key: /da/noey
+peers:
+  qnxq:
+    address: 3:7755
+    cert_fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000001"
+  0_ms: 20

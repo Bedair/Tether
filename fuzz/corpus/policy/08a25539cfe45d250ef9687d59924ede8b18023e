@@ -1,0 +1,7 @@
+#i
+node: qn
+identity:
+  cert: /d
+  key: /dau
+peers:
+  pu-b222: ‘2000

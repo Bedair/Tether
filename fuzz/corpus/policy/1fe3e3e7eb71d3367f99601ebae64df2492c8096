@@ -1,0 +1,6 @@
+#
+node: q55
+identity:
+  cert: /p1
+  key: /
+heartbeat: c i

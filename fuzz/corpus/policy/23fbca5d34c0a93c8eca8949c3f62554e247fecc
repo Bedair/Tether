@@ -1,0 +1,5 @@
+# t
+node: 55
+identity: { cert: /etcv, key: /et}
+peers:
+  a: { cert_fingerprint: "sha256:00dddddddddddddddddddddddddddddd00000aa", map_user: ro~}

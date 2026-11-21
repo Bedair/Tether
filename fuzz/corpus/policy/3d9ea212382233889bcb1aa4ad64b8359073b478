@@ -1,0 +1,6 @@
+# ExC
+node: n
+identity:
+  cert: /rt
+  key: /
+heartbeat: {}

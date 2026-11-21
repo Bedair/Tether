@@ -1,0 +1,5 @@
+# 8
+node: b
+identity: { cert: /r, key:/e }
+exports:
+  -  peers: [a]

@@ -1,0 +1,10 @@
+# Q;etd.
+node: q755
+identity:
+  cert: /dde.
+  key: /an
+
+exports:
+  - path: /dr
+    ops: [open,stat]
+    devctl_allow:  {}

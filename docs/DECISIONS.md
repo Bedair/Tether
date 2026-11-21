@@ -154,3 +154,10 @@ Format: date, decision, reason, alternatives considered.
   until DONE or 2026-12-14 12:00 Berlin; it stops on three consecutive real failures (non-zero exit that is
   not a limit and leaves no repository progress). The reviewer runs on Sonnet with fewer turns to save usage;
   the worker keeps the default model. Reason: on 2026-11-20 the run stopped after three limit errors in 30 min.
+- 2026-11-21: **Policy fuzz finding (M2.2, input bf9122ba).** `ops: [.., devctl]` with `devctl_allow: []` was
+  accepted: the validator only checked that the key was present. At run time nothing would have passed (the
+  allowlist check denies every command), so it was not a hole, but it broke the validator's own rule and
+  would silently confuse an operator. Fix: an empty `devctl_allow` list is an error with a fix hint. The
+  input is kept as `fuzz/corpus/policy/regress-empty-devctl-allow-bf9122ba` (replayed by `make verify-host`),
+  as the unit case `test_regress_empty_devctl_allow` and as fixture `29_empty_devctl_allow.yaml`.
+  `scripts/fuzz_campaign.sh` now defaults to 1800 s for both fuzzers (the policy fuzzer had 600 s).

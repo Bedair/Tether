@@ -1,0 +1,17 @@
+# QE# Ne d.
+node: qnxq755
+identity:
+  cert: /eode.crt
+  key: /`ata/hnxuser/tode.key
+
+peers:
+  #‡±êõöseether_a".
+  qnxqemu-a: { cert_fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000001", map_user: tethera }
+
+exports:
+  - path: /dev/d
+    ops: [open,devctl, stat]
+    devctl_allow: [DCMD_DEMO_GET_STATS, DCMD_DEMO_SET_RATE]   # not BRATE
+    peers: [qnxqemu-a]
+    timeout_ms: 134
+    reopen:  { file: /h.log }

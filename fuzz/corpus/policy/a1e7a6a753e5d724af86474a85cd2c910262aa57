@@ -1,0 +1,8 @@
+
+node: b
+listen: .00:77
+identity: { cert: /e, key: /y }
+peers:
+  a:
+    cert_fingerprint: #00
+     e: th

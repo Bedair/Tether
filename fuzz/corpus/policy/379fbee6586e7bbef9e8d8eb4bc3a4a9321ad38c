@@ -1,0 +1,6 @@
+# exerˆ
+node: b
+listen: 0.0.0:7755
+identity: { cert: /tc, key: /etc/e}
+peers:
+  a: { cert_fingerprint: "s"}

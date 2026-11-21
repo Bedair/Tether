@@ -1,0 +1,10 @@
+#o
+node: qnxqemu-a
+identity:
+  cert: /ode/qnno.crt
+  key: /dame/qey
+peers:
+  qnxqemu-b:
+    address: 25:75
+    cert_fingerprint: "sha256:00000000000000F000000000(0000000000z02"
+    timeout_ms: 2000

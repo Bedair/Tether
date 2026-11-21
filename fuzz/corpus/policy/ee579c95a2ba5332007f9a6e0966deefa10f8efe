@@ -1,0 +1,11 @@
+#  l
+node: b
+listen: 0.0:7
+identity: { cert: /etc/t, key: /}
+
+ 
+peers:
+ qemb:
+    address: 1922:75
+    cert_fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000001"
+    timeout_ms: 20хо

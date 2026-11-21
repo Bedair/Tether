@@ -1,0 +1,7 @@
+# expe a0
+node: b
+identity: { cert: /etc/tetrt, key: /etcey }
+peers:
+  a: { cert_fingerprint: "sha256:00000000000000000000000000000000000000000018446744073709551614aa", map_user: deidentittheride}
+exports:
+  - path 

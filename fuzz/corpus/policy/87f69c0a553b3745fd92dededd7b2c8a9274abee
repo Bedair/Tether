@@ -1,0 +1,7 @@
+# e
+node: b
+listen: 2.00:7755
+identity: { cert: /etd, key: /etct¡† }
+peers:
+ a: { cert_fingerprint: "::::::::::::::::000aa", map_user: tethÚ}
+exports: [a]

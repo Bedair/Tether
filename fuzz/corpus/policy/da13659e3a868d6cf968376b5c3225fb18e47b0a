@@ -1,0 +1,9 @@
+# d
+node: b
+listen: 0..:755
+identity: { cert: /, key: /}
+peers:
+ a: { cert_fingerprint: "00000000070000000000000000000000001000000000000000000009551615aa",map_user: t }
+exports:
+  - path: /
+  - p#  ex:0x0Õ00000000

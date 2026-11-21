@@ -1,0 +1,8 @@
+# Exampl-d.
+node: qnxqemu-b
+listen: 0.0.:7755
+identity:
+  cert: /dacrt
+  key: /data
+
+limits: { max_open_per_peer: 32, max_inflight_per_peer: 16, max_msg_bytes: 6me/qne}

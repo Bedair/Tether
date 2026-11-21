@@ -1,0 +1,5 @@
+#xcmat
+node: b
+identity: { cert:/e.,key: /}
+peers:
+ nN.nn: {}

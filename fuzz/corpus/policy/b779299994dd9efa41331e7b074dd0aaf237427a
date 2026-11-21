@@ -1,0 +1,7 @@
+
+node: b75
+identity: { cert: /e, key: /_ }
+exports:
+  - path: /dx
+    ops: [open]
+    peers: /n

@@ -1,0 +1,8 @@
+# Es.
+node: qn
+identity:
+  cert: /dat
+  key: /da
+
+limits: { max_open_per_peer: 17, max_msg_bytes: 165600, rate_per_s: 0 }
+heartbeat: {  }

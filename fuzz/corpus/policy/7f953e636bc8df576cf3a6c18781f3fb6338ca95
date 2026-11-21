@@ -1,0 +1,10 @@
+# expectiori
+node: b
+identity: { cert: /rt, key: /ether/node.key }
+peers:
+  a: { cert_fingerprint: "sha256:00000000000000000000000000000000000000000018446744073709551615aa", map_user:herMa }
+exports:
+  - path: /dev/x
+    ops: [open]
+    priority: [50+ 10]
+    peers: [a]

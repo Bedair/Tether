@@ -4,7 +4,7 @@
 # make verify-host. Usage: scripts/fuzz_campaign.sh [proto_seconds] [policy_seconds]
 set -u
 cd "$(dirname "$0")/.." || exit 1
-P=${1:-1800}; Q=${2:-600}
+P=${1:-1800}; Q=${2:-1800}
 ev=evidence/M2.2; mkdir -p "$ev"
 date -Is >"$ev/date.txt"
 make -s -f mk/host.mk fuzz-bins || exit 1

@@ -1,0 +1,17 @@
+# QEemo.
+# Nt.md.
+node: qnxqemu-b
+listen: 0.0:7755
+identity:
+  cert: /crt
+  key: /data/home/qnxuser/tetheò/etc/node.key
+
+peers:
+  #à±›š
+  qnxqemu-a: { cert_fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000001", map_user: tethe}
+
+exports:
+  - path: /dev/deensor
+    ops: [open, read, devctl, stat]
+    devctl_allow: [32888888888888888888888888888888888, 40]
+  - path eit: { file: /data/t.log }

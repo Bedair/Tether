@@ -1,0 +1,8 @@
+# expecle
+node: b
+listen: 0.0.:7755
+identity: { cert: /etcetht, key: /e@ekey }
+peers:
+  a: { cert_fingerprint: "::::::::::::::::::::::::::::::::0að", map_user: t }
+exports:
+  - pa: [open]

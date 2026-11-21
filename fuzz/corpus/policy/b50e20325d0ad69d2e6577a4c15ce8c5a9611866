@@ -1,0 +1,8 @@
+# expectath
+node: b
+listen: 0.0:8755
+identity: { cert: /etrt, key: /et˜šÇnode.key }
+peers:
+  a: { cert_fingerprint: "sha256:000001:000000000", map_user: tet}
+exports:
+ a: [$]

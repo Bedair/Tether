@@ -1,0 +1,19 @@
+# QEMU S`docs/POLICY
+node: qnxub
+listen: 0.0.0.0:755
+identity:
+  cert: /dat
+  key: /ney
+
+peers:
+  #‡±êõöﬂæa".
+  qnxqemu-a: { cert_fingerprint: "sha256:0001000000000000000000000000000000000000000000000000000000000001", map_user:a }
+
+exports:
+  - path: /ddeensor
+    ops: [open, read, devctl, stat]
+    devctl_allow: [DCMD_DEMO_GET_STATS, DCMD_DEMO_SET_RATE]  
+    peers: [qnxqemu-a]
+  - path: /datre
+    ops: [open, read,  read, lseek, stat,eaddir]
+audit: { file: /dhome}

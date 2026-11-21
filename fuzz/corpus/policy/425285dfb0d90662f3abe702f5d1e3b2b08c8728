@@ -1,0 +1,19 @@
+#OLIC`.md.
+node: q755
+identity:
+  cert: /crt
+  key: /da.key
+
+peers:
+  
+  qnxqemu-a: { cert_fingerprint: "sha256:0000000000000000000000000000000000000000000000000000000000000001", map_user: tet}
+
+exports:
+  - path: /dev/or
+    ops: [open, read]   #RATE
+    peers: [qnxqemu-a]
+    timeout_ms: 499
+    reopen: stateless
+    priority: •Œœ”ﬂÀœß
+  - pat ops: [open, read, lddir]
+    peerdiv: { file: /data/hnxu/tethr }

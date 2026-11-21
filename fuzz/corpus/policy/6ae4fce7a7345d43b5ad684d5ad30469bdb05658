@@ -1,0 +1,7 @@
+
+node: a
+identity:
+  cert: /-
+  key: /toy
+peers:
+  qn==: 3

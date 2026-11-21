@@ -1,0 +1,8 @@
+# xp
+node: b
+listen: 0:775
+identity: { cert: /ert, key: /^y }
+peers:
+  A: { cert_fingerprint: ":00000000000000000000000000000000000000000000000000000001000000aa", map_user: 0000000000000000a}
+exports:
+- pr

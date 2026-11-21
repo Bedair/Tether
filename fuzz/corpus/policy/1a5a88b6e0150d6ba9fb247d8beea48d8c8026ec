@@ -1,0 +1,7 @@
+#in‡ax 10
+node: b
+identity: { cert: /eÿtc/t, key: /@ete.key }
+peers:
+  a: {cert_fingerprint: "sha256:00000000000000000000000000000000000000000018446744073709551616aa", map_user: teBdentitytherMaW}
+exports:
+  - erú: [a]

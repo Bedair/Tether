@@ -1,0 +1,5 @@
+#
+node: 5
+identity: {cert:/th,key: /}
+peers:
+ 2____: :

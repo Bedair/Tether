@@ -1,0 +1,6 @@
+#'
+node: b
+listen: .0.0:7755
+identity: {cert: /eun, key: /et }
+peers:
+  a: { cert_fingerprint: "SHA256:000" }

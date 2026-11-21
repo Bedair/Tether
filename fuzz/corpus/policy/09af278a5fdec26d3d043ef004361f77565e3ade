@@ -1,0 +1,7 @@
+# i1 ax 10
+node: b
+identity: { cert: /e+, key: /ee.ke }
+peers:
+  a: { cert_fingerprint: "sha256:00000000000000000000000000000000000000000018446740001558495087aa", map_user: --------therMW}
+exports:
+ ops: []

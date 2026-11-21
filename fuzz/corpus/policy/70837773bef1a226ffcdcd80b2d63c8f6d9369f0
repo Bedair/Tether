@@ -1,0 +1,5 @@
+#
+node: 75
+identity: { cert: /et.c, key: /et}
+exports:
+ s: [a]

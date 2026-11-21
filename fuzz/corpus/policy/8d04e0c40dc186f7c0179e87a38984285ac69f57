@@ -1,0 +1,11 @@
+# expeority:10
+node: b
+listen: 0.0.0.0:7755
+identity: { cert: /etcode.crt, key: /etc }
+peers:
+  a: { cert_fingerprint: "sha256:00000000000000000000000000000000000000000000000000000000000000aa",map_user: tether_a }
+exports:
+  - path: /dev/x
+    ops: [open]
+    priority: [50,ÿÿÿ,ÿÿÿÿ11]
+    peers: [a]

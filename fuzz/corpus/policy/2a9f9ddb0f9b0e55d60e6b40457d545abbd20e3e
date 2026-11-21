@@ -1,0 +1,5 @@
+node: b27
+identity: { cert: /e, key: /ey }
+peers:
+  a: { cert_fingerprint: "sha256:000AAAA00000a", map_user:=h}
+exports: a

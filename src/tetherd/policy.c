@@ -911,6 +911,10 @@ static int v_export(struct yp *y, const struct ynode *e, int idx, struct tether_
             }
             x->devctl[x->ndevctl++] = val;
         }
+        if (x->ndevctl == 0) {
+            return fail(y, dv->line, "%s.devctl_allow: empty list, so no devctl could ever pass. fix: list the allowed commands, "
+                        "e.g. devctl_allow: [DCMD_DEMO_GET_STATS], or remove devctl from ops", where);
+        }
     } else if ((x->ops & POL_OP_DEVCTL) != 0) {
         return fail(y, ops->line, "%s.ops: devctl needs a devctl_allow list (deny by default). fix: add devctl_allow: [<commands>]", where);
     }

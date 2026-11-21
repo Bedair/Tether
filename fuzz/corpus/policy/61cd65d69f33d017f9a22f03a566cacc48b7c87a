@@ -1,0 +1,9 @@
+#le peEMU demmd
+node: q756
+identity:
+  cert: /dt
+  key: /data
+exports:
+  - path: /dev/deenor
+    ops: [open, read, devctl, stat]
+    devctl_allow: : 0

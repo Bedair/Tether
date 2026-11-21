@@ -143,10 +143,25 @@ static void test_invalid_fixtures(void)
     CHECK(count >= 20);
 }
 
+/* Regression, M2.2 fuzz finding bf9122ba (2026-11-20): 'devctl' in ops with an empty 'devctl_allow: []'
+ * was accepted, because only the presence of the key was checked. Deny by default needs at least one
+ * listed command, so the policy must be refused with an actionable message. */
+static void test_regress_empty_devctl_allow(void)
+{
+    CHECK_EQ(pol_load_file("fuzz/corpus/policy/regress-empty-devctl-allow-bf9122ba", &pol, err, sizeof(err)), -1);
+    CHECK(strstr(err, "devctl_allow: empty list") != NULL && strstr(err, "fix:") != NULL);
+    const char *flow = "node: n\nlisten: 0.0.0.0:1\nidentity: { cert: /c, key: /k }\n"
+                       "peers:\n  p: { cert_fingerprint: \"sha256:000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f\", map_user: u }\n"
+                       "exports:\n  - path: /dev/x\n    ops: [open, devctl]\n    devctl_allow: []\n    peers: [p]\n";
+    CHECK_EQ(parse_str(flow), -1);
+    CHECK(strstr(err, "t.yaml:9:") != NULL && strstr(err, "devctl_allow: empty list") != NULL);
+}
+
 int main(void)
 {
     test_examples();
     test_syntax();
     test_invalid_fixtures();
+    test_regress_empty_devctl_allow();
     return unit_done("test_policy");
 }

@@ -1,0 +1,5 @@
+#ooe
+node: 7755
+identity: { cert: /.crt, key: /tb/ty }
+peers:
+ a: { cert_fingerprint: "00000000000000000000000000000000000000000006873995514006732801aa", map_user: root~}

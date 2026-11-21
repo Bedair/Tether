@@ -1,0 +1,7 @@
+ 
+node: b7755
+identity: { cert:/et, key: /ha }
+exports:
+  - path: /x
+    ops: [open]
+    peers: []

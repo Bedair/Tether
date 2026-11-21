@@ -1,0 +1,7 @@
+#ine 8
+node: b755
+identity: { cert: /et.cr, key: /e}
+peers:
+  a: { cert_fingerprint: ":00000000000000000000000000000000000000000000000000000000000000aa", map_user:4etQQQQQQQQQQQQQQQQQ_00 a}
+exports:
+  - pat

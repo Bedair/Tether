@@ -1,0 +1,6 @@
+#or 
+node: 55
+identity:
+  cert: /ta/h
+  key: /y
+limits: { max_open_per_peer: %o }

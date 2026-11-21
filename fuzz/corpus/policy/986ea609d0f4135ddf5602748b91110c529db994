@@ -1,0 +1,9 @@
+# pa
+node: 755
+identity:
+  cert: /t
+  key: /day
+
+peers:
+ ear: {}
+audit: {f:t.}

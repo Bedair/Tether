@@ -1,0 +1,6 @@
+#ÿ
+node: b
+
+identity: {cert: /e	#r, key: /}
+peers:
+ a4---cs: [a]

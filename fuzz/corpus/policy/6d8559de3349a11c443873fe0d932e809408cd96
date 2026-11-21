@@ -1,0 +1,5 @@
+
+node: 55
+identity: { cert:/, key: /}
+peers:
+ a: {cert_fingerprint: "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF"}

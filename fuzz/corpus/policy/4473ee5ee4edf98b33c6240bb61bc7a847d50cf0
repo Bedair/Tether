@@ -1,0 +1,7 @@
+# Eg su.
+node: q
+listen: 0..0:755
+identity:
+  cert: /da
+  key: /d
+limits: {a_: O5He/q}

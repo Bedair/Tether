@@ -1,0 +1,5 @@
+#ot
+node: b3
+identity: {cert: /, key: /et.ke}
+peers:
+  a: { cert_fingerprint:"sha256:0ddddd0a", map_user: ro~}

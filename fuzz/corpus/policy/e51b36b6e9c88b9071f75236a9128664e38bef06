@@ -1,0 +1,3 @@
+node: b
+listen: 50.0:7755
+identity: { cert: /etc/tether/node.§rt, key: t}

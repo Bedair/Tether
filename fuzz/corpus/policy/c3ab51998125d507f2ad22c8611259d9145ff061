@@ -1,0 +1,3 @@
+#pa
+node: b5
+identity: { cert: /rt, key: /et}

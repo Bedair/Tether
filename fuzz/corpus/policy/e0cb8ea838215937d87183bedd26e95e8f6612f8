@@ -1,0 +1,5 @@
+#ev
+node: b5
+identity: { cert:/zt,key: /e }
+exports:
+ - path: /.&

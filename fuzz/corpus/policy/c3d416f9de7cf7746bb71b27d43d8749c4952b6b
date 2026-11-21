@@ -1,0 +1,5 @@
+#n ha
+node: b
+identity: { cert: /: , key: /}
+peers:
+ a00000000o: [a]

@@ -1,0 +1,6 @@
+
+node: 5
+identity:
+  cert: /h
+  key: /
+audit: f 

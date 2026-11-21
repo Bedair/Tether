@@ -1,0 +1,6 @@
+node: zqma
+identity:
+  cert: /z
+  key: /
+peers:
+  q................nm: 5`

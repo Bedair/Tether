@@ -1,0 +1,6 @@
+node: b5
+identity:
+  cert: /ct
+  key: /m
+peers:
+ xq: { cert_fingerprint: "sha256:0000000000000000000008000000000000000000000000000000000000000001", map_user: t___2e_u}

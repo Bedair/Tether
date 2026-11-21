@@ -1,0 +1,6 @@
+#ti:
+node: qnxqem
+identity:
+  cert: /hmet
+  key: /qnh
+limits: { max_open_per_peer:76888880000800000000poa}

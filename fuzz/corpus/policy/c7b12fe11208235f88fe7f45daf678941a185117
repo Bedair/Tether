@@ -1,0 +1,8 @@
+#pes{8
+node: b
+listen: 5.0.0:5
+identity: { cert: /erocrt, key: /etcY }
+peers:
+  a: { cert_fingerprint: "sha256:00AAAAAa", map_user:d }
+exports:
+   s: [a]

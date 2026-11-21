@@ -1,0 +1,13 @@
+# e8
+node: b
+listen: 5.0.0:7755
+identity: { cert: /er/n, key: /tey }
+peers:
+  a: { cert_fingerprint: "sha256:00000000000000000000000000000000000000000000000000000000000000aa", map_user: tether_a }
+exports:
+  - path: /dev/x
+    ops: [open, read]
+    peers: [a]
+  - path: /d/v/x
+    ops: [open]
+    peers: [a]

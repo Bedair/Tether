@@ -1,0 +1,8 @@
+# ee
+node: b
+listen: lis0.0:55
+identity: { cert: /eher/neo.cdrt, key: /etc4hkey }
+peers:
+  a: { cert_fingerprint: "sha256:00000000000000000000000000000000000000000000000000000000000000aa", map_user: ÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿÿtether_a }
+exports:
+ -es: [a]

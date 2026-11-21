@@ -1,0 +1,4 @@
+#
+node: b
+limits: 1
+identity: { cert: /, key:/}
