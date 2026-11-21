@@ -1,33 +1,42 @@
-# Morning report (2026-11-20 session, M0 only)
+# Morning report (2026-11-21 session: review and repair only, no new tasks)
 
-## Done and verified on QNX 8.0 (QEMU, qcc 12.2.0)
-- Setup evidence recreated from real checks: `evidence/00-smoke/`, `docs/VERSIONS.md`.
-- M0.1 abilities: `evidence/M0.1/` (target sudo or `on -A nonroot,allow,pathspace`; no rebuild).
-- M0.2 loopback proxy `/net/local`, 17/17: `evidence/M0.2/`.
-- M0.3 unblock (TimerTimeout, signals, client death, no leaks), 10/10: `evidence/M0.3/`.
-- M0.4 second node B (`scripts/qemu_b.sh`): `evidence/M0.4/`.
-- M0.5 remote `/net/b` over TCP, link cut, exporter kill, RTT, 15/15: `evidence/M0.5/`.
-- M0.6 TLS 1.3 mutual auth, pinned fingerprints, SDK OpenSSL, 5/5: `evidence/M0.6/`.
-- M0.7 exporter worker drops to mapped uid, 9/9: `evidence/M0.7/`.
-- M0.8 `docs/M0_RESULT.md`: **GO**.
+## Done and verified this session
+- **Policy fuzz crash fixed** (input `bf9122ba` from `wip/2026-11-20`). Root cause: the validator accepted
+  `ops: [.., devctl]` with `devctl_allow: []`, because it only checked that the key was there. It was not a
+  security hole (run time would deny every devctl), but it broke the validator's own deny-by-default rule.
+  Now it is an error with a fix hint (`src/tetherd/policy.c`, devctl_allow parsing).
+  - Reproduced with the gcc+ASan/UBSan replay binary (`build/host/fuzz_policy_replay`: abort, rc 134).
+  - Regression in three places: `fuzz/corpus/policy/regress-empty-devctl-allow-bf9122ba` (replayed by
+    `make verify-host`), unit case `test_regress_empty_devctl_allow` in `tests/unit/test_policy.c`, fixture
+    `tests/policy/invalid/29_empty_devctl_allow.yaml`.
+  - Before the fix: test_policy had 139 checks, 5 failed. After: 139 checks, 0 failed.
+- **M2.2 campaign, 30 min per fuzzer** (`scripts/fuzz_campaign.sh 1800 1800`, 10:48:26 to 11:48:43):
+  proto 1,023,759,832 runs, policy 30,014,073 runs, **0 crashes**. Merged corpus committed (proto 236,
+  policy 661 files). Evidence: `evidence/M2.2/` (host-verified). M2.2 ticked.
+  The campaign script already ran both fuzzers. I raised the policy default from 600 s to 1800 s.
+- Policy parser change re-checked on QNX (qcc build, both nodes): M2.3 31/31, M3.2 21/21, written to
+  `logs/review/` so the committed evidence was not overwritten.
+- `scripts/check_progress_times.sh` OK, `make verify-host` OK (`logs/verify_host_final.log`).
+
+## Plan state
+- Ticked on main: M0.1-M0.8, M1 (5), M2.1, M2.2, M2.3, M3 (5). Each has a PROGRESS line and evidence.
+- M4 and later: not started on main. The partial M4.1/M4.2 work (plus scratch files) stays on
+  `wip/2026-11-20`; reuse it only file by file (`git checkout wip/2026-11-20 -- <path>`).
 
 ## Host-verified only
-- `docs/M0_RESULT.md`, `docs/DECISIONS.md`, `docs/SOURCES.md` updates (documents).
+- M1.1, M1.2, M1.4, M1.5, M2.1, M2.2, M0.8 (documents and host checks, as labelled in PROGRESS.md).
 
 ## Blocked / needs the human
-- Nothing blocked. Please review: target sudo use (approved), node B's public key installed from its
-  console with the documented default login, and the 48 GB image copy in `~/qnx800/images/qemu-b`.
-- Node B needs `scripts/qemu_b.sh start` and `tb 'sudo -n hostname qnxqemu-b'` after a host reboot.
+- Nothing blocked. Not pushed (as instructed); main is 2 commits ahead of origin after this report.
+- Optional: delete `wip/2026-11-20` once M4 is redone. Its old M2.2 evidence is replaced by the new run.
 
-## Measured (QEMU, not representative)
-- open+read+close across nodes p50 4.38 ms / p99 6.58 ms (local direct p50 124 us); 44.1 MiB/s; ping 1.94 ms.
-- Link cut: error at the 2 s deadline; plain TCP recovery took 3.1 s (needs M5 heartbeats + reconnect).
-
-## Next three tasks (M1, not started as instructed)
-1. Repo scaffold: LICENSE (Apache-2.0), NOTICE, Makefile.
-2. `make doctor` with fix hints (SDK, qcc, both VMs, disk).
-3. `make build` / `make verify-qnx` wrapping the spike deploy and evidence scripts.
+## Next three tasks
+1. M4.1 TLS 1.3 mutual auth with pinned fingerprints + `tether keygen` (the partial work is on the wip branch).
+2. M4.2 negative tests (unknown cert, forged name, denied path/devctl, root mapping, oversize, flood).
+3. M4.3 audit log via slog2 and file, `tether audit --tail`.
 
 ## Deadline risks
-- M0 finished 2 days early. Main technical risks for M3: open() on blocking devices (O_NONBLOCK or an open
-  thread) and the portable wire format for stat/dirent (M2, needed for aarch64 in M7).
+- The M1-M3 target (28 Nov) is met. M4-M5 are due 3 Dec. M5 recovery (first request within 1 s after the link
+  returns) is the main technical risk.
+- The policy fuzzer is slow (about 17k exec/s, against 570k for proto). Keep an eye on its coverage
+  growth: 16k new units in 30 min means it is still finding paths.
