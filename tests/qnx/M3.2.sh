@@ -59,9 +59,18 @@ tb "sudo -n grep 'rootonly' /data/tether/audit.log | tail -1" | grep -q 'result=
 echo "== 6. limits"
 ta "python3 tether/tests/tt.py hold-open 70 $NET/data/share/hello.txt" | tee "$SCRATCH/h"
 grep -q 'opened=64 errors=EMFILE:6' "$SCRATCH/h"; check $? "max_open_per_peer 64: the 65th open gets EMFILE"
-ta "python3 tether/tests/tt.py par-open 40 $NET/data/share/fifo" | tee "$SCRATCH/i"
+# A slow device (B's spike_slow holds every read 5 s), not a FIFO: B's pipe manager answers some blocked
+# FIFO opens with EBUSY (a platform observation, tests/qnx/fifo_ebusy.sh), which freed slots early.
+ta "python3 tether/tests/tt.py par-read 40 $NET/dev/spike_slow" | tee "$SCRATCH/i"
 grep -q '^EAGAIN count=8 ' "$SCRATCH/i" && grep -q '^ETIMEDOUT count=32 ' "$SCRATCH/i"
-check $? "max_inflight_per_peer 32: 40 blocked opens -> 32 time out at the deadline, 8 get EAGAIN at once"
+check $? "max_inflight_per_peer 32: 40 held reads on a slow device -> 32 time out at the deadline, 8 get EAGAIN"
+awk '/^EAGAIN/ { sub("max_ms=", "", $4); exit !($4 + 0 < 500) }' "$SCRATCH/i"
+check $? "...and the 8 refused reads get EAGAIN at once (under 500 ms), not at the deadline"
+# B's spike_slow serves one read at a time and cannot take unblock requests while it sleeps, so closing
+# these handles waits seconds in it: B closes on its own thread, the link must stay up meanwhile.
+sleep 1.5
+n=$(ta 'grep -c "link down" /tmp/tetherd.log'); echo "link-down lines on A: $n"
+[ "$n" = 0 ]; check $? "the link stays up while B's slow device holds reads and closes (heartbeats keep flowing)"
 denied 'too many requests in flight'; check $? "...audited"
 sleep 0.5
 r=$(ta "python3 tether/tests/tt.py time-open $NET/data/share/hello.txt"); echo "$r"

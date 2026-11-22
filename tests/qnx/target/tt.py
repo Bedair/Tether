@@ -3,6 +3,8 @@
 """Tether test helper, runs on a QNX node (python3 is on the quick-start image).
   tt.py par-open N PATH [read]  N threads open PATH at once (and read once); prints one line per result
                                 kind: "<ERRNO or ok> count=<n> min_ms=<..> max_ms=<..>"
+  tt.py par-read N PATH         open PATH N times one after the other, then N threads read once each at
+                                the same moment (one held read per request); same output as par-open
   tt.py hold-open N PATH        open PATH N times and keep the fds; prints how many opened and the errors
   tt.py time-open PATH          one open (+read); prints "<result> in <ms> ms"
   tt.py hold-tcp N HOST PORT S  open N TCP connections that never start TLS, hold them S seconds; prints
@@ -46,6 +48,38 @@ def par_open(n, path, do_read):
         t.start()
     for t in ts:
         t.join()
+    report(res)
+
+
+def par_read(n, path):
+    fds = [os.open(path, os.O_RDONLY) for _ in range(n)]
+    res = []
+    lock = threading.Lock()
+    go = threading.Event()
+
+    def worker(fd):
+        go.wait()
+        t0 = time.monotonic()
+        try:
+            os.read(fd, 256)
+            r = "ok"
+        except OSError as e:
+            r = errno.errorcode.get(e.errno, str(e.errno))
+        with lock:
+            res.append((r, (time.monotonic() - t0) * 1000))
+
+    ts = [threading.Thread(target=worker, args=(fd,)) for fd in fds]
+    for t in ts:
+        t.start()
+    go.set()
+    for t in ts:
+        t.join()
+    for fd in fds:
+        os.close(fd)
+    report(res)
+
+
+def report(res):
     kinds = {}
     for r, ms in res:
         kinds.setdefault(r, []).append(ms)
@@ -95,6 +129,8 @@ if __name__ == "__main__":
     cmd = sys.argv[1]
     if cmd == "par-open":
         par_open(int(sys.argv[2]), sys.argv[3], len(sys.argv) > 4)
+    elif cmd == "par-read":
+        par_read(int(sys.argv[2]), sys.argv[3])
     elif cmd == "hold-open":
         hold_open(int(sys.argv[2]), sys.argv[3])
     elif cmd == "time-open":

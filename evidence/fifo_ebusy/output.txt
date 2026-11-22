@@ -1,0 +1,35 @@
+
+$ tests/qnx/fifo_ebusy.sh
+tetherd processes on B: 0
+PASS: no Tether process runs on B during the observation
+== 1. 32 threads block in open() of a fresh FIFO; each is interrupted with SIGUSR2 and at once a
+==    new thread opens the FIFO (interleave), 5 rounds; control: released by a writer
+round=1 mode=interleave
+batch=1 result=Interrupted function call count=32
+batch=2 result=ok count=2
+batch=2 result=Resource busy count=30
+round=2 mode=interleave
+batch=1 result=Interrupted function call count=32
+batch=2 result=still blocked after 3 s count=1
+batch=2 result=Resource busy count=31
+round=3 mode=interleave
+batch=1 result=Interrupted function call count=32
+batch=2 result=Resource busy count=32
+round=4 mode=interleave
+batch=1 result=Interrupted function call count=32
+batch=2 result=ok count=2
+batch=2 result=Resource busy count=30
+round=5 mode=interleave
+batch=1 result=Interrupted function call count=32
+batch=2 result=ok count=1
+batch=2 result=Resource busy count=31
+mode=writer
+batch=1 result=ok count=32
+batch=2 result=ok count=32
+OBSERVED (platform, not a check): EBUSY in 5 of 5 interleave rounds, 154 of 160 new opens; rounds with openers still blocked after 3 s: 1
+PASS: fifo-busy ran all 5 interleave rounds and reported both batches
+PASS: control: when a writer releases the blocked opens, all 64 succeed (no EBUSY)
+fifo-busy processes left on B: 0
+PASS: nothing left running on B
+== result: 0 failure(s)
+[exit 0]

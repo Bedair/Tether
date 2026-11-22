@@ -151,12 +151,5 @@ ta 'rm -f /tmp/policy-w32.yaml /tmp/policy-w32-8s.yaml /tmp/policy-8s.yaml /tmp/
 tb 'rm -f /tmp/policy-b-8s.yaml'
 tether_stop
 
-echo "== 5. why section 1 uses an 8 s deadline: QNX's pipe manager alone, no Tether (observed, not a check)"
-# 32 threads block in open() of a fresh FIFO on B; then each is interrupted with SIGUSR2 and at once a new
-# thread opens the FIFO (interleave: what Tether's deadline plus its request window do), or all are
-# released by a writer. Results per batch; EBUSY in batch 2 is the pipe manager's answer.
-for m in interleave writer; do
-    tb "rm -f /data/share/xf; mkfifo /data/share/xf; echo \"mode=$m\"; tether/tests/fifo-busy /data/share/xf 32 $m; rm -f /data/share/xf"
-done
-tb 'sudo -n pidin -F "%a %N %J %B" | grep -c "fifo-busy"' | sed 's/^/fifo-busy processes left on B: /'
+# Why section 1 uses an 8 s deadline: QNX's pipe manager alone, no Tether, in tests/qnx/fifo_ebusy.sh.
 finish

@@ -331,3 +331,29 @@ Format: date, decision, reason, alternatives considered.
   (2026-11-21 22:53). Now DONE counts only after a PASS review in the same iteration, the worker never creates
   DONE, and a final audit (PLAN "Final audit (before DONE)") runs in fresh auditor sessions first. The release
   MP4 (1.8 MB) is committed; the pre-push gate keeps the 5 MB limit.
+- 2026-11-22: M8.1 codelab: the missing-file command is now `cat /fwd/missing.txt 2>&1` (human decision), and
+  `examples/codelab/step3_client.c` prints elapsed time in whole tenths, cut rather than rounded. Reason: the
+  first re-run after the `2>&1` fix showed `2.1 s` for a 2000 ms deadline that fired about 50 ms late on
+  QEMU; with rounding the shown value depends on scheduling noise. Cut tenths are still exact ("2.0 s" = at
+  least 2.0 and under 2.1 s) and the codelab says so. Alternative rejected: a tolerance in the docs checker,
+  which would weaken the "output exactly as shown" rule for every block.
+- 2026-11-22: M3.2's window check uses B's `/dev/spike_slow` (5 s per read): 40 handles are opened one after
+  the other, then 40 reads start at once (`tt.py par-read`), so each request is one held read and the open
+  path, where the FIFO's `EBUSY` came from, is out of the check. A new check requires the 8 refusals to
+  arrive under 500 ms.
+- 2026-11-22: the exporter no longer calls `close()`/`closedir()` under the session lock or on the link I/O
+  thread; a per-session closer thread does it, and a handle counts toward `max_open_per_peer` until its close
+  returns (so the queue, sized `EXP_MAX_HANDLES` = the policy maximum of 1024, can never overflow). Found by
+  the slow-device check above: `spike_slow` serves one read at a time and cannot take unblock pulses while it
+  sleeps, so A's CLOSE of a handle whose read had timed out blocked B's I/O thread in `close()` for seconds.
+  B stopped answering heartbeats, A declared the link down, and B refused the reconnect while the old
+  session hung on (`pidin` on B: reaper in MUTEX on the I/O thread, I/O thread SEND-blocked on `demo_dev`).
+  This is Qnet's "replies block over the network" lesson inside Tether itself. Alternatives rejected:
+  `TimerTimeout()` around `close()` (QNX does not document whether the connection is detached when the close
+  message times out, so it could leak fds), and closing on the job threads (a CLOSE is not a job and must not
+  use a request slot). Session teardown waits at most 5 s for queued closes, like for jobs.
+- 2026-11-22: the FIFO `EBUSY` observation moved from `tests/qnx/M5.2.sh` §5 into `tests/qnx/fifo_ebusy.sh`
+  (human decision). It runs only on request (`make verify-qnx TESTS=fifo_ebusy`) because it checks QNX, not
+  Tether; its checks cover only the harness and the writer control case, and the `EBUSY` count is printed as
+  "OBSERVED". `tests/tools/fifo_busy.c` now waits at most 3 s for its openers: in one round on B two openers
+  stayed blocked in the pipe manager with a writer open, and the tool hung in `pthread_join()`.

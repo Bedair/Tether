@@ -100,7 +100,17 @@ struct esess {
     pthread_mutex_t  lock;
     pthread_cond_t   cv;
     struct ehandle   h[EXP_MAX_HANDLES];
-    int              nopen;
+    int              nopen;         /* open handles plus released ones whose close() has not returned yet */
+    /* close() and closedir() are messages to the device's server and can block as long as the server
+     * does (a slow or hung device). They run on the closer thread, never on the I/O thread or under the
+     * lock, so heartbeats and other requests keep flowing. A handle counts toward max_open_per_peer until
+     * its close returns, so at most max_open_per_peer (<= EXP_MAX_HANDLES) closes are ever queued. */
+    struct { int fd; DIR *dir; } closeq[EXP_MAX_HANDLES];
+    int              cq_n;
+    int              closer_busy;   /* the closer thread is inside close() or closedir() */
+    int              closer_stop;
+    int              closer_alive;
+    pthread_t        closer;
     struct job       jobs[EXP_MAX_JOBS];
     int              inflight;      /* admitted requests not yet answered: the max_inflight_per_peer limit */
     int              running;       /* job threads not yet finished (reply and audit included): teardown waits */
@@ -184,13 +194,17 @@ static int handle_new(struct esess *s, int fd, const struct pol_export *ex, cons
     return r;
 }
 
-static void handle_release(struct ehandle *h)
+/* Release a handle slot. Caller holds s->lock. The fd and folder are handed to the closer thread, which
+ * decrements nopen when they are closed; a handle with nothing to close is counted off at once. */
+static void handle_release(struct esess *s, struct ehandle *h)
 {
-    if (h->fd >= 0) {
-        (void)close(h->fd);
-    }
-    if (h->dir != NULL) {
-        (void)closedir(h->dir);
+    if (h->fd >= 0 || h->dir != NULL) {
+        s->closeq[s->cq_n].fd = h->fd;
+        s->closeq[s->cq_n].dir = h->dir;
+        s->cq_n++;
+        (void)pthread_cond_broadcast(&s->cv);
+    } else {
+        s->nopen--;
     }
     for (int i = 0; i < h->syn_n; i++) {
         free(h->syn_names[i]);
@@ -609,8 +623,7 @@ static void job_finish(struct job *j, int err, struct tp_reply *r)
     if (j->hid != 0) {
         struct ehandle *eh = &s->h[j->hid - 1];
         if (--eh->busy == 0 && eh->closing) {
-            handle_release(eh);
-            s->nopen--;
+            handle_release(s, eh);
         }
     }
     j->payload = NULL;
@@ -714,8 +727,7 @@ static void close_handle(struct esess *s, const struct tp_hdr *h, uint32_t id)
         } else if (eh->busy > 0) {
             eh->closing = 1;
         } else {
-            handle_release(eh);
-            s->nopen--;
+            handle_release(s, eh);
         }
     }
     (void)pthread_mutex_unlock(&s->lock);
@@ -1009,6 +1021,46 @@ static void on_down(void *arg, int err, const char *why)
 }
 
 /* Serve one authenticated connection until it goes down (worker process, already the mapped user). */
+/* Closer thread: closes released handles outside the lock (see struct esess). Waits are bounded (100 ms
+ * at a time) and it ends when the session asks it to and the queue is empty. */
+static void *closer_main(void *arg)
+{
+    struct esess *s = arg;
+    (void)pthread_mutex_lock(&s->lock);
+    while (!(s->closer_stop && s->cq_n == 0)) {
+        if (s->cq_n == 0) {
+            struct timespec ts;
+            (void)clock_gettime(CLOCK_MONOTONIC, &ts);
+            ts.tv_nsec += 100 * 1000000L;
+            if (ts.tv_nsec >= 1000000000L) {
+                ts.tv_sec++;
+                ts.tv_nsec -= 1000000000L;
+            }
+            (void)pthread_cond_timedwait(&s->cv, &s->lock, &ts);
+            continue;
+        }
+        s->cq_n--;
+        int fd = s->closeq[s->cq_n].fd;
+        DIR *dir = s->closeq[s->cq_n].dir;
+        s->closer_busy = 1;
+        (void)pthread_mutex_unlock(&s->lock);
+        if (fd >= 0) {
+            (void)close(fd);
+        }
+        if (dir != NULL) {
+            (void)closedir(dir);
+        }
+        (void)pthread_mutex_lock(&s->lock);
+        s->closer_busy = 0;
+        s->nopen--;
+        (void)pthread_cond_broadcast(&s->cv);
+    }
+    s->closer_alive = 0;
+    (void)pthread_cond_broadcast(&s->cv);
+    (void)pthread_mutex_unlock(&s->lock);
+    return NULL;
+}
+
 static void serve(const struct tether_policy *pol, int peer, SSL *ssl, int fd)
 {
     struct esess *s = calloc(1, sizeof(*s));
@@ -1037,6 +1089,21 @@ static void serve(const struct tether_policy *pol, int peer, SSL *ssl, int fd)
             io_prio = pol->exports[i].prio_max;
         }
     }
+    /* The closer starts before the link, so no request can release a handle without it. Signals stay
+     * blocked in it: the deadline signal is only for job threads. */
+    sigset_t all, old;
+    (void)sigfillset(&all);
+    (void)pthread_sigmask(SIG_BLOCK, &all, &old);
+    int cr = pthread_create(&s->closer, NULL, closer_main, s);
+    (void)pthread_sigmask(SIG_SETMASK, &old, NULL);
+    if (cr != 0) {
+        tlog(LOG_ERR, "peer %s: cannot start the closer thread: %s", pol->peers[peer].name, strerror(cr));
+        SSL_free(ssl);
+        (void)close(fd);
+        free(s);
+        return;
+    }
+    s->closer_alive = 1;
     struct tlink_cfg cfg = { pol->heartbeat_ms, pol->heartbeat_misses, pol->limits.max_msg_bytes, 4u << 20, io_prio };
     struct tlink_cb cb = { on_frame, on_down, s };
     char err[256];
@@ -1046,6 +1113,11 @@ static void serve(const struct tether_policy *pol, int peer, SSL *ssl, int fd)
     (void)pthread_mutex_unlock(&s->lock);
     if (s->link == NULL) {
         tlog(LOG_ERR, "peer %s: %s", s->peer_name, err);
+        (void)pthread_mutex_lock(&s->lock);
+        s->closer_stop = 1; /* nothing was queued: it ends within one 100 ms wait */
+        (void)pthread_cond_broadcast(&s->cv);
+        (void)pthread_mutex_unlock(&s->lock);
+        (void)pthread_join(s->closer, NULL);
         SSL_free(ssl);
         (void)close(fd);
         free(s);
@@ -1105,16 +1177,32 @@ static void serve(const struct tether_policy *pol, int peer, SSL *ssl, int fd)
     int released = 0;
     for (int i = 0; i < EXP_MAX_HANDLES; i++) {
         if (s->h[i].used) {
-            handle_release(&s->h[i]);
+            handle_release(s, &s->h[i]);
             released++;
         }
     }
+    /* Let the closer finish the queued closes, bounded like the jobs above. */
+    s->closer_stop = 1;
+    (void)pthread_cond_broadcast(&s->cv);
+    give_up = ms_now() + 5000;
+    while (s->closer_alive && ms_now() < give_up) {
+        struct timespec ts;
+        (void)clock_gettime(CLOCK_MONOTONIC, &ts);
+        ts.tv_nsec += 20 * 1000000L;
+        if (ts.tv_nsec >= 1000000000L) {
+            ts.tv_sec++;
+            ts.tv_nsec -= 1000000000L;
+        }
+        (void)pthread_cond_timedwait(&s->cv, &s->lock, &ts);
+    }
     int stuck = s->running;
+    int closing = s->closer_alive ? s->cq_n + s->closer_busy : 0;
     (void)pthread_mutex_unlock(&s->lock);
     tlog(LOG_INFO, "peer %s: session ended: %d handle(s) released, %ld denied, %ld timed out, %ld rate-limited, %ld busy%s",
          s->peer_name, released, s->denied, s->timeouts, s->rate_limited, s->busy,
-         stuck > 0 ? " (some requests still blocked in a device; the process exits anyway)" : "");
-    if (stuck == 0) {
+         stuck > 0 || closing > 0 ? " (some requests or closes still blocked in a device; the process exits anyway)" : "");
+    if (stuck == 0 && closing == 0) {
+        (void)pthread_join(s->closer, NULL);
         tlink_free(s->link);
         free(s);
     }

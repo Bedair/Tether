@@ -5,7 +5,8 @@ Per entry: date, task, what failed, what was tried (at least two approaches), wh
 
 ## 2026-11-21: M5.2, 64 blocking FIFO opens: intermittent EBUSY from B's open() — RESOLVED 2026-11-21
 
-**Resolved.** Cause measured on B without Tether (`tests/tools/fifo_busy.c`, M5.2 §5): QNX's pipe manager
+**Resolved.** Cause measured on B without Tether (`tests/tools/fifo_busy.c`, now in `tests/qnx/fifo_ebusy.sh`,
+`evidence/fifo_ebusy/`, a platform observation, not a Tether check): QNX's pipe manager
 answers FIFO opens that arrive while other blocked opens of the same FIFO are being interrupted with EBUSY;
 the test's writer sometimes arrived after the 2 s deadline. Test fixed (8 s deadline for that section) and
 stale writers released by `scripts/node_setup.sh`; details in docs/DECISIONS.md. Original entry below.
@@ -34,7 +35,15 @@ runs until the cause is found (next idea: `tracelogger` on B during a failing fu
 the pipe manager answers with EBUSY), or (b) change the test to use a slow demo device instead of a FIFO for
 the 64-client window case. Unattended runs keep (a): a check is not loosened without a cause.
 
-## 2026-11-21: M3.2 §6 window check: intermittent EBUSY from B's FIFO open() in one full run — OPEN (not blocking)
+## 2026-11-21: M3.2 §6 window check: intermittent EBUSY from B's FIFO open() in one full run — RESOLVED 2026-11-22
+
+**Resolved** (human decision 2026-11-22, docs/DECISIONS.md). The `EBUSY` is QNX pipe-manager behaviour,
+reproduced on B with no Tether process running (`tests/qnx/fifo_ebusy.sh`, `evidence/fifo_ebusy/`: EBUSY in
+5 of 5 rounds). The window check no longer uses a FIFO: it holds 40 reads on B's slow device
+`/dev/spike_slow` (`tests/qnx/M3.2.sh` §6, `evidence/M3.2/`). That change exposed a real exporter bug (a slow
+device's `close()` blocked B's link I/O thread and the link went down), fixed with a closer thread; M3.2
+now also checks that the link stays up. Original entry below.
+
 
 **What fails.** In the full suite `logs/regress4` (summary in `evidence/M7.3/regress-summary.txt`), M3.2's check
 "40 blocked opens -> 32 time out at the deadline, 8 get EAGAIN at once" saw 10 opens answered `EBUSY` by

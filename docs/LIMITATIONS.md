@@ -27,7 +27,11 @@ not try to be. These limits are deliberate (spec section 11) unless marked other
 - **The exported device's own errors are forwarded unchanged.** For example, when Tether's deadline
   interrupts opens that are blocked on a FIFO, QNX's pipe manager answers other opens of that FIFO that
   arrive at the same moment with `EBUSY`. This happens without Tether too (`tests/tools/fifo_busy.c`,
-  `tests/qnx/M5.2.sh` §5). Tether neither hides nor retries such errors.
+  `tests/qnx/fifo_ebusy.sh`, a platform observation, `evidence/fifo_ebusy/`). Tether neither hides nor
+  retries such errors.
+- **A device that is slow to close keeps its slot.** The exporter closes released handles on a separate
+  thread, so a slow or hung device never stalls the link; until that `close()` returns, the handle still
+  counts toward the peer's `max_open_per_peer` (`tests/qnx/M3.2.sh` §6).
 - **devctl payloads are limited to 16 KB** in each direction; larger requests get `E2BIG`.
 - **No certification claims** (functional safety or security).
 - **Unauthenticated connection floods are bounded, not prevented.** Anyone who can reach the listen port

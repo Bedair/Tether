@@ -1,0 +1,25 @@
+Full suite after the closer-thread fix, 2026-11-22 10:48 (raw: logs/regress5/, not committed)
+Command: make verify-qnx (default EVIDENCE_ROOT; non-affected evidence restored from git afterwards)
+M1.3: 26 passed, 0 failed, exit 0
+M2.3: 33 passed, 0 failed, exit 0
+M3.1: 25 passed, 0 failed, exit 0
+M3.2: 23 passed, 0 failed, exit 0
+M3.3: 7 passed, 0 failed, exit 0
+M3.4: 15 passed, 0 failed, exit 0
+M3.5: 7 passed, 0 failed, exit 0
+M4.1: 16 passed, 0 failed, exit 0
+M4.2: 27 passed, 0 failed, exit 0
+M4.3: 16 passed, 0 failed, exit 0
+M4.4: 6 passed, 0 failed, exit 0
+M5.1: 11 passed, 0 failed, exit 0
+M5.2: 24 passed, 0 failed, exit 0
+M5.3: 4 passed, 0 failed, exit 0
+M5.4: 5 passed, 0 failed, exit 0
+M6.1: 13 passed, 0 failed, exit 0
+M7.1: 14 passed, 0 failed, exit 0
+M7.2: 21 passed, 0 failed, exit 0
+M7.3: 18 passed, 0 failed, exit 0
+M8.1: 4 passed, 0 failed, exit 0
+M8.3: 11 passed, 1 failed, exit 1
+M8.3's one failure: scene 6 prints committed evidence, which this run had just overwritten (e.g. evidence/M5.3/summary.txt);
+after restoring it: make verify-qnx TESTS=M8.3 EVIDENCE_ROOT=logs/m83check -> M8.3: 12 passed, 0 failed, exit 0

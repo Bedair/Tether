@@ -1,0 +1,19 @@
+round=1 mode=interleave
+batch=1 result=Interrupted function call count=32
+batch=2 result=ok count=2
+batch=2 result=Resource busy count=30
+round=2 mode=interleave
+batch=1 result=Interrupted function call count=32
+batch=2 result=still blocked after 3 s count=1
+batch=2 result=Resource busy count=31
+round=3 mode=interleave
+batch=1 result=Interrupted function call count=32
+batch=2 result=Resource busy count=32
+round=4 mode=interleave
+batch=1 result=Interrupted function call count=32
+batch=2 result=ok count=2
+batch=2 result=Resource busy count=30
+round=5 mode=interleave
+batch=1 result=Interrupted function call count=32
+batch=2 result=ok count=1
+batch=2 result=Resource busy count=31

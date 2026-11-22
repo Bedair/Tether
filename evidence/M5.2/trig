@@ -1,1 +1,1 @@
-trigger: sent=32 waiting=32 after 150 ms of polling
+trigger: sent=32 waiting=32 after 250 ms of polling

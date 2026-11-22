@@ -7,7 +7,9 @@
  *   MODE interleave: like signal, but each interrupted thread is followed at once by one new opener
  *        (what Tether's request window does: a freed slot is used by the next waiting request)
  *   MODE writer: release by opening a writer (O_WRONLY), held until the end
- * Prints one line per result (errno name or ok) with a count, for each batch. Exit 0. */
+ * Prints one line per result (errno name or ok) with a count, for each batch. Bounded: an opener still
+ * blocked 3 s after the release is reported as "still blocked" (seen once on B: 2 of 32 stayed blocked in
+ * the pipe manager with a writer open) and the process exits, which ends it. Exit 0. */
 #include <errno.h>
 #include <fcntl.h>
 #include <pthread.h>
@@ -21,6 +23,7 @@
 #define MAXT 128
 static const char *path;
 static int res[2][MAXT];
+static int done[2][MAXT]; /* set with __atomic_store_n by the opener when its open() returned */
 struct arg { int batch; int idx; };
 static pthread_t th[2][MAXT];
 static struct arg args[2][MAXT];
@@ -32,6 +35,7 @@ static void *opener(void *p)
     struct arg *a = p;
     int fd = open(path, O_RDONLY);
     res[a->batch][a->idx] = fd >= 0 ? 0 : errno;
+    __atomic_store_n(&done[a->batch][a->idx], 1, __ATOMIC_RELEASE);
     if (fd >= 0) {
         (void)close(fd);
     }
@@ -47,8 +51,16 @@ static void sleep_ms(long ms)
 static void report(int b, int n)
 {
     int seen[256] = { 0 };
+    int blocked = 0;
     for (int i = 0; i < n; i++) {
-        seen[res[b][i] & 255]++;
+        if (__atomic_load_n(&done[b][i], __ATOMIC_ACQUIRE)) {
+            seen[res[b][i] & 255]++;
+        } else {
+            blocked++;
+        }
+    }
+    if (blocked != 0) {
+        printf("batch=%d result=still blocked after 3 s count=%d\n", b + 1, blocked);
     }
     for (int e = 0; e < 256; e++) {
         if (seen[e] != 0) {
@@ -125,10 +137,18 @@ int main(int argc, char **argv)
             }
         }
     }
-    for (int b = 0; b < 2; b++) {
-        for (int i = 0; i < n; i++) {
-            (void)pthread_join(th[b][i], NULL);
+    /* Wait at most 3 s for every opener; never join a thread that may stay blocked. */
+    for (int t = 0; t < 300; t++) {
+        int left = 0;
+        for (int b = 0; b < 2; b++) {
+            for (int i = 0; i < n; i++) {
+                left += !__atomic_load_n(&done[b][i], __ATOMIC_ACQUIRE);
+            }
         }
+        if (left == 0) {
+            break;
+        }
+        sleep_ms(10);
     }
     if (wfd >= 0) {
         (void)close(wfd);
