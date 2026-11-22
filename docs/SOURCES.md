@@ -6,9 +6,9 @@ Every claim in the README, Devpost text and video needs a source here. Collected
 - QNX 8.0 discontinued networking features (Qnet removed with io-pkt): https://www.qnx.com/developers/docs/relnotes8.0/com.qnx.doc.discontinuation_notice/topic/networking.html
 - QNX 8.0 discontinued general features: https://www.qnx.com/developers/docs/relnotes8.0/com.qnx.doc.discontinuation_notice/topic/general.html
 - Hacker News, QNX staff on the decision ("cons outweighed the pros", secondhand): https://news.ycombinator.com/item?id=46398201
-- Hacker News, user calling Qnet's removal a major loss: https://news.ycombinator.com/item?id=42079460
-- Matteo Golin, Qnet blog post: https://linguini1.github.io/blog/2025/06/03/qnet.html
-- OpenQNX, "QNX 8.0 is free now" ("with QNX8 we have lost QNET"): https://forums.openqnx.com/t/topic/47580
+- (Removed 2026-11-22, AUDIT.1: https://news.ycombinator.com/item?id=42079460 was cited for "a user calling Qnet's removal a major loss"; it is a 2024 licensing thread and no comment in it mentions Qnet.)
+- Matteo Golin, Qnet blog post ("I very much hope they bring it back at some point, since it was an incredibly powerful tool."; read 2026-11-22): https://linguini1.github.io/blog/2025/06/03/qnet.html
+- OpenQNX, "QNX 8.0 is free now" (user ger, 20 Nov 2024: "Now, with QNX8 we have lost QNET, and the ability to share IRQ's within one thread"; "A lot has been lost in recent years - things that made QNX unique."; read 2026-11-22): https://forums.openqnx.com/t/topic/47580
 
 ## Qnet weaknesses
 - QNX Qnet security documentation: https://www.qnx.com/developers/docs/6.6.0.update/com.qnx.doc.neutrino.user_guide/topic/security_Qnet.html

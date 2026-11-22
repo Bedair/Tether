@@ -7,8 +7,8 @@ docs/SOURCES.md, numbers quoted from the named evidence. Category (human's choic
 
 QNX 8.0 removed Qnet with the io-pkt network stack
 ([discontinuation notice](https://www.qnx.com/developers/docs/relnotes8.0/com.qnx.doc.discontinuation_notice/topic/networking.html)).
-With Qnet, programs used another node's resource managers through the normal path space. Users call the loss a major one
-([Hacker News](https://news.ycombinator.com/item?id=42079460)), while robots and vehicles gain more compute boards. Qnet also had documented weaknesses: it trusted the user ID the sender claimed
+With Qnet, programs used another node's resource managers through the normal path space. Users want it back
+([blog](https://linguini1.github.io/blog/2025/06/03/qnet.html)), while robots and vehicles gain more compute boards. Qnet also had documented weaknesses: it trusted the user ID the sender claimed
 ([CVE-2017-3891](https://samvartaka.github.io/exploitation/2017/12/08/qnx-qnet)), discovered nodes by
 broadcast, lived inside the kernel and network stack, and could block forever on a dead node.
 

@@ -14,7 +14,7 @@ it as "QEMU, not representative".
 QNX 8.0 removed Qnet together with the io-pkt network stack
 ([discontinuation notice](https://www.qnx.com/developers/docs/relnotes8.0/com.qnx.doc.discontinuation_notice/topic/networking.html)).
 With Qnet, a program could use another node's resource managers through the normal path space with no code
-changes. QNX lists no replacement, and users call the loss a major one ([sources](docs/SOURCES.md)). QNX did
+changes. QNX lists no replacement, and users miss it: one hopes QNX brings back "an incredibly powerful tool" ([sources](docs/SOURCES.md)). QNX did
 not publish its reasons, but Qnet had documented weaknesses: no authentication beyond a user ID the sender
 claims (CVE-2017-3891), broadcast discovery, coupling to the kernel and network stack, and blocking,
 unbounded failures. Tether keeps the idea and answers each weakness. The answers are in
