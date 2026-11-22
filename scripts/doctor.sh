@@ -78,6 +78,16 @@ for n in a b; do
     if [ "$skew" -le 2 ]; then ok "node $n clock within ${skew} s of the host"; else
         fail "node $n clock is ${skew} s off the host (certificate checks need < 2 s)" "run scripts/nodes_up.sh (it syncs both clocks)"; fi
 done
+# Clock speed: the two nodes' boot-time cycle-counter calibrations sometimes differ by 5 % here (AUDIT.1).
+if [ -s logs/ip_a ] && [ -s logs/ip_b ]; then
+    if out=$(python3 -I scripts/check_clock_rate.py "$(cat logs/ip_a)" "$(cat logs/ip_b)"); then
+        ok "$(echo "$out" | sed -n 's/^clock-rate: OK //p')"
+        echo "$out" | grep 'of real time' | sed 's/^clock-rate: /        /'
+    else
+        fail "$(echo "$out" | sed -n 's/^clock-rate: FAIL //p')" \
+             "run scripts/nodes_up.sh (it reboots a node whose clock is off)"
+    fi
+fi
 
 [ "$rc" = 0 ] && echo "doctor: all checks passed" || echo "doctor: problems found (see FAIL lines)"
 exit "$rc"

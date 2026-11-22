@@ -357,3 +357,30 @@ Format: date, decision, reason, alternatives considered.
   Tether; its checks cover only the harness and the writer control case, and the `EBUSY` count is printed as
   "OBSERVED". `tests/tools/fifo_busy.c` now waits at most 3 s for its openers: in one round on B two openers
   stayed blocked in the pipe manager with a writer open, and the tool hung in `pthread_join()`.
+- 2026-11-22 (AUDIT.1): the README paragraph "Then ... On node A:" had been reflowed in the M7.3 commit, so
+  `scripts/clean_checkout.sh` (which finds the node-A block by a line starting "On node A:") ran no node-A
+  command and the clean-checkout test failed 6 checks on the first cold run. Fixed in the README (the anchor
+  starts its line again), and `make docs-check` now fails when either quickstart anchor has no sh block
+  after it, so a reflow cannot silently skip the block again.
+- 2026-11-22 (AUDIT.1): the README and Devpost claim "users call the loss a major one" cited
+  https://news.ycombinator.com/item?id=42079460. Checked with the HN item and search APIs: it is a 2024
+  licensing story and no comment in it mentions Qnet. Removed; the claim now quotes what a source does say
+  (Matteo Golin: "I very much hope they bring it back at some point, since it was an incredibly powerful
+  tool."), and the OpenQNX quote in docs/SOURCES.md is now verbatim.
+- 2026-11-22 (AUDIT.1): after a cold boot, the deadline checks of M3.1 and M3.3 failed (`ETIMEDOUT` after
+  1910-1960 ms on A for a 2000 ms deadline; the other 19 tests passed, `evidence/AUDIT.1/suite-clock-off/`).
+  Measured cause: QNX's startup measures the TSC frequency at boot (`pidin syspage=qtime`, CPS) and this boot
+  measured 3216.4 MHz on A and 3067.2 MHz on B for the host's 2894.6 MHz TSC, so A's clock ran at 0.900 and
+  B's at 0.944 of real time (measured against the host's CLOCK_MONOTONIC_RAW over 33 s: 0.8998 and 0.9436).
+  B keeps the 2 s budget on its own clock, about 1.91 s on A's. Mechanism: QEMU emulates the timer that QNX
+  calibrates against on the host's CLOCK_MONOTONIC, and on this WSL host that clock is slewed to 0.91-0.94
+  of CLOCK_MONOTONIC_RAW, varying (WSL then steps the wall clock forward by about 2.1 s every 32 s;
+  `evidence/AUDIT.1/host-clock-drift.txt`), so each guest inherits the slew at its boot. Not a Tether defect
+  (real crystals differ by parts per million), and the checks were not loosened. Instead
+  `scripts/check_clock_rate.py` requires the two nodes' CPS to agree within 1 % (what cross-node deadlines
+  depend on); `make doctor` and `make verify-qnx` refuse to go on otherwise, and `scripts/nodes_up.sh`
+  reboots the node further from the host TSC (at most 4 times). The guests' speed against real time is
+  reported, not checked: about 0.90-0.95 here, so QEMU times are guest times a few % slow, which is covered
+  by the existing "QEMU, not representative" label and now stated in docs/BENCHMARKS.md. Alternative
+  rejected: fixing the frequency in the image's startup options (an image rebuild, no longer the unmodified
+  quick-start image every claim is about).

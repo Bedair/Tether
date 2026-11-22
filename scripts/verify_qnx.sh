@@ -31,6 +31,9 @@ for ip in "$TA_IP" "$TB_IP"; do
     ssh $SSH_OPTS "qnxuser@$ip" "sudo -n toybox date -u -s @$(date +%s) >/dev/null" || {
         echo "verify-qnx: cannot set the clock on $ip (needs sudo -n on the target)"; exit 1; }
 done
+# A node whose boot-time clock calibration is off makes every timing check wrong (AUDIT.1).
+python3 -I scripts/check_clock_rate.py "$TA_IP" "$TB_IP" || {
+    echo "verify-qnx: a node's clock does not run at the host's speed. fix: run scripts/nodes_up.sh (it reboots such a node)"; exit 1; }
 
 echo "verify-qnx: building"
 make -s build || { echo "verify-qnx: make build failed"; exit 1; }

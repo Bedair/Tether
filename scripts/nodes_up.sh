@@ -60,6 +60,29 @@ wait_up a qnxqemu ip_a start_a || rc=1
 wait_up b qnxqemu-b ip_b start_b || rc=1
 [ "$rc" = 0 ] || exit 1
 
+# QNX measures the cycle-counter frequency at boot; on this host the measurement is sometimes off by 5 %,
+# and then that node's clock runs slow and every timing is wrong (AUDIT.1, scripts/check_clock_rate.py).
+# Reboot the node furthest from the host's speed, at most RATE_TRIES times.
+RATE_TRIES=${RATE_TRIES:-4}
+for ((try = 1; ; try++)); do
+    out=$(python3 -I scripts/check_clock_rate.py "$(cat logs/ip_a)" "$(cat logs/ip_b)"); r=$?
+    echo "$out" | while IFS= read -r l; do log "$l"; done
+    [ "$r" = 0 ] && break
+    if [ "$r" != 1 ] || [ "$try" -gt "$RATE_TRIES" ]; then log "node clocks still wrong (after $((try - 1)) reboots)"; rc=1; break; fi
+    odd=$(echo "$out" | sed -n 's/.*; reboot \([0-9.]*\) .*/\1/p')
+    [ -z "$odd" ] && odd=$(echo "$out" | sed -n 's/^clock-rate: FAIL \([0-9.]*\):.*/\1/p' | head -1)
+    if [ "$odd" = "$(cat logs/ip_b)" ]; then
+        log "b: rebooting for a correct clock calibration (try $try of $RATE_TRIES)"
+        scripts/qemu_b.sh stop >/dev/null 2>&1; tmux kill-session -t qnxqemu-b 2>/dev/null; sleep 3
+        wait_up b qnxqemu-b ip_b start_b || { rc=1; break; }
+    else
+        log "a: rebooting for a correct clock calibration (try $try of $RATE_TRIES)"
+        tmux kill-session -t qnxqemu 2>/dev/null; sleep 3
+        wait_up a qnxqemu ip_a start_a || { rc=1; break; }
+    fi
+done
+[ "$rc" = 0 ] || exit 1
+
 for n in a b; do
     ip=$(cat "logs/ip_$n")
     # shellcheck disable=SC2086
