@@ -173,7 +173,7 @@ VIDEO comes first (biggest gain). The Final audit's AUDIT.1 and AUDIT.5-7 are re
       after the link returns (10 runs, raw data committed).
 - [x] [QNX] Failure tests: link cut, peer kill, tetherd restart on either side, 64 concurrent clients.
       Then replace the **Pending** parts of rows 2 and 4 in `docs/THREAT_MODEL.md` with links to the tests.
-- [ ] [QNX] M5.3 Priority across nodes, with a measured before/after.
+- [x] [QNX] M5.3 Priority across nodes, with a measured before/after.
 - [x] [QNX] `make bench`: latency percentiles per operation, throughput, failure-detection time; raw data committed.
 
 ## M6 Product polish

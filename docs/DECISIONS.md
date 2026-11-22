@@ -512,3 +512,16 @@ Format: date, decision, reason, alternatives considered.
   a short read before its end; reads over 64 KiB keep the existing 64 KiB cap. `tetherd -R` turns it off
   (the before/after runs use the same binary). Alternatives: splitting one large read into parallel
   requests (no gain for the common 4-64 KiB reads), a protocol version bump (nothing released yet).
+- 2026-11-22 ([REVIEW] M5.3): the failing "before" check was not noise around one value but a bimodal load.
+  The two CPU hogs on B (20 ms busy / 5 ms idle, one per CPU) started with a random relative phase: when
+  their idle windows overlapped, priority-10 work on B waited for the common 5 ms window (p50 about 19-20 ms);
+  when they did not, one CPU was free 10 ms of every 25 (p50 about 7 ms). Measured: with a median of 3
+  rounds alone, 2 of 3 runs still failed (rounds of 7.0-7.5 ms and 18.5-20.2 ms in the same run,
+  `logs/m53rep1-3`, not committed). Fix: `hog.py ... aligned` starts every cycle at a multiple of the period
+  on B's monotonic clock, so both CPUs are idle in the same window; M5.3 also measures each loaded mode in 3
+  rounds and checks the median p50. Thresholds unchanged (2x). After the fix 4 of 4 runs passed with every
+  round of the no-propagation mode at 19.2-19.5 ms and the propagation mode at 4.4-4.9 ms
+  (`evidence/M5.3/`). Alternative rejected: lowering the margin, which would hide the phase dependence.
+  Consequence for the committed AUDIT.2 data (unaligned hogs): its priority-30 results are inside the
+  aligned values, but its priority-10-with-propagation median (12944 us, spread 9788-20090) depends on the
+  hogs' phase; `tests/qnx/AUDIT.2.sh` was left unchanged (Final audit section, audit sessions only).

@@ -70,7 +70,7 @@ Heartbeat 200 ms, down after 3 missed. The cut drops every packet from B on A wi
 | down verdict after the cut (ms) | 518.2 | 571.1 | 581.0 | 700 |
 | first successful request after the link returns (ms) | 254.6 | 305.1 | 316.3 | 1000 |
 
-Priority under load (M5.3) is measured separately: `evidence/M5.3/` (one run) and `evidence/AUDIT.2/` (5 alternated runs per mode: median and spread in `stats.txt`).
+Priority under load (M5.3) is measured separately: `evidence/M5.3/` (3 rounds per mode with aligned load, checks on the median) and `evidence/AUDIT.2/` (5 alternated runs per mode: median and spread in `stats.txt`).
 
 ## Audit re-run (AUDIT.1, 2026-11-22)
 
