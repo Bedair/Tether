@@ -59,5 +59,7 @@ fi
 if [ -f docs/DEMO_SCRIPT.md ]; then
     python3 -I scripts/check_demo_script.py || fail=1
 fi
+# README.md use case (M9.3): the quoted policies are exactly config/usecase/*.yaml (checked by check-policy).
+python3 -I scripts/check_usecase.py || fail=1
 [ "$fail" = 0 ] && echo "docs-check: OK"
 exit "$fail"

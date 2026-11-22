@@ -33,6 +33,15 @@ not try to be. These limits are deliberate (spec section 11) unless marked other
   thread, so a slow or hung device never stalls the link; until that `close()` returns, the handle still
   counts toward the peer's `max_open_per_peer` (`tests/qnx/M3.2.sh` §6).
 - **devctl payloads are limited to 16 KB** in each direction; larger requests get `E2BIG`.
+- **A read returns at most 64 KiB.** A larger `read()` on a `/net` path returns 64 KiB (a short read);
+  programs that loop until they have all the bytes (`cat`, `cp`, `dd`, stdio) are unaffected
+  (`tests/qnx/M9.2.sh` §1).
+- **Read-ahead keeps up to 256 KiB per handle of a regular file** (M9.2). Only regular files opened
+  read-only are read ahead; devices, FIFOs and other servers never are (the exporter refuses it), so no
+  device data is ever taken early (`tests/qnx/M9.2.sh` §3). The kept chunks are a snapshot: if another
+  process on B rewrites bytes that A has already read ahead, A can read the older bytes for those chunks
+  (appending is seen: §4). For such files, start A's `tetherd` with `-R` (no read-ahead), which also gives
+  the old plain-read behaviour.
 - **No certification claims** (functional safety or security).
 - **Unauthenticated connection floods are bounded, not prevented.** Anyone who can reach the listen port
   can hold the 8 handshake slots (each for at most 5 s), which delays a *new* connection from a real peer

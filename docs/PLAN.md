@@ -87,13 +87,13 @@ VIDEO comes first (biggest gain). The Final audit's AUDIT.1 and AUDIT.5-7 are re
       (demo-sensor devctls, stat, readdir) and record `uname -a` from the aarch64 node. Keep the disk check in
       mind. If it is not possible, record exactly why (command, error) in BLOCKERS.md, log it in DECISIONS.md
       and skip the task (mark it `[-]` with the reason).
-- [ ] [QNX] M9.2 Throughput: pipeline reads (several requests in flight per handle) and measure before/after with
+- [x] [QNX] M9.2 Throughput: pipeline reads (several requests in flight per handle) and measure before/after with
       `make bench` from real runs (at least 5 runs each, raw data committed, median and spread, QEMU label).
       Read-ahead must never consume data from devices or other stateful files: limit it to regular files or
       exports marked `reopen: stateless`, and test that a device read still returns exactly what the device
       produced. Keep the change only if `make verify-host` and `make verify-qnx` fully pass; otherwise revert it,
       record the measured result and the reason in DECISIONS.md and LIMITATIONS.md.
-- [ ] [HOST] M9.3 Impact: a concrete use-case section in README.md and docs/DEVPOST.md (a robot with a compute board and
+- [x] [HOST] M9.3 Impact: a concrete use-case section in README.md and docs/DEVPOST.md (a robot with a compute board and
       a sensor board, or a zonal controller sharing a device), showing the exact policy and commands it would
       use. Every factual claim (industry trends, Qnet history) has a URL in docs/SOURCES.md; nothing invented
       presented as fact; DEVPOST stays under the word limit. Checked by `make docs-check`.

@@ -65,6 +65,7 @@ struct ehandle {
     int    fd;                  /* -1 for synthetic or directory-only handles */
     DIR   *dir;                 /* opened at the first READDIR of a real folder */
     int    synthetic;           /* ancestor folder of exports */
+    int    regular;             /* fd is a regular file: PREAD (read-ahead) allowed, M9.2 */
     const struct pol_export *ex;
     char   path[TP_MAX_PATH + 1];
     char  *syn_names[EXP_SYN_MAX];
@@ -170,7 +171,7 @@ static void reply_err(struct esess *s, const struct tp_hdr *req, uint8_t op, int
 
 /* ---------- handles ---------- */
 
-static int handle_new(struct esess *s, int fd, const struct pol_export *ex, const char *path, int synthetic)
+static int handle_new(struct esess *s, int fd, const struct pol_export *ex, const char *path, int synthetic, int regular)
 {
     int r = -EMFILE;
     (void)pthread_mutex_lock(&s->lock);
@@ -183,6 +184,7 @@ static int handle_new(struct esess *s, int fd, const struct pol_export *ex, cons
                 h->fd = fd;
                 h->ex = ex;
                 h->synthetic = synthetic;
+                h->regular = regular;
                 (void)snprintf(h->path, sizeof(h->path), "%s", path);
                 s->nopen++;
                 r = i + 1;
@@ -333,7 +335,7 @@ static int exec_open(struct job *j, struct tp_reply *r)
     const struct tp_open *o = &j->m.u.open;
     if (j->ex == NULL) {
         /* Synthetic ancestor folder (checked in admit()). */
-        int hid = handle_new(s, -1, NULL, j->path, 1);
+        int hid = handle_new(s, -1, NULL, j->path, 1, 0);
         if (hid < 0) {
             return -hid;
         }
@@ -373,7 +375,11 @@ static int exec_open(struct job *j, struct tp_reply *r)
         tlog(LOG_INFO, "late open of %s for %s closed (client already answered)", j->path, s->peer_name);
         return ETIMEDOUT;
     }
-    int hid = handle_new(s, fd, j->ex, j->path, 0);
+    /* Only a regular file may be read ahead: a device, FIFO or other server would lose the data a
+     * read-ahead takes, so the proxy is told, and PREAD is refused on anything else (M9.2). */
+    struct stat fst;
+    int regular = (fd >= 0 && fstat(fd, &fst) == 0 && S_ISREG(fst.st_mode));
+    int hid = handle_new(s, fd, j->ex, j->path, 0, regular);
     if (hid < 0) {
         if (fd >= 0) {
             (void)close(fd);
@@ -381,7 +387,8 @@ static int exec_open(struct job *j, struct tp_reply *r)
         return -hid;
     }
     r->handle = (uint32_t)hid;
-    r->status = j->ex->reopen_stateless ? 1 : 0; /* tells the proxy the handle may be reopened */
+    /* Tells the proxy whether the handle may be reopened and whether it may read ahead. */
+    r->status = (int32_t)((j->ex->reopen_stateless ? TP_OPEN_STATELESS : 0u) | (regular ? TP_OPEN_REGULAR : 0u));
     return 0;
 }
 
@@ -511,6 +518,24 @@ static int exec_io(struct job *j, struct tp_reply *r, uint8_t *out, size_t cap)
         size_t want = io->count < cap ? io->count : cap;
         arm_timeout(left_ms(j));
         ssize_t n = read(h->fd, out, want);
+        if (n < 0) {
+            return errno;
+        }
+        r->status = (int32_t)n;
+        r->data = out;
+        r->data_len = (uint32_t)n;
+        return 0;
+    }
+    case TP_IO_PREAD: {
+        if (h->fd < 0) {
+            return (h->synthetic || h->dir != NULL) ? EISDIR : EBADF;
+        }
+        if (!h->regular) {
+            return ESPIPE; /* never read ahead on a device, FIFO or server: it would consume data */
+        }
+        size_t want = io->count < cap ? io->count : cap;
+        arm_timeout(left_ms(j));
+        ssize_t n = pread(h->fd, out, want, (off_t)io->offset);
         if (n < 0) {
             return errno;
         }
@@ -698,8 +723,8 @@ static void deny(struct esess *s, const struct tp_hdr *h, uint8_t op, const char
 
 static const char *io_opname(uint8_t op)
 {
-    static const char *const n[] = { "?", "read", "write", "lseek", "fstat", "readdir", "stat", "poll" };
-    return op <= TP_IO_POLL ? n[op] : "?";
+    static const char *const n[] = { "?", "read", "write", "lseek", "fstat", "readdir", "stat", "poll", "pread" };
+    return op <= TP_IO_PREAD ? n[op] : "?";
 }
 
 static int rate_ok(struct esess *s)
@@ -892,6 +917,7 @@ static void admit(struct esess *s, const struct tp_hdr *h, const uint8_t *p)
         } else {
             switch (op) {
             case TP_IO_READ: need = POL_OP_READ; break;
+            case TP_IO_PREAD: need = POL_OP_READ; break;
             case TP_IO_WRITE: need = POL_OP_WRITE; break;
             case TP_IO_LSEEK: need = POL_OP_LSEEK; break;
             case TP_IO_FSTAT: need = POL_OP_STAT; break;

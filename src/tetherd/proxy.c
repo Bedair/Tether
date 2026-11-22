@@ -14,6 +14,14 @@
  * The link is kept up with heartbeats; on a down verdict it reconnects at once (back-off 100 ms doubling
  * to 2 s, reset on success), never waiting for TCP retransmission (M0 lesson 6).
  * Combined messages (open + io in one MsgSend) are served synchronously in the handler thread (M0 lesson 3).
+ *
+ * Read-ahead (M9.2): a regular file opened read-only (the exporter says so in the OPEN reply) is read with
+ * positional reads (PREAD at the handle's position, kept here), so several can be in flight at once. After
+ * the first read that filled the client's buffer, up to RA_DEPTH chunks of RA_CHUNK bytes ahead are
+ * requested and kept; later reads are served from them. Devices, FIFOs and other servers are never read
+ * ahead: the exporter refuses PREAD on anything but a regular file, so no data is taken that a client did
+ * not ask for. Read-ahead uses at most half of the peer's window and RA_TOTAL bytes in all; `tetherd -R`
+ * turns it off.
  * /net/<peer>/.status is served locally: link state, RTT and counters as text.
  *
  * Readiness (select, poll, ionotify; M7.3): an io_notify handler must answer at once (QNX docs: never
@@ -57,6 +65,9 @@ struct pocb;
 #include "proto.h"
 
 #define MAX_JOBS      256
+#define RA_DEPTH      4                 /* read-ahead chunks in flight or kept, per handle */
+#define RA_CHUNK      TP_MAX_DATA
+#define RA_TOTAL      (16u << 20)       /* read-ahead bytes reserved or kept, all handles */
 #define STATUS_MAX    2048
 #define DIRENT_ALIGN  8u
 
@@ -105,10 +116,21 @@ struct pocb {
     uint8_t      poll_prio;
     struct pocb *armed_next;   /* on g.armed while want != 0 */
     int          on_armed;
+    /* positional reads and read-ahead (M9.2), guarded by g.lock */
+    int          positional;   /* regular file opened read-only: reads are PREAD at pos */
+    uint64_t     pos;          /* the handle's position */
+    int          rd_busy;      /* a client read is in flight: reads on one handle are served in turn */
+    int          ra_on;        /* a read filled the client's buffer: read ahead */
+    uint64_t     ra_next;      /* first byte not yet asked for */
+    uint64_t     ra_eof;       /* a short reply showed the end of the file here (UINT64_MAX: not seen) */
+    uint32_t     ra_epoch;     /* bumped by lseek and reopen: older results are dropped */
+    int          ra_jobs;      /* read-ahead requests in flight */
+    uint8_t      rd_prio;      /* priority of the last client read (read-ahead runs at it) */
+    struct { uint64_t off; uint32_t len; uint8_t *data; } ra[RA_DEPTH]; /* kept chunks (data NULL: free) */
 };
 
 enum jmode { J_DEFERRED, J_SYNC };
-enum jkind { K_OPEN, K_REOPEN, K_READ, K_READDIR, K_WRITE, K_LSEEK, K_FSTAT, K_STAT, K_DEVCTL, K_CLOSE, K_POLL };
+enum jkind { K_OPEN, K_REOPEN, K_READ, K_READDIR, K_WRITE, K_LSEEK, K_FSTAT, K_STAT, K_DEVCTL, K_CLOSE, K_POLL, K_PREAD };
 
 struct job {
     int            used;
@@ -139,7 +161,12 @@ struct job {
     /* result */
     struct tp_reply r;
     uint8_t       *data;          /* copy of reply data */
-    size_t         want;          /* READ/READDIR: client buffer size */
+    size_t         want;          /* READ/READDIR/PREAD: client buffer size */
+    /* PREAD (M9.2) */
+    uint64_t       off;           /* file offset asked for */
+    uint32_t       asked;         /* bytes asked for */
+    uint32_t       epoch;         /* the handle's ra_epoch when sent */
+    int            ra;            /* read-ahead (no client yet; holds an RA_CHUNK reservation) */
     pthread_cond_t cv;
 };
 
@@ -156,7 +183,15 @@ static struct {
     atomic_uint     next_id;
     long            live_ocbs;
     struct pocb    *armed;     /* handles with armed readiness events */
+    int             no_readahead; /* tetherd -R */
+    size_t          ra_bytes;  /* read-ahead bytes reserved or kept */
+    pthread_cond_t  rd_cv;     /* a positional handle's client read finished */
 } g;
+
+void proxy_set_readahead(int on)
+{
+    g.no_readahead = !on;
+}
 
 static uint64_t ms_now(void)
 {
@@ -214,11 +249,14 @@ static void send_close_locked(struct peer *p, uint32_t handle, uint32_t gen)
 
 /* ---------- OCB references ---------- */
 
+static void ra_clear_locked(struct pocb *o);
+
 static void ocb_unref_locked(struct pocb *o)
 {
     if (--o->refs > 0) {
         return;
     }
+    ra_clear_locked(o);
     if (o->status == NULL) {
         send_close_locked(o->p, o->handle, o->gen);
     }
@@ -580,6 +618,17 @@ static struct pocb *ocb_new(struct peer *p, uint32_t ioflag)
     return o;
 }
 
+/* Fill a new OCB from its OPEN job: handle flags from the exporter (M9.2: regular file -> positional). */
+static void ocb_from_open(struct pocb *o, const struct job *j)
+{
+    uint32_t fl = (uint32_t)j->r.status;
+    o->stateless = (fl & TP_OPEN_STATELESS) != 0;
+    o->oflag = j->oflag;
+    o->positional = !g.no_readahead && (fl & TP_OPEN_REGULAR) != 0 && (j->oflag & TP_O_ACCMODE) == 0u;
+    o->ra_eof = UINT64_MAX;
+    (void)snprintf(o->path, sizeof(o->path), "%s", j->path);
+}
+
 /* Reply to a deferred job's client with its result. Caller holds g.lock and has set j->replied. */
 static void reply_deferred_locked(struct job *j)
 {
@@ -598,9 +647,7 @@ static void reply_deferred_locked(struct job *j)
         }
         o->handle = j->r.handle;
         o->gen = j->sent_gen;
-        o->stateless = (j->r.status == 1);
-        o->oflag = j->oflag;
-        (void)snprintf(o->path, sizeof(o->path), "%s", j->path);
+        ocb_from_open(o, j);
         resmgr_context_t ctx;
         memset(&ctx, 0, sizeof(ctx));
         ctx.rcvid = rc;
@@ -665,16 +712,24 @@ static void reply_deferred_locked(struct job *j)
     }
     case K_REOPEN:
     case K_CLOSE:
-    case K_POLL: /* never has a client (job_complete_locked) */
+    case K_POLL:  /* never has a client (job_complete_locked) */
+    case K_PREAD: /* answered by pread_done_locked() */
         break;
     }
 }
 
 /* A job has its result (j->err / j->r). Caller holds g.lock. */
+static void pread_done_locked(struct job *j);
+
 static void job_complete_locked(struct job *j)
 {
     if (j->kind == K_POLL) {
         poll_done_locked(j);
+        job_free_locked(j);
+        return;
+    }
+    if (j->kind == K_PREAD) {
+        pread_done_locked(j);
         job_free_locked(j);
         return;
     }
@@ -691,6 +746,318 @@ static void job_complete_locked(struct job *j)
         send_close_locked(j->p, j->r.handle, j->sent_gen);
     }
     job_free_locked(j);
+}
+
+/* ---------- positional reads and read-ahead (M9.2) ---------- */
+
+static int job_wait_sync(struct job *j, rcvid_t rcvid);
+static void job_release_sync(struct job *j);
+
+/* A client read on a positional handle ended (answered or given up): the next one may start. */
+static void rd_release_locked(struct pocb *o)
+{
+    o->rd_busy = 0;
+    (void)pthread_cond_broadcast(&g.rd_cv);
+}
+
+/* Forget every kept chunk; results of requests in flight are dropped when they arrive. */
+static void ra_clear_locked(struct pocb *o)
+{
+    for (int i = 0; i < RA_DEPTH; i++) {
+        if (o->ra[i].data != NULL) {
+            g.ra_bytes -= o->ra[i].len;
+            free(o->ra[i].data);
+            o->ra[i].data = NULL;
+        }
+    }
+    o->ra_epoch++;
+    o->ra_on = 0;
+    o->ra_next = o->pos;
+    o->ra_eof = UINT64_MAX;
+}
+
+static int ra_kept(const struct pocb *o)
+{
+    int n = 0;
+    for (int i = 0; i < RA_DEPTH; i++) {
+        n += (o->ra[i].data != NULL);
+    }
+    return n;
+}
+
+/* The kept chunk that holds byte `at`, or -1. Chunks wholly before `at` are dropped. */
+static int ra_find_locked(struct pocb *o, uint64_t at)
+{
+    int hit = -1;
+    for (int i = 0; i < RA_DEPTH; i++) {
+        if (o->ra[i].data == NULL) {
+            continue;
+        }
+        if (o->ra[i].off + o->ra[i].len <= at) {
+            g.ra_bytes -= o->ra[i].len;
+            free(o->ra[i].data);
+            o->ra[i].data = NULL;
+        } else if (o->ra[i].off <= at) {
+            hit = i;
+        }
+    }
+    return hit;
+}
+
+/* Keep `len` bytes of file data at `off` (takes `data`, or frees it when there is no room). */
+static void ra_keep_locked(struct pocb *o, uint64_t off, uint8_t *data, uint32_t len)
+{
+    if (len == 0 || o->closed || off + len <= o->pos || g.ra_bytes + len > RA_TOTAL) {
+        free(data);
+        return;
+    }
+    for (int i = 0; i < RA_DEPTH; i++) {
+        if (o->ra[i].data == NULL) {
+            o->ra[i].off = off;
+            o->ra[i].len = len;
+            o->ra[i].data = data;
+            g.ra_bytes += len;
+            return;
+        }
+    }
+    free(data);
+}
+
+/* Send a PREAD for the handle. ra != 0: read-ahead (no client). Returns the job, or NULL with *err set. */
+static struct job *pread_send_locked(struct pocb *o, uint64_t off, uint32_t count, int ra, uint8_t prio, int *err)
+{
+    uint8_t pl[64];
+    struct tp_io io = { o->handle, TP_IO_PREAD, 0, count, (int64_t)off, 0, NULL };
+    int n = tp_enc_io(&io, pl, sizeof(pl));
+    if (n < 0) {
+        *err = EINVAL;
+        return NULL;
+    }
+    struct job *j = job_new_locked(o->p, J_DEFERRED, K_PREAD, TP_IO, TP_IO_PREAD, o, pl, n, prio, err);
+    if (j == NULL) {
+        return NULL;
+    }
+    j->off = off;
+    j->asked = count;
+    j->epoch = o->ra_epoch;
+    j->ra = ra;
+    if (ra) {
+        j->replied = 1; /* no client yet: the reaper treats it like a POLL */
+        o->ra_jobs++;
+        g.ra_bytes += RA_CHUNK;
+    }
+    return j;
+}
+
+/* Undo the read-ahead reservation of a job (answered, dropped, or taken over by a client). */
+static void ra_unreserve_locked(struct job *j)
+{
+    if (j->ra) {
+        j->ra = 0;
+        j->ocb->ra_jobs--;
+        g.ra_bytes -= RA_CHUNK;
+    }
+}
+
+/* Ask for the next chunks ahead of the reader while the handle, the peer's window and the global budget
+ * have room. Read-ahead never waits for the window: it would delay client requests. */
+static void ra_top_up_locked(struct pocb *o)
+{
+    struct peer *p = o->p;
+    if (!o->ra_on || o->closed || o->gen != p->gen || p->state != P_UP) {
+        return;
+    }
+    if (o->ra_next < o->pos) {
+        o->ra_next = o->pos;
+    }
+    while (o->ra_jobs + ra_kept(o) < RA_DEPTH && o->ra_next < o->ra_eof &&
+           peer_inflight_locked(p) < (int)p->cfg->max_inflight / 2 && g.ra_bytes + RA_CHUNK <= RA_TOTAL) {
+        int e = 0;
+        struct job *j = pread_send_locked(o, o->ra_next, RA_CHUNK, 1, o->rd_prio, &e);
+        if (j == NULL) {
+            return;
+        }
+        e = job_dispatch_locked(j);
+        if (e != 0 || j->waiting) {
+            ra_unreserve_locked(j);
+            job_free_locked(j);
+            return;
+        }
+        o->ra_next += RA_CHUNK;
+    }
+}
+
+/* A PREAD ended (j->err, j->r, j->data). Answers its client if it has one, keeps read-ahead data, and asks
+ * for more. Caller holds g.lock; the caller frees the job. */
+static void pread_done_locked(struct job *j)
+{
+    struct pocb *o = j->ocb;
+    ra_unreserve_locked(j);
+    int current = (j->epoch == o->ra_epoch && !o->closed);
+    uint32_t n = (j->err == 0) ? j->r.data_len : 0u;
+    if (j->err == 0 && current && n < j->asked && j->off + n < o->ra_eof) {
+        o->ra_eof = j->off + n; /* a regular file gives a short read only at its end */
+    } else if (j->err == 0 && current && n > 0 && j->off + n > o->ra_eof) {
+        o->ra_eof = UINT64_MAX; /* the file has grown */
+    }
+    if (!j->replied && j->rcvid != 0) {
+        j->replied = 1;
+        if (j->err != 0) {
+            (void)MsgError(j->rcvid, j->err);
+        } else {
+            size_t give = n < j->want ? n : j->want;
+            (void)MsgReply(j->rcvid, (long)give, j->data, give);
+            if (current) {
+                o->pos = j->off + give;
+                if (give == j->want && !g.no_readahead) {
+                    o->ra_on = 1; /* the client's buffer was filled: it is reading through the file */
+                }
+                if (n > give) { /* a read-ahead chunk taken over by a smaller read: keep the rest */
+                    uint8_t *rest = malloc(n - give);
+                    if (rest != NULL) {
+                        memcpy(rest, j->data + give, n - give);
+                        ra_keep_locked(o, j->off + give, rest, (uint32_t)(n - give));
+                    }
+                }
+            }
+        }
+        rd_release_locked(o);
+    } else if (j->err == 0 && current) {
+        ra_keep_locked(o, j->off, j->data, n); /* takes the buffer */
+        j->data = NULL;
+    }
+    if (j->err != 0 && current) {
+        o->ra_on = 0; /* the next client read asks directly and gets the error itself */
+    }
+    if (current) {
+        ra_top_up_locked(o);
+    }
+}
+
+/* io_read for a positional handle. */
+static int read_positional(resmgr_context_t *ctp, struct pocb *o, size_t want)
+{
+    (void)pthread_mutex_lock(&g.lock);
+    uint64_t until = ms_now() + o->p->cfg->timeout_ms;
+    while (o->rd_busy && ms_now() < until) {
+        struct timespec ts;
+        abs_time(&ts, until - ms_now());
+        (void)pthread_cond_timedwait(&g.rd_cv, &g.lock, &ts);
+    }
+    if (o->rd_busy) {
+        o->p->timeouts++;
+        (void)pthread_mutex_unlock(&g.lock);
+        return ETIMEDOUT; /* another read on this handle is still held */
+    }
+    o->rd_prio = (uint8_t)ctp->info.priority;
+    /* 1. Kept data at the position, gathered over adjacent chunks. A regular file gives a short read only
+     * at its end, so kept data that ends before the request does (and before the end of the file) is not
+     * used: the request goes to the exporter instead. */
+    size_t need = want < TP_MAX_DATA ? want : TP_MAX_DATA;
+    iov_t iov[RA_DEPTH];
+    int niov = 0;
+    size_t have = 0;
+    uint64_t at = o->pos;
+    while (have < need && niov < RA_DEPTH) {
+        int i = ra_find_locked(o, at);
+        if (i < 0) {
+            break;
+        }
+        size_t part = (size_t)(o->ra[i].off + o->ra[i].len - at);
+        if (part > need - have) {
+            part = need - have;
+        }
+        SETIOV(&iov[niov], o->ra[i].data + (at - o->ra[i].off), part);
+        niov++;
+        have += part;
+        at += part;
+    }
+    if (have > 0 && (have == need || at >= o->ra_eof)) {
+        (void)MsgReplyv(ctp->rcvid, (long)have, iov, niov);
+        o->pos += have;
+        (void)ra_find_locked(o, o->pos); /* drops the chunks that are used up */
+        ra_top_up_locked(o);
+        (void)pthread_mutex_unlock(&g.lock);
+        return _RESMGR_NOREPLY;
+    }
+    /* 2. A read-ahead request for the position is in flight: its reply goes to this client. */
+    for (int k = 0; k < MAX_JOBS; k++) {
+        struct job *j = &g.jobs[k];
+        if (j->used && j->kind == K_PREAD && j->ra && j->ocb == o && j->off == o->pos && j->epoch == o->ra_epoch &&
+            !j->done) {
+            ra_unreserve_locked(j);
+            j->rcvid = ctp->rcvid;
+            j->want = want;
+            j->replied = 0;
+            o->rd_busy = 1;
+            ra_top_up_locked(o);
+            (void)pthread_mutex_unlock(&g.lock);
+            return _RESMGR_NOREPLY;
+        }
+    }
+    /* 3. Ask for it. */
+    uint32_t ask = (uint32_t)(want < TP_MAX_DATA ? want : TP_MAX_DATA);
+    int e = 0;
+    struct job *j = pread_send_locked(o, o->pos, ask, 0, (uint8_t)ctp->info.priority, &e);
+    if (j == NULL) {
+        (void)pthread_mutex_unlock(&g.lock);
+        return e;
+    }
+    j->want = want;
+    j->rcvid = ctp->rcvid;
+    e = job_dispatch_locked(j);
+    if (e != 0) {
+        job_free_locked(j);
+        (void)pthread_mutex_unlock(&g.lock);
+        return e;
+    }
+    o->rd_busy = 1;
+    if (o->ra_next < o->pos + ask) {
+        o->ra_next = o->pos + ask;
+    }
+    ra_top_up_locked(o);
+    (void)pthread_mutex_unlock(&g.lock);
+    return _RESMGR_NOREPLY;
+}
+
+/* lseek on a positional handle: SET and CUR are local; END asks the exporter for the size. Returns the
+ * new position or -errno. */
+static int64_t seek_positional(resmgr_context_t *ctp, struct pocb *o, int whence, int64_t off)
+{
+    int64_t base;
+    if (whence == SEEK_END) {
+        struct tp_io io = { o->handle, TP_IO_LSEEK, 2, 0, off, 0, NULL };
+        uint8_t pl[64];
+        int n = tp_enc_io(&io, pl, sizeof(pl));
+        int e = 0;
+        struct job *j = job_new(o->p, J_SYNC, K_LSEEK, TP_IO, TP_IO_LSEEK, o, pl, n, (uint8_t)ctp->info.priority, &e);
+        if (j == NULL) {
+            return -e;
+        }
+        e = job_wait_sync(j, ctp->rcvid);
+        if (e != 0) {
+            return -e;
+        }
+        e = j->err;
+        base = j->r.offset;
+        job_release_sync(j);
+        if (e != 0) {
+            return -e;
+        }
+        off = 0;
+    } else {
+        (void)pthread_mutex_lock(&g.lock);
+        base = (whence == SEEK_SET) ? 0 : (int64_t)o->pos;
+        (void)pthread_mutex_unlock(&g.lock);
+    }
+    if ((off > 0 && base > INT64_MAX - off) || base + off < 0) {
+        return -EINVAL;
+    }
+    (void)pthread_mutex_lock(&g.lock);
+    o->pos = (uint64_t)(base + off);
+    ra_clear_locked(o);
+    (void)pthread_mutex_unlock(&g.lock);
+    return base + off;
 }
 
 /* ---------- link callbacks (link thread) ---------- */
@@ -1016,7 +1383,7 @@ static void *reaper_main(void *arg)
                 (void)pthread_cond_signal(&j->cv);
                 continue;
             }
-            if (j->kind == K_POLL) {
+            if (j->kind == K_POLL || (j->kind == K_PREAD && j->ra)) {
                 send_cancel_locked(j); /* the exporter's "nothing yet" did not arrive in time */
                 j->err = ETIMEDOUT;
                 job_complete_locked(j);
@@ -1028,6 +1395,9 @@ static void *reaper_main(void *arg)
             j->replied = 1;
             j->p->timeouts++;
             (void)MsgError(j->rcvid, ETIMEDOUT);
+            if (j->kind == K_PREAD) {
+                rd_release_locked(j->ocb);
+            }
             send_cancel_locked(j);
             j->waiting = 0;
             if (!j->sent) {
@@ -1119,6 +1489,9 @@ static int handle_unblock(resmgr_context_t *ctp)
         if (j->mode == J_DEFERRED) {
             j->replied = 1;
             (void)MsgError(ctp->rcvid, EINTR);
+            if (j->kind == K_PREAD) {
+                rd_release_locked(j->ocb);
+            }
             send_cancel_locked(j);
             j->waiting = 0;
             if (!j->sent) {
@@ -1271,9 +1644,7 @@ static struct pocb *bind_new_ocb(resmgr_context_t *ctp, struct peer *p, struct j
     }
     o->handle = j->r.handle;
     o->gen = j->sent_gen;
-    o->stateless = (j->r.status == 1);
-    o->oflag = j->oflag;
-    (void)snprintf(o->path, sizeof(o->path), "%s", j->path);
+    ocb_from_open(o, j);
     if (resmgr_open_bind(ctp, o, &g.io_funcs) == -1) {
         *err = errno;
         free(o);
@@ -1445,6 +1816,7 @@ static int ocb_valid(resmgr_context_t *ctp, struct pocb *o)
         o->handle = j->r.handle;
         o->gen = j->sent_gen;
         o->p->reopens++;
+        ra_clear_locked(o); /* the file may have changed while the link was down */
         (void)pthread_mutex_unlock(&g.lock);
         tlog(LOG_INFO, "%s: reopened %s after reconnect (stateless export)", o->p->mount, o->path);
     }
@@ -1532,6 +1904,14 @@ static int io_read(resmgr_context_t *ctp, io_read_t *msg, struct pocb *o)
         (void)MsgReply(ctp->rcvid, 0, NULL, 0);
         return _RESMGR_NOREPLY;
     }
+    if (o->positional && xt == _IO_XTYPE_NONE) {
+        int e = ocb_valid(ctp, o);
+        if (e != 0) {
+            return e;
+        }
+        forget_ready(o);
+        return read_positional(ctp, o, want);
+    }
     int dir = (xt == _IO_XTYPE_READDIR);
     size_t ask = dir ? want / 3 : want; /* wire entries grow when repacked as struct dirent */
     if (ask > TP_MAX_DATA) {
@@ -1593,6 +1973,18 @@ static int io_lseek(resmgr_context_t *ctp, io_lseek_t *msg, struct pocb *o)
     }
     if (msg->i.whence > SEEK_END) {
         return EINVAL;
+    }
+    if (o->positional) { /* the position is kept here (M9.2) */
+        int e = ocb_valid(ctp, o);
+        if (e != 0) {
+            return e;
+        }
+        int64_t np = seek_positional(ctp, o, msg->i.whence, (int64_t)msg->i.offset);
+        if (np < 0) {
+            return (int)-np;
+        }
+        msg->o = (uint64_t)np;
+        return _RESMGR_PTR(ctp, &msg->o, sizeof(msg->o));
     }
     struct tp_io io = { 0, TP_IO_LSEEK, (uint8_t)msg->i.whence, 0, (int64_t)msg->i.offset, 0, NULL };
     if (!is_combined(msg->i.combine_len)) {
@@ -1793,6 +2185,7 @@ int proxy_start(const struct tether_policy *pol, SSL_CTX *ctx)
     for (int i = 0; i < MAX_JOBS; i++) {
         (void)pthread_cond_init(&g.jobs[i].cv, &ca);
     }
+    (void)pthread_cond_init(&g.rd_cv, &ca);
     g.peers = calloc(POL_MAX_PEERS, sizeof(*g.peers));
     if (g.peers == NULL) {
         return -1;

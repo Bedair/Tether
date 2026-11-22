@@ -47,9 +47,16 @@ enum tp_io_op {
     TP_IO_FSTAT    = 4,
     TP_IO_READDIR  = 5,
     TP_IO_STATPATH = 6, /* stat(path) without a handle: handle 0, data = path */
-    TP_IO_POLL     = 7  /* readiness: count = TP_POLL_IN/OUT/PRI wanted; waits until one is met or the
+    TP_IO_POLL     = 7, /* readiness: count = TP_POLL_IN/OUT/PRI wanted; waits until one is met or the
                          * deadline is near; reply status = conditions met (0 = none before the wait ended) */
+    TP_IO_PREAD    = 8  /* positional read (read-ahead, M9.2): count bytes at offset >= 0, the handle's
+                         * position is neither used nor moved; only on regular files (else ESPIPE) */
 };
+
+/* OPEN reply status flags (status >= 0). */
+#define TP_OPEN_STATELESS 0x1u /* the export is `reopen: stateless`: the proxy may reopen after a reconnect */
+#define TP_OPEN_REGULAR   0x2u /* the opened object is a regular file: PREAD (read-ahead) is allowed */
+#define TP_OPEN_FLAGS     (TP_OPEN_STATELESS | TP_OPEN_REGULAR)
 
 /* POLL conditions. ERR and HUP are only reported, never asked for. */
 #define TP_POLL_IN      0x01u

@@ -33,6 +33,7 @@ seeds = {
     "io_fstat": frame(3, io(1, 4)),
     "io_readdir": frame(3, io(1, 5, count=65536)),
     "io_statpath": frame(3, io(0, 6, data=b"/dev/zero")),
+    "io_pread": frame(3, io(1, 8, count=65536, offset=131072)),
     "devctl": frame(4, struct.pack(">IIII", 1, 0xC0040501, 64, 4) + b"\x01\x02\x03\x04"),
     "close": frame(5, struct.pack(">I", 1)),
     "cancel": frame(6, struct.pack(">I", 7)),
@@ -58,6 +59,7 @@ replies = [
     (7, struct.pack(">i", 0) + stat),
     (8, struct.pack(">iI", 2, len(dirents)) + dirents),
     (9, struct.pack(">i", 0) + stat),
+    (11, struct.pack(">iI", 3, 3) + b"xyz"),
 ]
 for i, (kind, b) in enumerate(replies):
     with open(os.path.join(out, "reply_%02d" % i), "wb") as f:

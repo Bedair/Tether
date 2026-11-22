@@ -497,3 +497,18 @@ Format: date, decision, reason, alternatives considered.
   M7.1 clean aarch64 build and the wire-layout tests (hand-written golden bytes, run on host and on QNX x86_64);
   BLOCKERS.md says what the human can do to re-open it. The partial build in `~/qnx800/images/qemu-arm`
   (about 260 MB) is kept so a later session can resume.
+- 2026-11-22 (M9.2): pipelined reads as read-ahead with a new positional IO op, PREAD (op 8), instead of
+  several plain READs in flight. The exporter runs each request on its own thread, so plain READs of one
+  handle in flight together would race on the fd position. PREAD names its offset (`pread()`), the proxy keeps
+  the position of such handles itself (lseek SET/CUR answered locally, END asks the exporter for the size).
+  Safety: the exporter tells the proxy in the OPEN reply's status (bit 1; bit 0 was already "stateless")
+  whether the opened object is a regular file, and refuses PREAD with ESPIPE on anything else, so a device
+  is never read ahead even when the proxy is wrong. Stricter than the plan allowed: `reopen: stateless`
+  exports that are devices (the demo sensor) are not read ahead either, because every read of such a device
+  produces new data. Only handles opened read-only are positional, so there is no write/read ordering to
+  keep. Read-ahead starts after the first read that filled the client's buffer, keeps at most 4 x 64 KiB
+  per handle and 16 MiB in all, uses at most half of the peer's window and never parks in it. Kept data is
+  used only when it covers the whole request (or reaches the end of the file), so a regular file never gives
+  a short read before its end; reads over 64 KiB keep the existing 64 KiB cap. `tetherd -R` turns it off
+  (the before/after runs use the same binary). Alternatives: splitting one large read into parallel
+  requests (no gain for the common 4-64 KiB reads), a protocol version bump (nothing released yet).

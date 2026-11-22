@@ -1,0 +1,23 @@
+M9.2 read-ahead before/after; median and min-max over the runs; QEMU, not representative
+thru bs=16384 MiB/s    read-ahead off runs=5 median=7.4 min=7.3 max=7.4 values=7.4,7.4,7.3,7.4,7.4
+thru bs=16384 MiB/s    read-ahead on  runs=5 median=40.8 min=40.3 max=41.5 values=40.3,40.8,40.8,41.1,41.5
+thru bs=4096 MiB/s     read-ahead off runs=5 median=2.4 min=2.3 max=2.4 values=2.4,2.4,2.3,2.4,2.4
+thru bs=4096 MiB/s     read-ahead on  runs=5 median=41.9 min=40.7 max=42.1 values=42.1,41.9,40.7,41.5,42.1
+thru bs=65536 MiB/s    read-ahead off runs=5 median=20.2 min=20.1 max=20.5 values=20.2,20.1,20.2,20.5,20.3
+thru bs=65536 MiB/s    read-ahead on  runs=5 median=41.1 min=40.6 max=41.4 values=40.8,41.1,41.4,40.6,41.3
+lat devctl p50 us      read-ahead off runs=5 median=1438.0 min=1341.0 max=1450.0 values=1445,1450,1406,1438,1341
+lat devctl p50 us      read-ahead on  runs=5 median=1358.0 min=1286.0 max=1433.0 values=1433,1398,1358,1312,1286
+lat lseek p50 us       read-ahead off runs=5 median=1401.0 min=1368.0 max=1548.0 values=1420,1548,1368,1392,1401
+lat lseek p50 us       read-ahead on  runs=5 median=2.0 min=2.0 max=3.0 values=2,2,2,2,3
+lat open p50 us        read-ahead off runs=5 median=3450.0 min=3409.0 max=3605.0 values=3409,3605,3423,3450,3459
+lat open p50 us        read-ahead on  runs=5 median=3450.0 min=3414.0 max=3503.0 values=3454,3450,3503,3414,3421
+lat read4k p50 us      read-ahead off runs=5 median=1507.0 min=1497.0 max=1561.0 values=1499,1561,1507,1497,1527
+lat read4k p50 us      read-ahead on  runs=5 median=1504.0 min=1441.0 max=1580.0 values=1580,1504,1542,1496,1441
+lat read64 p50 us      read-ahead off runs=5 median=1368.0 min=1331.0 max=1442.0 values=1331,1406,1345,1368,1442
+lat read64 p50 us      read-ahead on  runs=5 median=1384.0 min=1304.0 max=1393.0 values=1304,1393,1390,1343,1384
+lat readdir p50 us     read-ahead off runs=5 median=8462.0 min=8192.0 max=8643.0 values=8643,8356,8462,8495,8192
+lat readdir p50 us     read-ahead on  runs=5 median=8612.0 min=8252.0 max=8663.0 values=8622,8612,8663,8462,8252
+lat stat p50 us        read-ahead off runs=5 median=1542.0 min=1509.0 max=1622.0 values=1552,1622,1519,1542,1509
+lat stat p50 us        read-ahead on  runs=5 median=1578.0 min=1504.0 max=1634.0 values=1575,1578,1504,1634,1590
+lat write64 p50 us     read-ahead off runs=5 median=1396.0 min=1339.0 max=1432.0 values=1401,1339,1396,1432,1392
+lat write64 p50 us     read-ahead on  runs=5 median=1401.0 min=1375.0 max=1419.0 values=1386,1419,1409,1375,1401

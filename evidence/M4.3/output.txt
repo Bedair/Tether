@@ -5,73 +5,73 @@ node_setup: OK
 hello from node B
 cat: /net/qnxqemu-b/etc/passwd: Permission denied
 calibrate: Permission denied (errno 13)
--rw-r-----  1 tether tether 1125 2026-11-21 11:22 /data/tether/audit.log
-2026-11-21T11:22:53.021Z peer=qnxqemu-a op=connect path=- result=ok dur_us=0 detail=192.168.122.146:44637
-2026-11-21T11:22:54.037Z peer=qnxqemu-a op=open path=/data/share/hello.txt result=ok dur_us=822
-2026-11-21T11:22:54.040Z peer=qnxqemu-a op=read path=/data/share/hello.txt result=ok dur_us=269
-2026-11-21T11:22:54.042Z peer=qnxqemu-a op=read path=/data/share/hello.txt result=ok dur_us=269
-2026-11-21T11:22:54.043Z peer=qnxqemu-a op=close path=/data/share/hello.txt result=ok dur_us=0
-2026-11-21T11:22:54.060Z peer=qnxqemu-a op=open path=/etc/passwd result=DENIED:Permission denied dur_us=0 detail=not exported to this peer
-2026-11-21T11:22:54.071Z peer=qnxqemu-a op=open path=/dev/demo_sensor result=ok dur_us=594
-2026-11-21T11:22:54.072Z peer=qnxqemu-a op=devctl path=/dev/demo_sensor result=DENIED:Permission denied dur_us=0 detail=devctl 0x00000318 not in devctl_allow
-2026-11-21T11:22:54.074Z peer=qnxqemu-a op=devctl path=/dev/demo_sensor result=DENIED:Permission denied dur_us=0 detail=devctl 0x80040564 not in devctl_allow
-2026-11-21T11:22:54.075Z peer=qnxqemu-a op=close path=/dev/demo_sensor result=ok dur_us=0
+-rw-r-----  1 tether tether 1127 2026-11-22 20:27 /data/tether/audit.log
+2026-11-22T20:27:05.101Z peer=qnxqemu-a op=connect path=- result=ok dur_us=0 detail=192.168.122.146:31323
+2026-11-22T20:27:06.148Z peer=qnxqemu-a op=open path=/data/share/hello.txt result=ok dur_us=610
+2026-11-22T20:27:06.149Z peer=qnxqemu-a op=pread path=/data/share/hello.txt result=ok dur_us=238
+2026-11-22T20:27:06.151Z peer=qnxqemu-a op=pread path=/data/share/hello.txt result=ok dur_us=227
+2026-11-22T20:27:06.152Z peer=qnxqemu-a op=close path=/data/share/hello.txt result=ok dur_us=0
+2026-11-22T20:27:06.170Z peer=qnxqemu-a op=open path=/etc/passwd result=DENIED:Permission denied dur_us=0 detail=not exported to this peer
+2026-11-22T20:27:06.181Z peer=qnxqemu-a op=open path=/dev/demo_sensor result=ok dur_us=769
+2026-11-22T20:27:06.183Z peer=qnxqemu-a op=devctl path=/dev/demo_sensor result=DENIED:Permission denied dur_us=0 detail=devctl 0x00000318 not in devctl_allow
+2026-11-22T20:27:06.184Z peer=qnxqemu-a op=devctl path=/dev/demo_sensor result=DENIED:Permission denied dur_us=0 detail=devctl 0x80040564 not in devctl_allow
+2026-11-22T20:27:06.185Z peer=qnxqemu-a op=close path=/dev/demo_sensor result=ok dur_us=0
 PASS: the audit file is mode 0640, owned by the tetherd user
 PASS: an allowed open is recorded with time, peer, operation, path, result and duration
-PASS: ...and so is the read
+PASS: ...and so is the read (op=pread for a regular file since M9.2 read-ahead)
 PASS: the denied path is recorded with the reason
 PASS: the denied devctl is recorded with the reason
 PASS: the authenticated connection is recorded
 == 2. slog2 on B (buffer set tetherd) and on A
-Nov 21 11:22:54.037               tetherd.94887953                audit      0      SLOG2_INFO  2026-11-21T11:22:54.037Z peer=qnxqemu-a op=open path=/data/share/hello.txt result=ok dur_us=822
-Nov 21 11:22:54.040               tetherd.94887953                audit      0      SLOG2_INFO  2026-11-21T11:22:54.040Z peer=qnxqemu-a op=read path=/data/share/hello.txt result=ok dur_us=269
-Nov 21 11:22:54.042               tetherd.94887953                audit      0      SLOG2_INFO  2026-11-21T11:22:54.042Z peer=qnxqemu-a op=read path=/data/share/hello.txt result=ok dur_us=269
-Nov 21 11:22:54.043               tetherd.94887953                audit      0      SLOG2_INFO  2026-11-21T11:22:54.043Z peer=qnxqemu-a op=close path=/data/share/hello.txt result=ok dur_us=0
-Nov 21 11:22:54.060               tetherd.94887953                audit      0   SLOG2_WARNING  2026-11-21T11:22:54.060Z peer=qnxqemu-a op=open path=/etc/passwd result=DENIED:Permission denied dur_us=0 detail=not exported to this peer
-Nov 21 11:22:54.061               tetherd.94887953                  log      0   SLOG2_WARNING  tetherd-exporter[qnxqemu-a]: audit: 2026-11-21T11:22:54.060Z peer=qnxqemu-a op=open path=/etc/passwd result=DENIED:Permission denied dur_us=0 detail=not exported to this peer
-Nov 21 11:22:54.071               tetherd.94887953                audit      0      SLOG2_INFO  2026-11-21T11:22:54.071Z peer=qnxqemu-a op=open path=/dev/demo_sensor result=ok dur_us=594
-Nov 21 11:22:54.072               tetherd.94887953                audit      0   SLOG2_WARNING  2026-11-21T11:22:54.072Z peer=qnxqemu-a op=devctl path=/dev/demo_sensor result=DENIED:Permission denied dur_us=0 detail=devctl 0x00000318 not in devctl_allow
-Nov 21 11:22:54.072               tetherd.94887953                  log      0   SLOG2_WARNING  tetherd-exporter[qnxqemu-a]: audit: 2026-11-21T11:22:54.072Z peer=qnxqemu-a op=devctl path=/dev/demo_sensor result=DENIED:Permission denied dur_us=0 detail=devctl 0x00000318 not in devctl_allow
-Nov 21 11:22:54.074               tetherd.94887953                audit      0   SLOG2_WARNING  2026-11-21T11:22:54.074Z peer=qnxqemu-a op=devctl path=/dev/demo_sensor result=DENIED:Permission denied dur_us=0 detail=devctl 0x80040564 not in devctl_allow
-Nov 21 11:22:54.074               tetherd.94887953                  log      0   SLOG2_WARNING  tetherd-exporter[qnxqemu-a]: audit: 2026-11-21T11:22:54.074Z peer=qnxqemu-a op=devctl path=/dev/demo_sensor result=DENIED:Permission denied dur_us=0 detail=devctl 0x80040564 not in devctl_allow
-Nov 21 11:22:54.075               tetherd.94887953                audit      0      SLOG2_INFO  2026-11-21T11:22:54.075Z peer=qnxqemu-a op=close path=/dev/demo_sensor result=ok dur_us=0
+Nov 22 20:27:06.148              tetherd.214253583                audit      0      SLOG2_INFO  2026-11-22T20:27:06.148Z peer=qnxqemu-a op=open path=/data/share/hello.txt result=ok dur_us=610
+Nov 22 20:27:06.149              tetherd.214253583                audit      0      SLOG2_INFO  2026-11-22T20:27:06.149Z peer=qnxqemu-a op=pread path=/data/share/hello.txt result=ok dur_us=238
+Nov 22 20:27:06.151              tetherd.214253583                audit      0      SLOG2_INFO  2026-11-22T20:27:06.151Z peer=qnxqemu-a op=pread path=/data/share/hello.txt result=ok dur_us=227
+Nov 22 20:27:06.152              tetherd.214253583                audit      0      SLOG2_INFO  2026-11-22T20:27:06.152Z peer=qnxqemu-a op=close path=/data/share/hello.txt result=ok dur_us=0
+Nov 22 20:27:06.171              tetherd.214253583                audit      0   SLOG2_WARNING  2026-11-22T20:27:06.170Z peer=qnxqemu-a op=open path=/etc/passwd result=DENIED:Permission denied dur_us=0 detail=not exported to this peer
+Nov 22 20:27:06.171              tetherd.214253583                  log      0   SLOG2_WARNING  tetherd-exporter[qnxqemu-a]: audit: 2026-11-22T20:27:06.170Z peer=qnxqemu-a op=open path=/etc/passwd result=DENIED:Permission denied dur_us=0 detail=not exported to this peer
+Nov 22 20:27:06.181              tetherd.214253583                audit      0      SLOG2_INFO  2026-11-22T20:27:06.181Z peer=qnxqemu-a op=open path=/dev/demo_sensor result=ok dur_us=769
+Nov 22 20:27:06.183              tetherd.214253583                audit      0   SLOG2_WARNING  2026-11-22T20:27:06.183Z peer=qnxqemu-a op=devctl path=/dev/demo_sensor result=DENIED:Permission denied dur_us=0 detail=devctl 0x00000318 not in devctl_allow
+Nov 22 20:27:06.183              tetherd.214253583                  log      0   SLOG2_WARNING  tetherd-exporter[qnxqemu-a]: audit: 2026-11-22T20:27:06.183Z peer=qnxqemu-a op=devctl path=/dev/demo_sensor result=DENIED:Permission denied dur_us=0 detail=devctl 0x00000318 not in devctl_allow
+Nov 22 20:27:06.184              tetherd.214253583                audit      0   SLOG2_WARNING  2026-11-22T20:27:06.184Z peer=qnxqemu-a op=devctl path=/dev/demo_sensor result=DENIED:Permission denied dur_us=0 detail=devctl 0x80040564 not in devctl_allow
+Nov 22 20:27:06.184              tetherd.214253583                  log      0   SLOG2_WARNING  tetherd-exporter[qnxqemu-a]: audit: 2026-11-22T20:27:06.184Z peer=qnxqemu-a op=devctl path=/dev/demo_sensor result=DENIED:Permission denied dur_us=0 detail=devctl 0x80040564 not in devctl_allow
+Nov 22 20:27:06.185              tetherd.214253583                audit      0      SLOG2_INFO  2026-11-22T20:27:06.185Z peer=qnxqemu-a op=close path=/dev/demo_sensor result=ok dur_us=0
 PASS: allowed requests are in B's slog2 audit buffer (INFO)
 PASS: denials are in B's slog2 audit buffer at WARNING
 PASS: the forked worker (running as tether_a) logs to its own slog2 buffer set
 PASS: the listener logs to slog2
-Nov 21 11:22:52.464              tetherd.108859421                  log*     0      SLOG2_INFO  tetherd: tetherd 0.1.0 starting as node qnxqemu-a (uid 900): 1 proxy peer(s), exporter off
-Nov 21 11:22:52.473              tetherd.108859421                  log      0      SLOG2_INFO  tetherd: attached /net/qnxqemu-b -> 192.168.122.147:7755 (deadline 2000 ms)
-Nov 21 11:22:52.486              tetherd.108859421                  log      0      SLOG2_INFO  tetherd: /net/qnxqemu-b: link up to qnxqemu-b (192.168.122.147:7755, TLS 1.3, generation 1) in 12 ms
+Nov 22 20:27:04.413              tetherd.191651869                  log*     0      SLOG2_INFO  tetherd: tetherd 0.1.0 starting as node qnxqemu-a (uid 900): 1 proxy peer(s), exporter off
+Nov 22 20:27:04.422              tetherd.191651869                  log      0      SLOG2_INFO  tetherd: attached /net/qnxqemu-b -> 192.168.122.147:7755 (deadline 2000 ms)
+Nov 22 20:27:04.435              tetherd.191651869                  log      0      SLOG2_INFO  tetherd: /net/qnxqemu-b: link up to qnxqemu-b (192.168.122.147:7755, TLS 1.3, generation 1) in 11 ms
 PASS: A's proxy logs to slog2
 records: file=10 slog2=10
 PASS: slog2 holds every record of the audit file
 == 3. tether audit on B
-2026-11-21T11:22:54.072Z peer=qnxqemu-a op=devctl path=/dev/demo_sensor result=DENIED:Permission denied dur_us=0 detail=devctl 0x00000318 not in devctl_allow
-2026-11-21T11:22:54.074Z peer=qnxqemu-a op=devctl path=/dev/demo_sensor result=DENIED:Permission denied dur_us=0 detail=devctl 0x80040564 not in devctl_allow
-2026-11-21T11:22:54.075Z peer=qnxqemu-a op=close path=/dev/demo_sensor result=ok dur_us=0
+2026-11-22T20:27:06.183Z peer=qnxqemu-a op=devctl path=/dev/demo_sensor result=DENIED:Permission denied dur_us=0 detail=devctl 0x00000318 not in devctl_allow
+2026-11-22T20:27:06.184Z peer=qnxqemu-a op=devctl path=/dev/demo_sensor result=DENIED:Permission denied dur_us=0 detail=devctl 0x80040564 not in devctl_allow
+2026-11-22T20:27:06.185Z peer=qnxqemu-a op=close path=/dev/demo_sensor result=ok dur_us=0
 PASS: tether audit --tail 3 prints the last three records
-2026-11-21T11:22:54.060Z peer=qnxqemu-a op=open path=/etc/passwd result=DENIED:Permission denied dur_us=0 detail=not exported to this peer
-2026-11-21T11:22:54.072Z peer=qnxqemu-a op=devctl path=/dev/demo_sensor result=DENIED:Permission denied dur_us=0 detail=devctl 0x00000318 not in devctl_allow
-2026-11-21T11:22:54.074Z peer=qnxqemu-a op=devctl path=/dev/demo_sensor result=DENIED:Permission denied dur_us=0 detail=devctl 0x80040564 not in devctl_allow
+2026-11-22T20:27:06.170Z peer=qnxqemu-a op=open path=/etc/passwd result=DENIED:Permission denied dur_us=0 detail=not exported to this peer
+2026-11-22T20:27:06.183Z peer=qnxqemu-a op=devctl path=/dev/demo_sensor result=DENIED:Permission denied dur_us=0 detail=devctl 0x00000318 not in devctl_allow
+2026-11-22T20:27:06.184Z peer=qnxqemu-a op=devctl path=/dev/demo_sensor result=DENIED:Permission denied dur_us=0 detail=devctl 0x80040564 not in devctl_allow
 PASS: tether audit --denied prints exactly the 3 denials of the file
 tether: cannot read /data/tether/audit.log: Permission denied. fix: run as root or as the tetherd user (the file is mode 0640)
 exit=1
 PASS: an unprivileged user (qnxuser) cannot read the 0640 audit file and is told how to fix it
-2026-11-21T11:22:53.021Z peer=qnxqemu-a op=connect path=- result=ok dur_us=0 detail=192.168.122.146:44637
-2026-11-21T11:22:54.037Z peer=qnxqemu-a op=open path=/data/share/hello.txt result=ok dur_us=822
-2026-11-21T11:22:54.040Z peer=qnxqemu-a op=read path=/data/share/hello.txt result=ok dur_us=269
-2026-11-21T11:22:54.042Z peer=qnxqemu-a op=read path=/data/share/hello.txt result=ok dur_us=269
-2026-11-21T11:22:54.043Z peer=qnxqemu-a op=close path=/data/share/hello.txt result=ok dur_us=0
-2026-11-21T11:22:54.060Z peer=qnxqemu-a op=open path=/etc/passwd result=DENIED:Permission denied dur_us=0 detail=not exported to this peer
-2026-11-21T11:22:54.071Z peer=qnxqemu-a op=open path=/dev/demo_sensor result=ok dur_us=594
-2026-11-21T11:22:54.072Z peer=qnxqemu-a op=devctl path=/dev/demo_sensor result=DENIED:Permission denied dur_us=0 detail=devctl 0x00000318 not in devctl_allow
-2026-11-21T11:22:54.074Z peer=qnxqemu-a op=devctl path=/dev/demo_sensor result=DENIED:Permission denied dur_us=0 detail=devctl 0x80040564 not in devctl_allow
-2026-11-21T11:22:54.075Z peer=qnxqemu-a op=close path=/dev/demo_sensor result=ok dur_us=0
-2026-11-21T11:22:56.662Z peer=qnxqemu-a op=open path=/data/share/sub/nested.txt result=ok dur_us=687
-2026-11-21T11:22:56.664Z peer=qnxqemu-a op=devctl path=/data/share/sub/nested.txt result=DENIED:Permission denied dur_us=0 detail=operation not allowed
-2026-11-21T11:22:56.667Z peer=qnxqemu-a op=read path=/data/share/sub/nested.txt result=ok dur_us=257
-2026-11-21T11:22:56.669Z peer=qnxqemu-a op=read path=/data/share/sub/nested.txt result=ok dur_us=209
-2026-11-21T11:22:56.670Z peer=qnxqemu-a op=close path=/data/share/sub/nested.txt result=ok dur_us=0
+2026-11-22T20:27:05.101Z peer=qnxqemu-a op=connect path=- result=ok dur_us=0 detail=192.168.122.146:31323
+2026-11-22T20:27:06.148Z peer=qnxqemu-a op=open path=/data/share/hello.txt result=ok dur_us=610
+2026-11-22T20:27:06.149Z peer=qnxqemu-a op=pread path=/data/share/hello.txt result=ok dur_us=238
+2026-11-22T20:27:06.151Z peer=qnxqemu-a op=pread path=/data/share/hello.txt result=ok dur_us=227
+2026-11-22T20:27:06.152Z peer=qnxqemu-a op=close path=/data/share/hello.txt result=ok dur_us=0
+2026-11-22T20:27:06.170Z peer=qnxqemu-a op=open path=/etc/passwd result=DENIED:Permission denied dur_us=0 detail=not exported to this peer
+2026-11-22T20:27:06.181Z peer=qnxqemu-a op=open path=/dev/demo_sensor result=ok dur_us=769
+2026-11-22T20:27:06.183Z peer=qnxqemu-a op=devctl path=/dev/demo_sensor result=DENIED:Permission denied dur_us=0 detail=devctl 0x00000318 not in devctl_allow
+2026-11-22T20:27:06.184Z peer=qnxqemu-a op=devctl path=/dev/demo_sensor result=DENIED:Permission denied dur_us=0 detail=devctl 0x80040564 not in devctl_allow
+2026-11-22T20:27:06.185Z peer=qnxqemu-a op=close path=/dev/demo_sensor result=ok dur_us=0
+2026-11-22T20:27:08.868Z peer=qnxqemu-a op=open path=/data/share/sub/nested.txt result=ok dur_us=322
+2026-11-22T20:27:08.869Z peer=qnxqemu-a op=devctl path=/data/share/sub/nested.txt result=DENIED:Permission denied dur_us=0 detail=operation not allowed
+2026-11-22T20:27:08.873Z peer=qnxqemu-a op=pread path=/data/share/sub/nested.txt result=ok dur_us=270
+2026-11-22T20:27:08.875Z peer=qnxqemu-a op=pread path=/data/share/sub/nested.txt result=ok dur_us=215
+2026-11-22T20:27:08.876Z peer=qnxqemu-a op=close path=/data/share/sub/nested.txt result=ok dur_us=0
 PASS: tether audit --follow --peer qnxqemu-a printed the records as they were written
 == result: 0 failure(s)
 [exit 0]

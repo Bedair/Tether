@@ -1,0 +1,25 @@
+full suite after M9.2 (make verify-qnx EVIDENCE_ROOT=logs/m92final, logs not committed), finished 2026-11-22 21:53
+M1.3: 26 passed, 0 failed, exit 0
+M2.3: 33 passed, 0 failed, exit 0
+M3.1: 25 passed, 0 failed, exit 0
+M3.2: 23 passed, 0 failed, exit 0
+M3.3: 7 passed, 0 failed, exit 0
+M3.4: 15 passed, 0 failed, exit 0
+M3.5: 7 passed, 0 failed, exit 0
+M4.1: 16 passed, 0 failed, exit 0
+M4.2: 27 passed, 0 failed, exit 0
+M4.3: 16 passed, 0 failed, exit 0
+M4.4: 6 passed, 0 failed, exit 0
+M5.1: 11 passed, 0 failed, exit 0
+M5.2: 24 passed, 0 failed, exit 0
+M5.3: 4 passed, 0 failed, exit 0
+M5.4: 5 passed, 0 failed, exit 0
+M6.1: 13 passed, 0 failed, exit 0
+M7.1: 14 passed, 0 failed, exit 0
+M7.2: 21 passed, 0 failed, exit 0
+M7.3: 22 passed, 0 failed, exit 0
+M8.1: 4 passed, 0 failed, exit 0
+M8.3: 13 passed, 0 failed, exit 0
+M9.2: 22 passed, 0 failed, exit 0
+QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+QNX qnxqemu-b 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64

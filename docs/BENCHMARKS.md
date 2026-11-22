@@ -34,7 +34,31 @@ open + close is two requests, readdir several.
 | 16 KiB | 7.6 | 748.7 |
 | 64 KiB | 20.8 | 2016.6 |
 
-Each read is one request, so throughput grows with the read size; there is no read-ahead (v1).
+These tables were measured before read-ahead (M9.2): each read was one request, so throughput grew with
+the read size, and lseek on a regular file was a request. The current build reads regular files ahead;
+see the next section.
+
+## Read-ahead (M9.2): before and after
+
+Same build, same nodes and files; A's `tetherd` with read-ahead (default) and with `-R` (off), 5 runs
+each, alternated P N N P P N N P P N (`scripts/bench_readahead.sh`, which runs `scripts/bench.sh`, the
+`make bench` script, with its latency and throughput parts). Median and min-max over the 5 runs; raw data
+and every run's summary in `evidence/M9.2-bench/` (`stats.txt`). QEMU, not representative.
+
+| Remote case | read-ahead off | read-ahead on |
+|---|---|---|
+| read 4 KiB blocks (MiB/s) | 2.4 (2.3-2.4) | 41.9 (40.7-42.1) |
+| read 16 KiB blocks (MiB/s) | 7.4 (7.3-7.4) | 40.8 (40.3-41.5) |
+| read 64 KiB blocks (MiB/s) | 20.2 (20.1-20.5) | 41.1 (40.6-41.4) |
+| lseek on a regular file, p50 (us) | 1401 (1368-1548) | 2 (2-3) |
+| read 64 B of `/dev/zero`, p50 (us) | 1368 (1331-1442) | 1384 (1304-1393) |
+| open + close, p50 (us) | 3450 (3409-3605) | 3450 (3414-3503) |
+
+A regular file opened read-only is read with positional requests of 64 KiB, up to 4 ahead of the reader,
+so the throughput no longer depends on the read size; on these QEMU nodes it levels off near 41 MiB/s. The
+position of such a file is kept on A, so lseek no longer crosses the network. Devices are never read ahead
+(`/dev/zero` and the other device cases are unchanged within the run-to-run spread); `tests/qnx/M9.2.sh`
+checks that a device returns exactly the readings it produced.
 
 ## Failure detection and recovery (10 silent link cuts, `cut-runs.txt`)
 

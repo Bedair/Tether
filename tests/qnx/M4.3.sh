@@ -26,7 +26,7 @@ tb 'ls -l /data/tether/audit.log; sudo -n cat /data/tether/audit.log' | tee "$SC
 grep -qE '^-rw-r----- .* tether +tether .*/data/tether/audit.log' "$SCRATCH/file"; check $? "the audit file is mode 0640, owned by the tetherd user"
 grep -qE '^20[0-9-]{8}T[0-9:.]{12}Z peer=qnxqemu-a op=open path=/data/share/hello.txt result=ok dur_us=[0-9]+$' "$SCRATCH/file"
 check $? "an allowed open is recorded with time, peer, operation, path, result and duration"
-grep -qE 'peer=qnxqemu-a op=read path=/data/share/hello.txt result=ok dur_us=[0-9]+' "$SCRATCH/file"; check $? "...and so is the read"
+grep -qE 'peer=qnxqemu-a op=p?read path=/data/share/hello.txt result=ok dur_us=[0-9]+' "$SCRATCH/file"; check $? "...and so is the read (op=pread for a regular file since M9.2 read-ahead)"
 grep -q 'peer=qnxqemu-a op=open path=/etc/passwd result=DENIED:Permission denied .*not exported' "$SCRATCH/file"; check $? "the denied path is recorded with the reason"
 grep -q 'op=devctl path=/dev/demo_sensor result=DENIED:Permission denied .*not in devctl_allow' "$SCRATCH/file"; check $? "the denied devctl is recorded with the reason"
 grep -q 'peer=qnxqemu-a op=connect path=- result=ok' "$SCRATCH/file"; check $? "the authenticated connection is recorded"

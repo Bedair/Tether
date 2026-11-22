@@ -1,0 +1,9 @@
+# Use case (README.md, "Use case"): the compute board of a robot. Invented names and addresses.
+# Validated by tether check-policy (make verify-host).
+node: compute
+identity: { cert: /etc/tether/node.crt, key: /etc/tether/node.key }
+peers:
+  sensor:
+    address: 10.0.0.2:7755
+    cert_fingerprint: "sha256:00000000000000000000000000000000000000000000000000000000000000c2"
+    timeout_ms: 500

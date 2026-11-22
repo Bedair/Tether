@@ -70,7 +70,7 @@ int LLVMFuzzerTestOneInput(const uint8_t *data, size_t size)
     static const uint8_t kinds[][2] = {
         { TP_HELLO, 0 }, { TP_OPEN, 0 }, { TP_CLOSE, 0 }, { TP_DEVCTL, 0 },
         { TP_IO, TP_IO_READ }, { TP_IO, TP_IO_WRITE }, { TP_IO, TP_IO_LSEEK }, { TP_IO, TP_IO_FSTAT },
-        { TP_IO, TP_IO_READDIR }, { TP_IO, TP_IO_STATPATH }, { TP_IO, TP_IO_POLL },
+        { TP_IO, TP_IO_READDIR }, { TP_IO, TP_IO_STATPATH }, { TP_IO, TP_IO_POLL }, { TP_IO, TP_IO_PREAD },
     };
     const uint8_t *kd = kinds[data[0] % (sizeof(kinds) / sizeof(kinds[0]))];
     data++;

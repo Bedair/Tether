@@ -1,0 +1,2 @@
+RUNS=5 scripts/bench_readahead.sh evidence/M9.2-bench
+# = scripts/bench.sh (make bench) with PARTS="lat thru", 10 times, alternated P N N P P N N P P N; N = A's tetherd -R (read-ahead off)

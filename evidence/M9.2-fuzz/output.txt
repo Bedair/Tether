@@ -1,0 +1,6 @@
+fuzz exit 0
+merge exit 0
+Done 292264306 runs in 601 second(s)
+stat::number_of_executed_units: 292264306
+crash files: 0
+host-verified (protocol decoder incl. PREAD, 10 min libFuzzer)

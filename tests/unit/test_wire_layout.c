@@ -111,6 +111,12 @@ static const uint8_t g_poll[] = {
     0, 0, 0, 0, 0, 0, 0, 0,                          /* offset */
     0x00, 0x00, 0x00, 0x00                           /* no data */
 };
+static const uint8_t g_pread[] = {
+    0x00, 0x00, 0x00, 0x05, 0x08, 0x00, 0x00, 0x00,  /* handle 5, op PREAD, whence, reserved */
+    0x00, 0x01, 0x00, 0x00,                          /* count 65536 */
+    0x00, 0x00, 0x00, 0x01, 0x00, 0x02, 0x00, 0x00,  /* offset 0x100020000 (past 4 GiB) */
+    0x00, 0x00, 0x00, 0x00                           /* no data */
+};
 static const uint8_t g_devctl[] = {
     0x00, 0x00, 0x00, 0x09,  /* handle */
     0xc0, 0x08, 0x04, 0x01,  /* dcmd */
@@ -192,6 +198,15 @@ static void test_requests(void)
     io.data_len = 0;
     CHECK(same(out, tp_enc_io(&io, out, sizeof(out)), g_poll, sizeof(g_poll)));
 
+    memset(&io, JUNK, sizeof(io));
+    io.handle = 5;
+    io.op = TP_IO_PREAD;
+    io.whence = 0;
+    io.count = 65536;
+    io.offset = 0x100020000LL;
+    io.data_len = 0;
+    CHECK(same(out, tp_enc_io(&io, out, sizeof(out)), g_pread, sizeof(g_pread)));
+
     struct tp_devctl dc;
     memset(&dc, JUNK, sizeof(dc));
     dc.handle = 9;
@@ -230,6 +245,9 @@ static void test_requests(void)
               memcmp(m.u.io.data, "/d", 2) == 0);
         CHECK_EQ(dec_at(TP_IO, g_poll, sizeof(g_poll), off, &m), TP_OK);
         CHECK(m.u.io.handle == 4 && m.u.io.op == TP_IO_POLL && m.u.io.count == 3 && m.u.io.data_len == 0);
+        CHECK_EQ(dec_at(TP_IO, g_pread, sizeof(g_pread), off, &m), TP_OK);
+        CHECK(m.u.io.handle == 5 && m.u.io.op == TP_IO_PREAD && m.u.io.count == 65536 &&
+              m.u.io.offset == 0x100020000LL && m.u.io.data_len == 0);
         CHECK_EQ(dec_at(TP_DEVCTL, g_devctl, sizeof(g_devctl), off, &m), TP_OK);
         CHECK(m.u.devctl.handle == 9 && m.u.devctl.dcmd == 0xc0080401u && m.u.devctl.out_max == 8 &&
               m.u.devctl.data_len == 2 && m.u.devctl.data[0] == 0xaa && m.u.devctl.data[1] == 0xbb);

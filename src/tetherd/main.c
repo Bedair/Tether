@@ -49,15 +49,16 @@ static SSL_CTX *make_ctx(int server)
 int main(int argc, char **argv)
 {
     const char *path = "/etc/tether/policy.yaml";
-    int verbose = 0, opt;
-    while ((opt = getopt(argc, argv, "c:vfV")) != -1) {
+    int verbose = 0, readahead = 1, opt;
+    while ((opt = getopt(argc, argv, "c:vfVR")) != -1) {
         switch (opt) {
         case 'c': path = optarg; break;
+        case 'R': readahead = 0; break;
         case 'v': verbose = 1; break;
         case 'f': break;
         case 'V': (void)printf("tetherd %s (protocol %u)\n", TETHER_VERSION, 1u); return 0;
         default:
-            (void)fprintf(stderr, "usage: tetherd [-c policy.yaml] [-v] [-f] [-V]\n");
+            (void)fprintf(stderr, "usage: tetherd [-c policy.yaml] [-v] [-f] [-V] [-R (no read-ahead)]\n");
             return 2;
         }
     }
@@ -103,6 +104,7 @@ int main(int argc, char **argv)
         tls_ctx_free(sctx);
     }
     SSL_CTX *cctx = make_ctx(0);
+    proxy_set_readahead(readahead);
     if (cctx == NULL || proxy_start(&pol, cctx) != 0) {
         if (exporter_pid > 0) {
             (void)kill(exporter_pid, SIGTERM);

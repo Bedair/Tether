@@ -1,0 +1,117 @@
+date: 2026-11-22 21:02:36 CET
+$ RUNS=5 scripts/bench_readahead.sh evidence/M9.2-bench
+-- run 1 mode P (2026-11-22 21:02:36)
+remote A->B lat op=open n=1000 p50=3454 p99=5564 p99.9=41727 max=41727 errors=0
+remote A->B lat op=read64 n=1000 p50=1304 p99=3128 p99.9=3774 max=3774 errors=0
+remote A->B lat op=read4k n=1000 p50=1580 p99=3492 p99.9=4782 max=4782 errors=0
+remote A->B lat op=lseek n=1000 p50=2 p99=97 p99.9=141 max=141 errors=0
+remote A->B thru bs=4096 mib=64 seconds=1.522 mib_per_s=42.1 errors=0
+remote A->B thru bs=16384 mib=64 seconds=1.587 mib_per_s=40.3 errors=0
+remote A->B thru bs=65536 mib=64 seconds=1.570 mib_per_s=40.8 errors=0
+bench: results in /home/bedair/workspace/Tether/evidence/M9.2-bench/run1-P (QEMU, not representative); 0 failed case(s)
+-- run 2 mode N (2026-11-22 21:03:22)
+remote A->B lat op=open n=1000 p50=3605 p99=5734 p99.9=7998 max=7998 errors=0
+remote A->B lat op=read64 n=1000 p50=1406 p99=3311 p99.9=7122 max=7122 errors=0
+remote A->B lat op=read4k n=1000 p50=1561 p99=3510 p99.9=4002 max=4002 errors=0
+remote A->B lat op=lseek n=1000 p50=1548 p99=3398 p99.9=3761 max=3761 errors=0
+remote A->B thru bs=4096 mib=64 seconds=27.112 mib_per_s=2.4 errors=0
+remote A->B thru bs=16384 mib=64 seconds=8.683 mib_per_s=7.4 errors=0
+remote A->B thru bs=65536 mib=64 seconds=3.181 mib_per_s=20.1 errors=0
+bench: results in /home/bedair/workspace/Tether/evidence/M9.2-bench/run2-N (QEMU, not representative); 0 failed case(s)
+-- run 3 mode N (2026-11-22 21:04:46)
+remote A->B lat op=open n=1000 p50=3423 p99=5408 p99.9=39090 max=39090 errors=0
+remote A->B lat op=read64 n=1000 p50=1345 p99=3234 p99.9=4262 max=4262 errors=0
+remote A->B lat op=read4k n=1000 p50=1507 p99=3256 p99.9=3605 max=3605 errors=0
+remote A->B lat op=lseek n=1000 p50=1368 p99=3323 p99.9=3982 max=3982 errors=0
+remote A->B thru bs=4096 mib=64 seconds=27.266 mib_per_s=2.3 errors=0
+remote A->B thru bs=16384 mib=64 seconds=8.781 mib_per_s=7.3 errors=0
+remote A->B thru bs=65536 mib=64 seconds=3.169 mib_per_s=20.2 errors=0
+bench: results in /home/bedair/workspace/Tether/evidence/M9.2-bench/run3-N (QEMU, not representative); 0 failed case(s)
+-- run 4 mode P (2026-11-22 21:06:09)
+remote A->B lat op=open n=1000 p50=3450 p99=5427 p99.9=37935 max=37935 errors=0
+remote A->B lat op=read64 n=1000 p50=1393 p99=3375 p99.9=3978 max=3978 errors=0
+remote A->B lat op=read4k n=1000 p50=1504 p99=3274 p99.9=4248 max=4248 errors=0
+remote A->B lat op=lseek n=1000 p50=2 p99=96 p99.9=145 max=145 errors=0
+remote A->B thru bs=4096 mib=64 seconds=1.529 mib_per_s=41.9 errors=0
+remote A->B thru bs=16384 mib=64 seconds=1.570 mib_per_s=40.8 errors=0
+remote A->B thru bs=65536 mib=64 seconds=1.555 mib_per_s=41.1 errors=0
+bench: results in /home/bedair/workspace/Tether/evidence/M9.2-bench/run4-P (QEMU, not representative); 0 failed case(s)
+-- run 5 mode P (2026-11-22 21:06:56)
+remote A->B lat op=open n=1000 p50=3503 p99=5488 p99.9=6806 max=6806 errors=0
+remote A->B lat op=read64 n=1000 p50=1390 p99=3359 p99.9=3876 max=3876 errors=0
+remote A->B lat op=read4k n=1000 p50=1542 p99=3377 p99.9=3742 max=3742 errors=0
+remote A->B lat op=lseek n=1000 p50=2 p99=87 p99.9=157 max=157 errors=0
+remote A->B thru bs=4096 mib=64 seconds=1.572 mib_per_s=40.7 errors=0
+remote A->B thru bs=16384 mib=64 seconds=1.570 mib_per_s=40.8 errors=0
+remote A->B thru bs=65536 mib=64 seconds=1.545 mib_per_s=41.4 errors=0
+bench: results in /home/bedair/workspace/Tether/evidence/M9.2-bench/run5-P (QEMU, not representative); 0 failed case(s)
+-- run 6 mode N (2026-11-22 21:07:43)
+remote A->B lat op=open n=1000 p50=3450 p99=5478 p99.9=36368 max=36368 errors=0
+remote A->B lat op=read64 n=1000 p50=1368 p99=3346 p99.9=3746 max=3746 errors=0
+remote A->B lat op=read4k n=1000 p50=1497 p99=3352 p99.9=4139 max=4139 errors=0
+remote A->B lat op=lseek n=1000 p50=1392 p99=3351 p99.9=3764 max=3764 errors=0
+remote A->B thru bs=4096 mib=64 seconds=26.708 mib_per_s=2.4 errors=0
+remote A->B thru bs=16384 mib=64 seconds=8.666 mib_per_s=7.4 errors=0
+remote A->B thru bs=65536 mib=64 seconds=3.122 mib_per_s=20.5 errors=0
+bench: results in /home/bedair/workspace/Tether/evidence/M9.2-bench/run6-N (QEMU, not representative); 0 failed case(s)
+-- run 7 mode N (2026-11-22 21:09:06)
+remote A->B lat op=open n=1000 p50=3459 p99=5544 p99.9=39832 max=39832 errors=0
+remote A->B lat op=read64 n=1000 p50=1442 p99=3390 p99.9=4017 max=4017 errors=0
+remote A->B lat op=read4k n=1000 p50=1527 p99=3377 p99.9=3904 max=3904 errors=0
+remote A->B lat op=lseek n=1000 p50=1401 p99=3303 p99.9=3958 max=3958 errors=0
+remote A->B thru bs=4096 mib=64 seconds=27.121 mib_per_s=2.4 errors=0
+remote A->B thru bs=16384 mib=64 seconds=8.657 mib_per_s=7.4 errors=0
+remote A->B thru bs=65536 mib=64 seconds=3.153 mib_per_s=20.3 errors=0
+bench: results in /home/bedair/workspace/Tether/evidence/M9.2-bench/run7-N (QEMU, not representative); 0 failed case(s)
+-- run 8 mode P (2026-11-22 21:10:28)
+remote A->B lat op=open n=1000 p50=3414 p99=5355 p99.9=35482 max=35482 errors=0
+remote A->B lat op=read64 n=1000 p50=1343 p99=3303 p99.9=4147 max=4147 errors=0
+remote A->B lat op=read4k n=1000 p50=1496 p99=3392 p99.9=3981 max=3981 errors=0
+remote A->B lat op=lseek n=1000 p50=2 p99=103 p99.9=271 max=271 errors=0
+remote A->B thru bs=4096 mib=64 seconds=1.541 mib_per_s=41.5 errors=0
+remote A->B thru bs=16384 mib=64 seconds=1.556 mib_per_s=41.1 errors=0
+remote A->B thru bs=65536 mib=64 seconds=1.577 mib_per_s=40.6 errors=0
+bench: results in /home/bedair/workspace/Tether/evidence/M9.2-bench/run8-P (QEMU, not representative); 0 failed case(s)
+-- run 9 mode P (2026-11-22 21:11:15)
+remote A->B lat op=open n=1000 p50=3421 p99=5434 p99.9=8386 max=8386 errors=0
+remote A->B lat op=read64 n=1000 p50=1384 p99=3315 p99.9=3843 max=3843 errors=0
+remote A->B lat op=read4k n=1000 p50=1441 p99=3414 p99.9=3732 max=3732 errors=0
+remote A->B lat op=lseek n=1000 p50=3 p99=102 p99.9=212 max=212 errors=0
+remote A->B thru bs=4096 mib=64 seconds=1.520 mib_per_s=42.1 errors=0
+remote A->B thru bs=16384 mib=64 seconds=1.542 mib_per_s=41.5 errors=0
+remote A->B thru bs=65536 mib=64 seconds=1.551 mib_per_s=41.3 errors=0
+bench: results in /home/bedair/workspace/Tether/evidence/M9.2-bench/run9-P (QEMU, not representative); 0 failed case(s)
+-- run 10 mode N (2026-11-22 21:12:02)
+remote A->B lat op=open n=1000 p50=3409 p99=5299 p99.9=39195 max=39195 errors=0
+remote A->B lat op=read64 n=1000 p50=1331 p99=3322 p99.9=3798 max=3798 errors=0
+remote A->B lat op=read4k n=1000 p50=1499 p99=3439 p99.9=3807 max=3807 errors=0
+remote A->B lat op=lseek n=1000 p50=1420 p99=3485 p99.9=3864 max=3864 errors=0
+remote A->B thru bs=4096 mib=64 seconds=26.825 mib_per_s=2.4 errors=0
+remote A->B thru bs=16384 mib=64 seconds=8.677 mib_per_s=7.4 errors=0
+remote A->B thru bs=65536 mib=64 seconds=3.161 mib_per_s=20.2 errors=0
+bench: results in /home/bedair/workspace/Tether/evidence/M9.2-bench/run10-N (QEMU, not representative); 0 failed case(s)
+M9.2 read-ahead before/after; median and min-max over the runs; QEMU, not representative
+thru bs=16384 MiB/s    read-ahead off runs=5 median=7.4 min=7.3 max=7.4 values=7.4,7.4,7.3,7.4,7.4
+thru bs=16384 MiB/s    read-ahead on  runs=5 median=40.8 min=40.3 max=41.5 values=40.3,40.8,40.8,41.1,41.5
+thru bs=4096 MiB/s     read-ahead off runs=5 median=2.4 min=2.3 max=2.4 values=2.4,2.4,2.3,2.4,2.4
+thru bs=4096 MiB/s     read-ahead on  runs=5 median=41.9 min=40.7 max=42.1 values=42.1,41.9,40.7,41.5,42.1
+thru bs=65536 MiB/s    read-ahead off runs=5 median=20.2 min=20.1 max=20.5 values=20.2,20.1,20.2,20.5,20.3
+thru bs=65536 MiB/s    read-ahead on  runs=5 median=41.1 min=40.6 max=41.4 values=40.8,41.1,41.4,40.6,41.3
+lat devctl p50 us      read-ahead off runs=5 median=1438.0 min=1341.0 max=1450.0 values=1445,1450,1406,1438,1341
+lat devctl p50 us      read-ahead on  runs=5 median=1358.0 min=1286.0 max=1433.0 values=1433,1398,1358,1312,1286
+lat lseek p50 us       read-ahead off runs=5 median=1401.0 min=1368.0 max=1548.0 values=1420,1548,1368,1392,1401
+lat lseek p50 us       read-ahead on  runs=5 median=2.0 min=2.0 max=3.0 values=2,2,2,2,3
+lat open p50 us        read-ahead off runs=5 median=3450.0 min=3409.0 max=3605.0 values=3409,3605,3423,3450,3459
+lat open p50 us        read-ahead on  runs=5 median=3450.0 min=3414.0 max=3503.0 values=3454,3450,3503,3414,3421
+lat read4k p50 us      read-ahead off runs=5 median=1507.0 min=1497.0 max=1561.0 values=1499,1561,1507,1497,1527
+lat read4k p50 us      read-ahead on  runs=5 median=1504.0 min=1441.0 max=1580.0 values=1580,1504,1542,1496,1441
+lat read64 p50 us      read-ahead off runs=5 median=1368.0 min=1331.0 max=1442.0 values=1331,1406,1345,1368,1442
+lat read64 p50 us      read-ahead on  runs=5 median=1384.0 min=1304.0 max=1393.0 values=1304,1393,1390,1343,1384
+lat readdir p50 us     read-ahead off runs=5 median=8462.0 min=8192.0 max=8643.0 values=8643,8356,8462,8495,8192
+lat readdir p50 us     read-ahead on  runs=5 median=8612.0 min=8252.0 max=8663.0 values=8622,8612,8663,8462,8252
+lat stat p50 us        read-ahead off runs=5 median=1542.0 min=1509.0 max=1622.0 values=1552,1622,1519,1542,1509
+lat stat p50 us        read-ahead on  runs=5 median=1578.0 min=1504.0 max=1634.0 values=1575,1578,1504,1634,1590
+lat write64 p50 us     read-ahead off runs=5 median=1396.0 min=1339.0 max=1432.0 values=1401,1339,1396,1432,1392
+lat write64 p50 us     read-ahead on  runs=5 median=1401.0 min=1375.0 max=1419.0 values=1386,1419,1409,1375,1401
+bench-readahead: 0 failed run(s); results in evidence/M9.2-bench
+[exit 0]

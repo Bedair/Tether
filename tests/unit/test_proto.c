@@ -196,6 +196,86 @@ static void test_io(void)
     CHECK_EQ(tp_enc_io(&w, buf, 28), TP_ERR_SPACE);
 }
 
+/* PREAD (M9.2): a positional read for read-ahead on regular files: count like READ, offset >= 0, the fd
+ * position is not used or moved; the reply is a READ reply (status = byte count). */
+static void test_pread(void)
+{
+    struct tp_msg m;
+    struct tp_io r = { 7, TP_IO_PREAD, 0, 65536, 131072, 0, NULL };
+    int n = tp_enc_io(&r, buf, sizeof(buf));
+    CHECK_EQ(n, 24);
+    CHECK_EQ(decode(TP_IO, buf, (size_t)n, &m), TP_OK);
+    CHECK(m.u.io.handle == 7 && m.u.io.op == TP_IO_PREAD && m.u.io.count == 65536 && m.u.io.offset == 131072);
+    check_truncations(TP_IO, buf, (size_t)n);
+    r.offset = 0x7fffffffffffffffLL; /* any offset >= 0 is legal; past EOF the exporter returns 0 bytes */
+    CHECK(tp_enc_io(&r, buf, sizeof(buf)) == 24);
+
+    struct tp_io bad = r;
+    bad.offset = -1;
+    CHECK_EQ(tp_enc_io(&bad, buf, sizeof(buf)), TP_ERR_FIELD);
+    bad = r;
+    bad.count = 0;
+    CHECK_EQ(tp_enc_io(&bad, buf, sizeof(buf)), TP_ERR_FIELD);
+    bad.count = TP_MAX_DATA + 1;
+    CHECK_EQ(tp_enc_io(&bad, buf, sizeof(buf)), TP_ERR_FIELD);
+    bad = r;
+    bad.handle = 0;
+    CHECK_EQ(tp_enc_io(&bad, buf, sizeof(buf)), TP_ERR_FIELD);
+    bad = r;
+    bad.whence = 1;
+    CHECK_EQ(tp_enc_io(&bad, buf, sizeof(buf)), TP_ERR_FIELD);
+    static const uint8_t d1[1] = { 1 };
+    bad = r;
+    bad.data_len = 1;
+    bad.data = d1;
+    CHECK_EQ(tp_enc_io(&bad, buf, sizeof(buf)), TP_ERR_FIELD);
+
+    /* On the wire: a negative offset, a whence and data are refused. */
+    r.offset = 5;
+    n = tp_enc_io(&r, buf, sizeof(buf));
+    buf[12] = 0x80; /* offset's top byte: negative */
+    CHECK_EQ(decode(TP_IO, buf, (size_t)n, &m), TP_ERR_FIELD);
+    n = tp_enc_io(&r, buf, sizeof(buf));
+    buf[5] = 1;
+    CHECK_EQ(decode(TP_IO, buf, (size_t)n, &m), TP_ERR_FIELD);
+    /* The op after PREAD is unknown. */
+    n = tp_enc_io(&r, buf, sizeof(buf));
+    buf[4] = TP_IO_PREAD + 1;
+    CHECK_EQ(decode(TP_IO, buf, (size_t)n, &m), TP_ERR_TYPE);
+
+    /* OPEN reply flags: TP_OPEN_STATELESS (1) and TP_OPEN_REGULAR (2); any other bit is refused. */
+    struct tp_reply o, od;
+    memset(&o, 0, sizeof(o));
+    o.handle = 9;
+    o.status = TP_OPEN_STATELESS | TP_OPEN_REGULAR;
+    n = tp_enc_reply(TP_OPEN, 0, &o, buf, sizeof(buf));
+    CHECK_EQ(tp_dec_reply(TP_OPEN, 0, buf, (size_t)n, &od), TP_OK);
+    CHECK(od.status == 3 && od.handle == 9);
+    o.status = 4;
+    CHECK_EQ(tp_enc_reply(TP_OPEN, 0, &o, buf, sizeof(buf)), TP_ERR_FIELD);
+    o.status = 0;
+    n = tp_enc_reply(TP_OPEN, 0, &o, buf, sizeof(buf));
+    buf[3] = 4;
+    CHECK_EQ(tp_dec_reply(TP_OPEN, 0, buf, (size_t)n, &od), TP_ERR_FIELD);
+
+    /* Reply: like READ, the status must equal the data length. */
+    struct tp_reply rep, d;
+    memset(&rep, 0, sizeof(rep));
+    static const uint8_t data[3] = { 'x', 'y', 'z' };
+    rep.status = 3;
+    rep.data = data;
+    rep.data_len = 3;
+    n = tp_enc_reply(TP_IO, TP_IO_PREAD, &rep, buf, sizeof(buf));
+    CHECK_EQ(tp_dec_reply(TP_IO, TP_IO_PREAD, buf, (size_t)n, &d), TP_OK);
+    CHECK(d.data_len == 3 && memcmp(d.data, "xyz", 3) == 0);
+    buf[3] = 2;
+    CHECK_EQ(tp_dec_reply(TP_IO, TP_IO_PREAD, buf, (size_t)n, &d), TP_ERR_FIELD);
+    rep.status = -TP_ESPIPE; /* not a regular file */
+    n = tp_enc_reply(TP_IO, TP_IO_PREAD, &rep, buf, sizeof(buf));
+    CHECK_EQ(tp_dec_reply(TP_IO, TP_IO_PREAD, buf, (size_t)n, &d), TP_OK);
+    CHECK_EQ(d.status, -TP_ESPIPE);
+}
+
 /* POLL (M7.3): count = wanted conditions (IN, OUT, PRI), reply status = conditions met (+ ERR, HUP). */
 static void test_poll(void)
 {
@@ -301,12 +381,12 @@ static void test_replies(void)
 {
     struct tp_reply r, d;
     memset(&r, 0, sizeof(r));
-    r.status = 5;
+    r.status = 3; /* TP_OPEN_STATELESS | TP_OPEN_REGULAR */
     r.handle = 77;
     int n = tp_enc_reply(TP_OPEN, 0, &r, buf, sizeof(buf));
     CHECK_EQ(n, 8);
     CHECK_EQ(tp_dec_reply(TP_OPEN, 0, buf, (size_t)n, &d), TP_OK);
-    CHECK(d.status == 5 && d.handle == 77);
+    CHECK(d.status == 3 && d.handle == 77);
     CHECK_EQ(tp_dec_reply(TP_OPEN, 0, buf, (size_t)n - 1, &d), TP_ERR_SHORT);
 
     r.status = -TP_ETIMEDOUT;
@@ -423,6 +503,7 @@ int main(void)
     test_paths();
     test_open();
     test_io();
+    test_pread();
     test_poll();
     test_devctl_close_cancel_ping_error();
     test_hello();

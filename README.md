@@ -54,6 +54,10 @@ itself a resource manager can stand in for any of them without kernel changes.
   serves the request at that priority, clamped per export. With CPU load on the exporting node, a
   priority-30 remote read had a median p50 of 4.2 ms (runs 4.2-4.4) with propagation and 20.0 ms
   (14.6-20.2) without it, p99 6.8 ms against 23.0 ms (5 alternated runs per mode, `evidence/AUDIT.2/`).
+- **Read-ahead for files.** A regular file opened read-only is read with positional requests, up to
+  4 x 64 KiB ahead of the reader; devices, FIFOs and other servers never are, so no device data is taken
+  early (`tests/qnx/M9.2.sh`). Remote file reads went from 2.4 to 41.9 MiB/s with 4 KiB reads on QEMU
+  ([benchmarks](docs/BENCHMARKS.md)).
 - **Operable.** `tether status | ls | ping | keygen | fingerprint | check-policy | audit` on the node
   ([docs/CLI.md](docs/CLI.md)), plus `/net/<node>/.status` and a host dashboard
   (`tools/host/tether_dash.py`).
@@ -68,6 +72,75 @@ tetherd proxy: resource manager attached at /net/<node>  | mapped unprivileged l
   | unblock handling (client timeouts and signals)       v
   +---- TLS 1.3, mutual authentication, framed protocol ---- local device or resource manager
 ```
+
+## Use case: a robot with a compute board and a sensor board
+
+An illustrative example (names, addresses and paths are invented). A robot has two QNX 8.0 boards on
+one Ethernet link. The **sensor board** runs the IMU driver, a resource manager at `/dev/demo_sensor`
+(the demo sensor stands in for it here), and keeps calibration files in `/data/calib`. The
+**compute board** runs perception and planning and needs both. With Qnet it would have opened
+`/net/sensor/dev/...`; QNX 8.0 removed Qnet
+([discontinuation notice](https://www.qnx.com/developers/docs/relnotes8.0/com.qnx.doc.discontinuation_notice/topic/networking.html)),
+so on QNX 8.0 the compute board can no longer simply open the sensor board's devices.
+
+The sensor board decides what the compute board may do, `config/usecase/sensor-board.yaml`:
+
+```yaml
+# Use case (README.md, "Use case"): the sensor board of a robot. Invented names and paths; the demo
+# sensor stands in for the IMU driver's resource manager. Validated by tether check-policy (make verify-host).
+node: sensor
+listen: 0.0.0.0:7755
+identity: { cert: /etc/tether/node.crt, key: /etc/tether/node.key }
+peers:
+  compute: { cert_fingerprint: "sha256:00000000000000000000000000000000000000000000000000000000000000c1", map_user: tether_compute }
+exports:
+  - path: /dev/demo_sensor              # the IMU driver: read samples, set the rate, never calibrate remotely
+    ops: [open, read, devctl, stat]
+    devctl_allow: [DCMD_DEMO_GET_STATS, DCMD_DEMO_SET_RATE]
+    peers: [compute]
+    timeout_ms: 200
+    reopen: stateless
+    priority: [10, 40]
+  - path: /data/calib                   # calibration files: read-only for the compute board
+    ops: [open, read, lseek, stat, readdir]
+    peers: [compute]
+limits: { max_open_per_peer: 32, max_inflight_per_peer: 16, max_msg_bytes: 65600, rate_per_s: 2000 }
+audit: { file: /var/log/tether-audit.log }
+```
+
+The compute board only names its peer, `config/usecase/compute-board.yaml`:
+
+```yaml
+# Use case (README.md, "Use case"): the compute board of a robot. Invented names and addresses.
+# Validated by tether check-policy (make verify-host).
+node: compute
+identity: { cert: /etc/tether/node.crt, key: /etc/tether/node.key }
+peers:
+  sensor:
+    address: 10.0.0.2:7755
+    cert_fingerprint: "sha256:00000000000000000000000000000000000000000000000000000000000000c2"
+    timeout_ms: 500
+```
+
+Then, on the compute board, unchanged programs use the sensor board:
+
+```sh
+tether status                                          # the link to "sensor": up, with its RTT
+demo-client /net/sensor/dev/demo_sensor read           # a reading from the driver on the sensor board
+demo-client /net/sensor/dev/demo_sensor rate 100       # an allowed devctl
+demo-client /net/sensor/dev/demo_sensor calibrate 5    # refused (EACCES) and audited: not in devctl_allow
+cp /net/sensor/data/calib/imu.yaml /tmp/               # a read-only calibration file (read ahead)
+```
+
+What the policy buys, and the test behind each point: the compute board's requests run on the sensor
+board as the unprivileged user `tether_compute` (`tests/qnx/M3.2.sh`); calibration and writes to
+`/data/calib` are refused and logged (`tests/qnx/M4.2.sh`, `tests/qnx/M4.3.sh`); a sensor read that takes
+longer than 200 ms fails with `ETIMEDOUT` instead of stalling the planner (`tests/qnx/M3.1.sh`); a cut cable is
+reported within about 0.6 s and the driver handle reopens itself after the link returns, because the export
+is `reopen: stateless` (`tests/qnx/M5.1.sh`, `tests/qnx/M5.2.sh`); the planner's thread priority is
+carried to the sensor board, within 10-40 (`tests/qnx/M5.3.sh`). Both files pass
+`tether check-policy` in every `make verify-host`, and `make docs-check` checks that the two blocks above
+are exactly those files.
 
 ## Quickstart (two QEMU nodes)
 
@@ -131,8 +204,11 @@ output line that proves it, is [docs/EVIDENCE_MAP.md](docs/EVIDENCE_MAP.md) (32 
 No mmap or shared memory across nodes, no interrupts, no forwarding of arbitrary kernel messages, no
 real-time guarantee over the network, and no certification claims. Remote `select`/`poll`/`ionotify` work
 as a long-poll with documented limits.
-Throughput is one request per read (19.1-21.7 MiB/s with 64 KiB reads in three benchmark runs on QEMU), with no read-ahead. Details are
-in [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
+Regular files opened read-only are read ahead (up to 4 x 64 KiB); devices never are. On QEMU this raised
+reads of a remote file from 2.4 to 41.9 MiB/s with 4 KiB reads and from 20.2 to 41.1 MiB/s with 64 KiB
+reads (medians of 5 alternated runs, `evidence/M9.2-bench/`; `tetherd -R` turns it off). A single read
+returns at most 64 KiB. Details are in [docs/LIMITATIONS.md](docs/LIMITATIONS.md) and
+[docs/BENCHMARKS.md](docs/BENCHMARKS.md).
 
 ## Codelab
 

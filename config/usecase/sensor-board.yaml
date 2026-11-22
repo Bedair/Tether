@@ -1,0 +1,20 @@
+# Use case (README.md, "Use case"): the sensor board of a robot. Invented names and paths; the demo
+# sensor stands in for the IMU driver's resource manager. Validated by tether check-policy (make verify-host).
+node: sensor
+listen: 0.0.0.0:7755
+identity: { cert: /etc/tether/node.crt, key: /etc/tether/node.key }
+peers:
+  compute: { cert_fingerprint: "sha256:00000000000000000000000000000000000000000000000000000000000000c1", map_user: tether_compute }
+exports:
+  - path: /dev/demo_sensor              # the IMU driver: read samples, set the rate, never calibrate remotely
+    ops: [open, read, devctl, stat]
+    devctl_allow: [DCMD_DEMO_GET_STATS, DCMD_DEMO_SET_RATE]
+    peers: [compute]
+    timeout_ms: 200
+    reopen: stateless
+    priority: [10, 40]
+  - path: /data/calib                   # calibration files: read-only for the compute board
+    ops: [open, read, lseek, stat, readdir]
+    peers: [compute]
+limits: { max_open_per_peer: 32, max_inflight_per_peer: 16, max_msg_bytes: 65600, rate_per_s: 2000 }
+audit: { file: /var/log/tether-audit.log }

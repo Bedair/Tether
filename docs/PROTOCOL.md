@@ -62,10 +62,17 @@ The name in HELLO is informative (logs); the server never uses it for identity o
 | 5 | READDIR | handle != 0, count 1..65536 (reply size wanted), no data |
 | 6 | STATPATH | handle 0, data = path (stat of a path without opening it) |
 | 7 | POLL | handle != 0, count = conditions wanted (bit 0 IN, bit 1 OUT, bit 2 PRI; at least one, no other bits), no data. The server waits with `poll()` until one is met or shortly before the deadline (it keeps 1/10 of the budget, at most 100 ms, for the reply) |
+| 8 | PREAD | handle != 0, count 1..65536, offset >= 0, whence 0, no data. Positional read (`pread()`): the handle's position is neither used nor moved. Only on a handle the OPEN reply marked as a regular file; anything else gets `ESPIPE` without being read |
 
 POLL (added 2026-11-21 for M7.3, still protocol version 1: nothing was released before it) is the readiness
 long-poll behind remote `select()`, `poll()` and `ionotify()`. The server needs `read` in the export's `ops`
 for IN or PRI and `write` for OUT. A cancel interrupts the wait.
+
+PREAD (added 2026-11-22 for M9.2, still protocol version 1: nothing was released before it) carries the
+proxy's read-ahead. Several PREADs of one handle may be in flight at once and the server runs them on
+separate threads, which is why they name their offset instead of using the handle's position. The server
+needs `read` in the export's `ops` and audits them as `op=pread`. It refuses PREAD on devices, FIFOs and
+other servers (`ESPIPE`), so read-ahead can never take data a client did not ask for.
 
 Fields an operation does not use (whence, offset) must be 0.
 
@@ -76,9 +83,9 @@ Fields an operation does not use (whence, offset) must be 0.
 | Request | status | Body |
 |---|---|---|
 | HELLO | chosen protocol version | u16 name_len, server node name |
-| OPEN | 0 | u32 handle (non-zero; meaningful only on this connection) |
+| OPEN | flags: bit 0 the export is `reopen: stateless` (the client may reopen the path after a reconnect), bit 1 the opened object is a regular file (PREAD allowed); no other bits | u32 handle (non-zero; meaningful only on this connection) |
 | CLOSE, WRITE | bytes written for WRITE, else 0 | none |
-| READ | bytes read | u32 data_len (= status), data |
+| READ, PREAD | bytes read | u32 data_len (= status), data |
 | READDIR | number of entries (0 = end of directory) | u32 data_len, entries: u64 ino, u16 name_len (1..255), name (no `/`, no NUL) |
 | LSEEK | 0 | i64 new offset |
 | FSTAT, STATPATH | 0 | 96-byte stat (below) |

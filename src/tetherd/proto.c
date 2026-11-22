@@ -285,6 +285,8 @@ static int io_check(const struct tp_io *m)
     case TP_IO_READ:
     case TP_IO_READDIR:
         return m->handle != 0 && m->count >= 1 && m->count <= TP_MAX_DATA && m->data_len == 0;
+    case TP_IO_PREAD:
+        return m->handle != 0 && m->count >= 1 && m->count <= TP_MAX_DATA && m->data_len == 0 && m->offset >= 0;
     case TP_IO_WRITE:
         return m->handle != 0 && m->count == 0 && m->data_len <= TP_MAX_DATA;
     case TP_IO_LSEEK:
@@ -302,7 +304,8 @@ static int io_check(const struct tp_io *m)
 
 int tp_enc_io(const struct tp_io *m, uint8_t *out, size_t cap)
 {
-    if (!io_check(m) || (m->op != TP_IO_LSEEK && (m->whence != 0 || m->offset != 0))) {
+    if (!io_check(m) || (m->op != TP_IO_LSEEK && m->whence != 0) ||
+        (m->op != TP_IO_LSEEK && m->op != TP_IO_PREAD && m->offset != 0)) {
         return TP_ERR_FIELD;
     }
     struct wr w = { out, cap, 0, 0 };
@@ -434,7 +437,7 @@ int tp_enc_reply(uint8_t req_type, uint8_t io_op, const struct tp_reply *r, uint
         wr_bytes(&w, r->data, r->data_len);
         break;
     case TP_OPEN:
-        if (r->handle == 0) {
+        if (r->handle == 0 || ((uint32_t)r->status & ~TP_OPEN_FLAGS) != 0) {
             return TP_ERR_FIELD;
         }
         wr_u32(&w, r->handle);
@@ -452,6 +455,7 @@ int tp_enc_reply(uint8_t req_type, uint8_t io_op, const struct tp_reply *r, uint
     case TP_IO:
         switch (io_op) {
         case TP_IO_READ:
+        case TP_IO_PREAD:
         case TP_IO_READDIR:
             if (r->data_len > TP_MAX_DATA) {
                 return TP_ERR_FIELD;
@@ -544,7 +548,7 @@ int tp_dec_payload(struct tp_msg *m, const uint8_t *p, size_t n)
         if (r.err != 0) {
             break;
         }
-        if (x->op < TP_IO_READ || x->op > TP_IO_POLL) {
+        if (x->op < TP_IO_READ || x->op > TP_IO_PREAD) {
             return TP_ERR_TYPE;
         }
         if (x->data_len > TP_MAX_DATA) {
@@ -557,7 +561,8 @@ int tp_dec_payload(struct tp_msg *m, const uint8_t *p, size_t n)
         if (x->op == TP_IO_STATPATH && !tp_path_ok((const char *)x->data, x->data_len)) {
             return TP_ERR_PATH;
         }
-        if (rsv != 0 || !io_check(x) || (x->op != TP_IO_LSEEK && (x->whence != 0 || x->offset != 0))) {
+        if (rsv != 0 || !io_check(x) || (x->op != TP_IO_LSEEK && x->whence != 0) ||
+            (x->op != TP_IO_LSEEK && x->op != TP_IO_PREAD && x->offset != 0)) {
             return TP_ERR_FIELD;
         }
         break;
@@ -638,7 +643,7 @@ int tp_dec_reply(uint8_t req_type, uint8_t io_op, const uint8_t *p, size_t n, st
         break;
     case TP_OPEN:
         out->handle = rd_u32(&r);
-        if (r.err == 0 && out->handle == 0) {
+        if (r.err == 0 && (out->handle == 0 || ((uint32_t)out->status & ~TP_OPEN_FLAGS) != 0)) {
             return TP_ERR_FIELD;
         }
         break;
@@ -655,13 +660,14 @@ int tp_dec_reply(uint8_t req_type, uint8_t io_op, const uint8_t *p, size_t n, st
     case TP_IO:
         switch (io_op) {
         case TP_IO_READ:
+        case TP_IO_PREAD:
         case TP_IO_READDIR:
             out->data_len = rd_u32(&r);
             if (r.err == 0 && out->data_len > TP_MAX_DATA) {
                 return TP_ERR_TOOBIG;
             }
             out->data = rd_bytes(&r, out->data_len);
-            if (r.err == 0 && io_op == TP_IO_READ && (uint32_t)out->status != out->data_len) {
+            if (r.err == 0 && io_op != TP_IO_READDIR && (uint32_t)out->status != out->data_len) {
                 return TP_ERR_FIELD; /* a read's status is the byte count */
             }
             break;
