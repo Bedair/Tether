@@ -18,6 +18,16 @@ Policy: `config/secpol/tether.pol` (compiled by `make build` with the SDK's `sec
 
 With a type, `tetherd` needs no `on -A` abilities at all: the policy grants them.
 
+## Policy off against policy on (AUDIT.3)
+
+`tests/qnx/AUDIT.3.sh` (`evidence/AUDIT.3/`) runs right after a boot, when no policy is active
+(`/proc/boot/secpol.bin` does not exist and `on -T` cannot open a policy). With the policy **off**, the same
+`tetherd` binary started by root attaches `/net/rogue`, serves a peer mapped to `qnxuser` as uid 1000, and
+lets A read a local service that `policy.yaml` exports by mistake. After `secpolpush`, the same commands
+with the types (`on -T`) are refused: exit 1 naming the `allow_attach` rule, `setgroups failed: Operation
+not permitted` naming the rule, and `EPERM` for the typed service (which still works on B for its own
+client type). The binary's checksum is the same in both runs. The pushed policy stays active until reboot.
+
 ## Running it
 
 ```sh

@@ -409,3 +409,8 @@ Format: date, decision, reason, alternatives considered.
   Devpost now quote the medians. The demo's scene 6 still prints the M5.3 summary, which is true as shown.
   The Devpost's "Nothing hangs." was removed: a universal claim no test can show (and it kept the text
   under 600 words).
+- 2026-11-22 (AUDIT.3): the M7.2 controls run untyped while the policy is loaded, which is not "policy off".
+  `tests/qnx/AUDIT.3.sh` needs a node where no policy was pushed since boot (a pushed policy cannot be
+  removed), so it checks that precondition and stops otherwise; it is run on request, not by the full
+  suite (its name does not start with M), right after `scripts/nodes_up.sh` on rebooted nodes. The OFF
+  runs start everything as root, the strongest case for the claim "even when started as root".

@@ -32,7 +32,7 @@ reproduce are corrected or removed everywhere they appear. `DONE` counts only af
 - [x] [QNX] AUDIT.2 Priority (M5.3): at least 5 runs with propagation and 5 without, under identical load,
       alternated. Commit the raw data; report the median and the spread (min-max) of p50 and p99 per mode, labelled
       "QEMU, not representative"; update every document that quotes the result.
-- [ ] [QNX] AUDIT.3 Security policy (M7.2): a test where the blocked action succeeds with the security policy off
+- [x] [QNX] AUDIT.3 Security policy (M7.2): a test where the blocked action succeeds with the security policy off
       and fails with it on, on the same node and build, both outputs in the evidence. If it cannot be shown,
       reword the claim to what is shown.
 - [ ] [QNX] AUDIT.4 Remote select/ionotify (M7.3): confirm the tests exist, cover what the docs claim, and pass in
