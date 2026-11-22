@@ -54,7 +54,8 @@ PROMPT='You are continuing the Tether project. Follow CLAUDE.md exactly.
 1. Read PROGRESS.md, BLOCKERS.md, REVIEW.md (if present), docs/PLAN.md and docs/CONTEST_CHECKLIST.md. Run make doctor.
    Both QEMU nodes were just checked by scripts/nodes_up.sh (IPs in logs/ip_a and logs/ip_b; clocks synced).
 2. First fix every open item in the "Review fixes" section of docs/PLAN.md. Then work through unchecked tasks
-   in order (M1 to M8), test first, verifying and logging each one as CLAUDE.md requires.
+   in order (M1 to M9; M9 is the "M9 Post-audit improvements" section near the top, VIDEO tasks first),
+   test first, verifying and logging each one as CLAUDE.md requires.
    Skip Raspberry Pi tasks (QEMU only). Do not git push: overnight.sh pushes after an independent review.
 3. Times in PROGRESS.md, evidence and reports come only from `date` or git, never typed or estimated.
 4. Commit each task when it is verified. Unfinished work left uncommitted at the end is moved to a wip/<date>

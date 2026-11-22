@@ -24,7 +24,7 @@ every other non-human task is ticked. Requested by the human on 2026-11-22. Each
 `evidence/AUDIT.<n>/` (commands.txt, output.txt, target uname -a, date from `date`). Claims that do not
 reproduce are corrected or removed everywhere they appear. `DONE` counts only after a review PASS.
 
-- [x] [QNX] AUDIT.1 Claims: list every factual or numeric claim in README.md, docs/DEVPOST.md, docs/DEMO_SCRIPT.md,
+- [ ] [QNX] AUDIT.1 Claims: list every factual or numeric claim in README.md, docs/DEVPOST.md, docs/DEMO_SCRIPT.md,
       docs/CODELAB.md and release/captions.srt in `docs/CLAIMS_AUDIT.md` (claim, file:line, the test or benchmark
       it depends on, evidence path, reproduced value, status). Boot both nodes cold first (both VMs stopped, then
       `scripts/nodes_up.sh`; see `scripts/clean_checkout.sh` for the cold method), then re-run every such test
@@ -37,9 +37,22 @@ reproduce are corrected or removed everywhere they appear. `DONE` counts only af
       reword the claim to what is shown.
 - [x] [QNX] AUDIT.4 Remote select/ionotify (M7.3): confirm the tests exist, cover what the docs claim, and pass in
       a full run; otherwise mark the feature "experimental" in all docs or remove it.
-- [x] [HOST] AUDIT.5 Judge-style review in `docs/JUDGE_REVIEW.md`: score 1-10 with reasons against the four
+- [ ] [HOST] AUDIT.5 Judge-style review in `docs/JUDGE_REVIEW.md`: score 1-10 with reasons against the four
       judging criteria and the QNX-specific-technologies bonus in docs/CONTEST_CHECKLIST.md (and the codelab
       bonus); list the three weakest points; fix what can be fixed before freeze and record the rest.
+- [ ] [HOST] AUDIT.6 Video: re-render `release/tether-demo.mp4` if any caption or shown claim changed; commit it
+      if under 5 MB (the pre-push gate enforces the limit); check duration and resolution with ffprobe.
+- [ ] [QNX] AUDIT.7 Final: cold boot of both nodes, then `make verify-host`, `make verify-qnx`, `make docs-check`
+      all pass in one sitting; summary in evidence/AUDIT.7/.
+      (AUDIT.1 and AUDIT.5-7 passed on 2026-11-22 and were re-opened the same day: M9 changes the video, demo scripts,
+      throughput and docs, so the claims audit, judge review (scores updated honestly), video check and final
+      run must pass again after M9.)
+
+## M9 Post-audit improvements (requested by the human 2026-11-22; work mode, in this order)
+
+Same rules as everything else: evidence for each task, numbers traceable to evidence/, review/DONE gate.
+VIDEO comes first (biggest gain). The Final audit's AUDIT.1 and AUDIT.5-7 are re-opened to run after M9.
+
 - [ ] [HOST] VIDEO.1 Scene 6 caption (requested by the human 2026-11-22): the priority claim says exactly what the
       data shows: high-priority p50 vs low-priority p50 under the same load, numbers from evidence/AUDIT.2/ (cite
       the file in release/BUILD_VIDEO.md). Add the unloaded baseline p50 only if the committed data has it and it
@@ -64,13 +77,25 @@ reproduce are corrected or removed everywhere they appear. `DONE` counts only af
       Record the engine, voice model and licence in NOTICE and release/BUILD_VIDEO.md.
 - [ ] [HOST] VIDEO.7 Re-render, extract frames (at least one per second plus every scene change), and check every
       frame for cut-off text, private data (names, e-mail, host paths with the user name, IPs other than the test
-      bridge) and claims not backed by evidence/ or docs/SOURCES.md. Log the check in evidence/VIDEO.7/.
-- [ ] [HOST] AUDIT.6 Video: re-render `release/tether-demo.mp4` if any caption or shown claim changed; commit it
-      if under 5 MB (the pre-push gate enforces the limit); check duration and resolution with ffprobe.
-- [ ] [QNX] AUDIT.7 Final: cold boot of both nodes, then `make verify-host`, `make verify-qnx`, `make docs-check`
-      all pass in one sitting; summary in evidence/AUDIT.7/.
-      (AUDIT.6 and AUDIT.7 were passed on 2026-11-22 16:13 and re-opened the same day because the VIDEO tasks change
-      the video and the demo scripts; they must pass again after VIDEO.1-7.)
+      bridge) and claims not listed (with a reproduced value or source) in docs/CLAIMS_AUDIT.md. Log the check in evidence/VIDEO.7/.
+- [ ] [QNX] M9.1 Cross-architecture without hardware: if SDP 8.0 and the installed tools allow it (no new licence,
+      no host sudo), build tetherd for aarch64 (`-Vgcc_ntoaarch64le`), make a QEMU aarch64 QNX image in its own
+      runtime folder under ~/qnx800/images/ (never touch A's or B's folders; image building for this task is
+      approved), boot it on virbr0 with `qemu-system-aarch64` and its own MAC, and run the proxy/exporter between
+      it and the x86_64 node in both directions. Verify struct layouts and devctl payloads across architectures
+      (demo-sensor devctls, stat, readdir) and record `uname -a` from the aarch64 node. Keep the disk check in
+      mind. If it is not possible, record exactly why (command, error) in BLOCKERS.md, log it in DECISIONS.md
+      and skip the task (mark it `[-]` with the reason).
+- [ ] [QNX] M9.2 Throughput: pipeline reads (several requests in flight per handle) and measure before/after with
+      `make bench` from real runs (at least 5 runs each, raw data committed, median and spread, QEMU label).
+      Read-ahead must never consume data from devices or other stateful files: limit it to regular files or
+      exports marked `reopen: stateless`, and test that a device read still returns exactly what the device
+      produced. Keep the change only if `make verify-host` and `make verify-qnx` fully pass; otherwise revert it,
+      record the measured result and the reason in DECISIONS.md and LIMITATIONS.md.
+- [ ] [HOST] M9.3 Impact: a concrete use-case section in README.md and docs/DEVPOST.md (a robot with a compute board and
+      a sensor board, or a zonal controller sharing a device), showing the exact policy and commands it would
+      use. Every factual claim (industry trends, Qnet history) has a URL in docs/SOURCES.md; nothing invented
+      presented as fact; DEVPOST stays under the word limit. Checked by `make docs-check`.
 
 ## M0 Feasibility spike (gate) — see `spike/SPIKE.md`
 

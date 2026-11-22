@@ -438,3 +438,9 @@ Format: date, decision, reason, alternatives considered.
 - 2026-11-22 (AUDIT.6): no re-render: no caption, cast, demo script or file shown in scene 6 changed since
   the render commit cc57bc6. `release/BUILD_VIDEO.md` said the MP4 is git-ignored; it is committed
   (1.8 MB, under the 5 MB gate), so the text was corrected (the M8.5 plan text keeps its original wording).
+- 2026-11-22: Decided by the human: one more unattended round (PLAN "M9 Post-audit improvements"): the video
+  rework (VIDEO.1-7) first, then a cross-architecture check on a QEMU aarch64 QNX node if SDP 8.0 allows it
+  without new licences or host sudo (building that image in its own runtime folder is approved; otherwise
+  record why in BLOCKERS.md and skip), pipelined reads kept only if every test passes (never read ahead on
+  devices or stateful files), and a sourced use-case section in README and DEVPOST. AUDIT.1 and AUDIT.5-7
+  re-opened so the claims audit, judge scores, video check and final cold-boot run are redone after M9.
