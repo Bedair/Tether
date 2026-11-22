@@ -1,49 +1,51 @@
-# Morning report (session ending 2026-11-21 22:38)
+# Morning report (session ending 2026-11-22 10:50)
 
-Every non-human task in docs/PLAN.md is ticked and verified; `DONE` was created. Not pushed: overnight.sh
-pushes after the independent review.
+Both open [REVIEW] items are fixed and re-verified on QNX. Their ticks are left to the reviewer.
+Not pushed: overnight.sh pushes after the independent review. DONE was not created; the final audit
+section of docs/PLAN.md was not touched.
 
 ## Done and verified this session
-- **M8.5 demo video** (host-verified render of real QNX recordings): the 7 asciinema casts from the two QNX
-  8.0 QEMU nodes (`release/casts/`) rendered by `scripts/render_video.py` (pyte + Pillow + imageio-ffmpeg,
-  no host sudo) to `release/tether-demo.mp4`: ffprobe 00:02:45.00, H.264 1920x1080, 1.8 MB (git-ignored,
-  so it is only on this machine; rebuild with `release/BUILD_VIDEO.md`). Captions are burned in and also in
-  `release/captions.srt`. Fixed: scene 6 (committed numbers printed on the host) was labelled "real run on
-  QNX"; it now says "committed results of QNX 8.0 runs, shown on the host". Host test 8/8 in
-  `make verify-host`. Evidence: `evidence/M8.5/`.
-- **M7.3 remote readiness** (qnx-verified, 18/18, `evidence/M7.3/`): unchanged `select()`, `poll()` and
-  `ionotify()` on `/net/<node>` paths. The proxy's `io_notify` uses `iofunc_notify*()` and answers from
-  remembered readiness (QNX docs forbid `_RESMGR_NOREPLY` there). A new POLL io op (7) waits in `poll()` on
-  B until shortly before the deadline. Measured on B's FIFO:
-  - wakes at 1503 ms for a write at 1500 ms; ready in 1 ms when data is already there;
-  - 6 s without data: not ready, with 4 POLL requests (no busy loop);
-  - write-to-wake p50 2.3 ms, max 3.5 ms over 20 runs, vs 0.1 ms locally (QEMU, not representative);
-  - B killed during `select()`: the wait ends and the read reports `ENOTCONN`; a killed client leaves nothing.
-  - Python's `select.select()` works unchanged.
-  - Protocol unit tests and golden bytes added; 10 min proto fuzz, 2.8e8 runs, 0 crashes
-    (`evidence/M7.3-fuzz/`).
-  - Docs updated: PROTOCOL, LIMITATIONS, POLICY, README, THREAT_MODEL row 4, EVIDENCE_MAP rows 31-32,
-    DECISIONS, DEVPOST "what's next".
+- **[REVIEW] M8.1 codelab** (qnx-verified, 4/4 in 4 of 4 runs, `evidence/M8.1/`). The missing-file command
+  now uses `2>&1` (your decision). The first re-run then hit a second flake: `2.1 s` printed for a 2000 ms
+  deadline that fired about 50 ms late on QEMU. `step3_client` now prints whole tenths, cut instead of
+  rounded, and the codelab explains this. The PLAN codelab task is ticked again.
+- **[REVIEW] M3.2 window check on a slow device** (qnx-verified, 23/23, `evidence/M3.2/`). It now holds 40
+  reads on B's `/dev/spike_slow` (5 s per read): 32 get `ETIMEDOUT` at the deadline and 8 get `EAGAIN`
+  in under 500 ms (new helper `tt.py par-read`).
+- **Real bug found and fixed by that check** (`src/tetherd/exporter.c`). The exporter called `close()` on
+  the link I/O thread while holding the session lock. A device that blocks, like `spike_slow`, which cannot
+  take unblock pulses while it sleeps, stalled that thread for seconds. Heartbeats stopped, A declared the
+  link down, and B refused the reconnect (seen with `pidin` on B). A per-session closer thread now does the
+  closes. A closing handle still counts toward `max_open_per_peer`, so the queue is bounded. M3.2 has a new
+  check that the link stays up. THREAT_MODEL row 4, LIMITATIONS and DECISIONS are updated.
+- **FIFO EBUSY as a platform observation**: `tests/qnx/fifo_ebusy.sh` (4/4, `evidence/fifo_ebusy/`),
+  moved out of M5.2 §5. It runs on request only (`make verify-qnx TESTS=fifo_ebusy`). It reproduced the
+  pipe manager's `EBUSY` in 5 of 5 rounds with no Tether process running. `tests/tools/fifo_busy.c` now
+  bounds its waits, because one round hung with 2 openers stuck in the pipe manager. Both EBUSY entries in
+  BLOCKERS.md are closed. M5.2 re-run: 24/24.
 
 ## Regression
-- Full `make verify-qnx` with the new code (`logs/regress4`): 20/21 suites OK.
-- M3.2 failed 2 checks once: B's pipe manager answered 10 FIFO opens with `EBUSY`. Re-runs: 5 of 5 pass.
-  It is in BLOCKERS.md as an open, intermittent issue. The likely cause is the QNX pipe-manager behaviour
-  from M5.2. The independent review may see it again.
+- `make verify-host` OK. `make docs-check` OK.
+- Full `make verify-qnx` (`logs/regress5/`, summary in `evidence/M3.2/regress-summary.txt`): 20 of 21
+  suites passed. M8.3 failed one check, scene 6. That run uses the default EVIDENCE_ROOT, so it had just
+  overwritten the committed evidence that scene 6 prints. I restored the unaffected evidence from git, and
+  M8.3 then passed 12/12 (`logs/m83check`).
+- Lesson: run full regressions with `EVIDENCE_ROOT=logs/...` so committed numbers stay as they are.
+
+## Host-verified only
+- Nothing new.
 
 ## Blocked / needs the human
-- Decide on M3.2 (BLOCKERS.md): keep the strict FIFO window check, or move it to `/dev/spike_slow`.
-- [HUMAN] Watch `release/tether-demo.mp4` (local file) and check every caption against the footage.
-  Then upload to YouTube, make the repo public (13 Dec) and submit on Devpost (14 Dec).
-- The demo video does not show M7.3 yet. A readiness scene would need a re-record and a new timeline row.
-  Total length must stay under 3:00.
+- [HUMAN] Watch `release/tether-demo.mp4` and check the captions. Then upload to YouTube, make the repo
+  public (13 Dec) and submit on Devpost (14 Dec).
 - Contest checklist: pick the category, check the employment contract clauses.
 
-## Next three tasks (if more unattended time is given)
-1. Find the cause of the M3.2 `EBUSY` (tracelogger on B during a full run) or move the check to a slow device.
-2. Optional demo scene for remote `select()` (with a re-render, still under 3:00).
-3. A clean-checkout re-run (`scripts/clean_checkout.sh`) after the M7.3 changes.
+## Next three tasks
+1. Independent review of the two fixes (it ticks the [REVIEW] lines).
+2. Final audit sessions (PLAN "Final audit"): AUDIT.1 claims audit after a cold boot, then AUDIT.2-AUDIT.7.
+3. Optional: an EVIDENCE_MAP row for the closer thread (M3.2 §6).
 
 ## Deadline risks
-- Low. Feature freeze is 10 Dec. The rest is human review, upload and submission.
-- The MP4 is git-ignored, so the file on this machine is the only copy until it is uploaded.
+- Low. Feature freeze is 10 Dec. The remaining work is the audit, human review, upload and submission.
+- The exporter change touches handle teardown. The full suite passed with it, but the audit's cold-boot run
+  is its first test from a cold start.
