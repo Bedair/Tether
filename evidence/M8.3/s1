@@ -1,8 +1,0 @@
-
-=== Two QNX 8.0 nodes ===
-
-node-a$ uname -a
-QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
-
-node-b$ uname -a
-QNX qnxqemu-b 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64

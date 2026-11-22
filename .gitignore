@@ -21,3 +21,4 @@ release/frames/
 *.pfx
 id_rsa*
 id_ecdsa*
+__pycache__/

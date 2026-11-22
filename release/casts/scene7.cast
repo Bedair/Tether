@@ -1,9 +1,0 @@
-{"version": 2, "width": 120, "height": 30, "timestamp": 1795293150, "env": {"SHELL": "/bin/bash", "TERM": "tmux-256color"}}
-[0.016402, "o", "\r\n=== Pure user space: restart B's tetherd, A recovers by itself ===\r\n"]
-[0.017716, "o", "\r\nnode-b$ sudo -n slay -f tetherd; sleep 1; sudo -n sh -c 'nohup on -u tether -A nonroot,allow,setuid:901-902 -A nonroot,allow,setgid:900-902 /data/tether/bin/tetherd -c /data/tether/etc/policy.yaml > /tmp/tetherd.log 2>&1 &'; sleep 2\r\n"]
-[6.790538, "o", "\r\nnode-a$ /data/tether/bin/tether status\r\n"]
-[6.997567, "o", "PEER             STATE          FOR_MS     RTT_US  LOSSES IN_FLIGHT  WAITING  LAST_ERROR\r\nqnxqemu-b        up               5395       1736       2         0        0  -\r\n"]
-[10.602689, "o", "\r\nnode-a$ cat /net/qnxqemu-b/data/share/hello.txt\r\n"]
-[10.809982, "o", "hello from node B\r\n"]
-[14.416218, "o", "\r\nnode-host$ head -3 docs/CODELAB.md\r\n"]
-[14.418895, "o", "# Codelab: write a forwarding resource manager on QNX 8.0\r\n\r\nIn about 45 minutes you write three small programs, each building on the one before:\r\n"]

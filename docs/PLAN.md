@@ -53,29 +53,29 @@ reproduce are corrected or removed everywhere they appear. `DONE` counts only af
 Same rules as everything else: evidence for each task, numbers traceable to evidence/, review/DONE gate.
 VIDEO comes first (biggest gain). The Final audit's AUDIT.1 and AUDIT.5-7 are re-opened to run after M9.
 
-- [ ] [HOST] VIDEO.1 Scene 6 caption (requested by the human 2026-11-22): the priority claim says exactly what the
+- [x] [HOST] VIDEO.1 Scene 6 caption (requested by the human 2026-11-22): the priority claim says exactly what the
       data shows: high-priority p50 vs low-priority p50 under the same load, numbers from evidence/AUDIT.2/ (cite
       the file in release/BUILD_VIDEO.md). Add the unloaded baseline p50 only if the committed data has it and it
       supports "keeps its latency"; otherwise drop those words. Label "QEMU, not representative".
-- [ ] [HOST] VIDEO.2 New scenes: (a) opening, about 15 s: a sketch of a multi-board robot or zonal system, the Qnet
+- [x] [HOST] VIDEO.2 New scenes: (a) opening, about 15 s: a sketch of a multi-board robot or zonal system, the Qnet
       problem (QNX 8.0 removed it; documented weaknesses), one sentence on why it matters, each claim with a URL in
       docs/SOURCES.md; (b) architecture diagram: unchanged app -> proxy resource manager -> TLS 1.3 mutual-auth
       link -> exporter policy check -> worker as mapped unprivileged user -> device; (c) closing "Qnet vs Tether"
       table: authentication, permissions, failure behaviour, discovery, kernel coupling, matching
       docs/THREAT_MODEL.md. Drawn locally (SVG or Pillow), no logos, no third-party images.
-- [ ] [HOST] VIDEO.3 Charts instead of terminal walls of numbers, rendered by a committed script from committed data
+- [x] [HOST] VIDEO.3 Charts instead of terminal walls of numbers, rendered by a committed script from committed data
       only: remote vs local latency, link-cut detection and recovery times, priority comparison, fuzzing totals.
       Each chart names its source file under evidence/ on screen or in release/BUILD_VIDEO.md; no hand-typed values.
-- [ ] [QNX] VIDEO.4 Readable terminal scenes: short wrapper scripts `demo/NN-<name>.sh` (for example `demo/03-deny.sh`)
+- [x] [QNX] VIDEO.4 Readable terminal scenes: short wrapper scripts `demo/NN-<name>.sh` (for example `demo/03-deny.sh`)
       so no command line is cut off; all setup and sudo done off-screen; no spike_* devices in the demo export
       policy; larger font; no "title card" headers in terminal scenes. Re-record from real runs on both QEMU nodes
       with asciinema; casts committed under release/casts/.
-- [ ] [HOST] VIDEO.5 Fix the final-frame scaling bug: the end card fills the whole 1920x1080 frame.
-- [ ] [HOST] VIDEO.6 Voice-over generated locally with an open-source text-to-speech engine (for example Piper or
+- [x] [HOST] VIDEO.5 Fix the final-frame scaling bug: the end card fills the whole 1920x1080 frame.
+- [x] [HOST] VIDEO.6 Voice-over generated locally with an open-source text-to-speech engine (for example Piper or
       espeak-ng, installed without host sudo; no cloud service), text following docs/DEMO_SCRIPT.md, no music.
       Keep burned-in captions and release/captions.srt in sync with the voice. Total length under 2:55.
       Record the engine, voice model and licence in NOTICE and release/BUILD_VIDEO.md.
-- [ ] [HOST] VIDEO.7 Re-render, extract frames (at least one per second plus every scene change), and check every
+- [x] [HOST] VIDEO.7 Re-render, extract frames (at least one per second plus every scene change), and check every
       frame for cut-off text, private data (names, e-mail, host paths with the user name, IPs other than the test
       bridge) and claims not listed (with a reproduced value or source) in docs/CLAIMS_AUDIT.md. Log the check in evidence/VIDEO.7/.
 - [ ] [QNX] M9.1 Cross-architecture without hardware: if SDP 8.0 and the installed tools allow it (no new licence,

@@ -1,0 +1,15 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+# Demo helper on node B: kill Tether's exporter with SIGKILL and start it again (as uid tether, with only
+# the setuid/setgid ranges of scripts/tether_up.sh), with B's demo policy.
+pids() { sudo -n pidin -F '%a %N' | awk '$2 == "tetherd" { printf "%s%s", s, $1; s = " " }'; }
+old=$(pids)
+[ -n "$old" ] || { echo "restart-tetherd: tetherd is not running on this node"; exit 1; }
+sudo -n slay -s SIGKILL -f tetherd > /dev/null
+sleep 1
+echo "killed:   tetherd (pids $old) with SIGKILL; left running: $(pids | wc -w | awk '{ print $1 }')"
+sudo -n sh -c 'nohup on -u tether -A nonroot,allow,setuid:901-902 -A nonroot,allow,setgid:900-902 /data/tether/bin/tetherd -c /data/tether/etc/demo-policy.yaml > /tmp/tetherd.log 2>&1 &'
+sleep 1
+new=$(pids)
+uid=$(sudo -n pidin -F '%a %U' | awk -v p="${new%% *}" '$1 == p { print $2 }')
+echo "started:  tetherd (pid ${new%% *}) as uid $uid"

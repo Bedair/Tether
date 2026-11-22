@@ -1,0 +1,5 @@
+{"version": 2, "width": 88, "height": 20, "timestamp": 1795375973, "env": {"SHELL": "/bin/bash", "TERM": "tmux-256color"}}
+[0.01812, "o", "node-a$ ./cut-link\r\n"]
+[4.837426, "o", "cut:      every packet from B dropped for 3 s\r\ndetected: link down after 604.8 ms: no heartbeat for 602 ms (3 missed)\r\nrequest:  read during the cut -> EHOSTDOWN after 502.9 ms\r\nrestored: first read ok after 342.9 ms\r\n"]
+[7.543241, "o", "\r\nnode-a$ grep -E '^(state|link_losses|last_outage_ms):' /net/qnxqemu-b/.status\r\n"]
+[7.749333, "o", "state: up\r\nlink_losses: 2\r\nlast_outage_ms: 2736\r\n"]

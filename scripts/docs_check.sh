@@ -55,7 +55,7 @@ fi
 if [ -f docs/DEVPOST.md ]; then
     python3 -I scripts/check_devpost.py || fail=1
 fi
-# docs/DEMO_SCRIPT.md: timeline 2:45 +/- 5 s, scenes exist in scripts/demo.sh, every command was run.
+# docs/DEMO_SCRIPT.md: timeline ends before 2:55, scenes exist as demo/NN-name.sh, every command was run.
 if [ -f docs/DEMO_SCRIPT.md ]; then
     python3 -I scripts/check_demo_script.py || fail=1
 fi

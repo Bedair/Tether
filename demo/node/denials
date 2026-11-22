@@ -1,0 +1,12 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+# Demo helper on node B: the last N denials from Tether's audit log (tether audit --denied), two short
+# lines each: time, peer, operation, path, then the reason (without the fix hint).
+#   ./denials [N]   (default 3)
+sudo -n /data/tether/bin/tether audit -c /data/tether/etc/demo-policy.yaml --denied --tail "${1:-3}" | awk '
+    function field(k,   s) { if (match($0, " " k "=[^ ]*")) return substr($0, RSTART + length(k) + 2, RLENGTH - length(k) - 2); return "-" }
+    {
+        d = $0; sub(/.* detail=/, "", d); sub(/\. fix:.*/, "", d)
+        p = field("path"); print substr($1, 12, 8) "  " field("peer") "  " field("op") (p == "-" ? "" : "  " p) "  DENIED"
+        print "          " d
+    }'

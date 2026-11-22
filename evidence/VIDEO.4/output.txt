@@ -1,0 +1,23 @@
+$ demo/00-setup.sh
+node_setup: OK
+policy OK: /data/tether/etc/demo-policy.yaml
+demo setup: OK (B exports demo/policy-b.yaml.in, A's link to B is up)
+$ demo/record.sh
+record: 01-nodes: DEMO_PAUSE=2.0, 2.37918 s, 7 output events
+record: 02-export: DEMO_PAUSE=2.6, 5.853065 s, 6 output events
+record: 03-use: DEMO_PAUSE=3.0, 6.674543 s, 6 output events
+record: 04-deny: DEMO_PAUSE=2.9, 9.682026 s, 12 output events
+record: 05-cut: DEMO_PAUSE=2.7, 7.749333 s, 4 output events
+record: 06-restart: DEMO_PAUSE=1.5, 5.725975 s, 7 output events
+$ cast check (python3, see commands.txt)
+release/casts/01-nodes.cast: 88 x 20 ; 2 commands, longest line 55 columns; spike_ on screen: False ; sudo on screen: False ; title header on screen: False
+release/casts/02-export.cast: 88 x 20 ; 3 commands, longest line 88 columns; spike_ on screen: False ; sudo on screen: False ; title header on screen: False
+release/casts/03-use.cast: 88 x 20 ; 3 commands, longest line 55 columns; spike_ on screen: False ; sudo on screen: False ; title header on screen: False
+release/casts/04-deny.cast: 88 x 20 ; 4 commands, longest line 79 columns; spike_ on screen: False ; sudo on screen: False ; title header on screen: False
+release/casts/05-cut.cast: 88 x 20 ; 2 commands, longest line 77 columns; spike_ on screen: False ; sudo on screen: False ; title header on screen: False
+release/casts/06-restart.cast: 88 x 20 ; 3 commands, longest line 88 columns; spike_ on screen: False ; sudo on screen: False ; title header on screen: False
+$ make verify-qnx TESTS="M6.1 M8.3"
+M6.1: 13 passed, 0 failed, exit 0
+M8.3: 13 passed, 0 failed, exit 0
+== result: 0 failure(s)
+[exit 0]

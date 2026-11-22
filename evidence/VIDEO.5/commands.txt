@@ -1,0 +1,4 @@
+python3 scripts/render_video.py --preview end --out evidence/VIDEO.5/end.png
+ffmpeg -sseof -0.5 -i release/tether-demo.mp4 -frames:v 1 evidence/VIDEO.5/last-frame-of-video.png
+bash tests/host/test_render_video.sh   # output.txt: "the end card fills the whole frame"
+python3 -c (PIL) size and corner pixels of last-frame-of-video.png: same colour as the card background, no bars

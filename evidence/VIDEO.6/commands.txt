@@ -1,0 +1,6 @@
+~/.local/share/tether-tts/bin/pip show piper-tts | grep -E '^(Name|Version|License|Home-page):'
+python3 -c 'import json; c=json.load(open("$HOME/.local/share/tether-tts/voices/en_US-ljspeech-high.onnx.json")); print("voice:", c["dataset"], c["audio"])'
+rm -rf build/video/voice && python3 scripts/voice.py     # run twice: same total both times (noise_w 0)
+python3 scripts/render_video.py
+python3 scripts/video_fit.py                             # per-row speech vs slot; captions.srt == script sentences
+ffmpeg -i release/tether-demo.mp4 -map 0:a -af volumedetect -f null -    # imageio-ffmpeg binary

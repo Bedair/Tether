@@ -81,21 +81,43 @@ the claim; corrected when a bound the text states is broken (docs/DECISIONS.md, 
 | Every feature has a QNX 8.0 test with `uname -a` from both nodes; checked map | 58-59 | verify-qnx, docs-check | `evidence/AUDIT.1/suite/*/uname-target-*.txt` | yes; evidence-map OK (32 rows) | OK |
 | Decoders fuzzed 30 minutes each, no crashes | 60 | M2.2 | `evidence/AUDIT.1/fuzz/` | 1801 s each, 0 crashes | OK |
 
-## docs/DEMO_SCRIPT.md and release/captions.srt
+## docs/DEMO_SCRIPT.md and release/captions.srt (video re-made in VIDEO.1-7, 2026-11-22)
 
-| Claim | Line | Depends on | Evidence | Reproduced | Status |
+Each caption sentence is also spoken (voice-over) and checked against this table by
+`scripts/check_video_frames.py` (`evidence/VIDEO.7/`). Terminal scenes: real runs on QNX 8.0, transcript
+`evidence/M8.3/` (13/13). Timeline 2:46 (`evidence/VIDEO.7/`). QEMU, not representative.
+
+| Claim (caption sentence, verbatim) | Depends on | Evidence | Line | Reproduced | Status |
 |---|---|---|---|---|---|
-| Real footage only, two QEMU nodes; every scene is `scripts/demo.sh N`; `tests/qnx/M8.3.sh` checks each scene shows its caption | DEMO 3-10 | M8.3, `scripts/check_demo_script.py` | `evidence/AUDIT.1/suite/M8.3/` | 12/12; docs-check: every listed command in the transcript | OK |
-| Timeline 2:45 | DEMO 1, 14-24; captions 1-36 | docs-check, ffprobe (AUDIT.6) | `evidence/AUDIT.6/` | docs-check OK; video length in AUDIT.6 | see AUDIT.6 |
-| Captions: Qnet removed and had documented security weaknesses | captions 1-3 | sources | docs/SOURCES.md | as README | OK |
-| "Two QNX 8.0 nodes" | captions 5-7 | scene 1 uname | `evidence/AUDIT.1/suite/M8.3/` | both `QNX ... 8.0.0` | OK |
-| B exports only what its policy lists, TLS 1.3 mutual auth | captions 9-11 | scene 2, M4.1, M6.1 | as above | pass | OK |
-| Unchanged programs on A use B's devices; a resource manager; no kernel changes | captions 13-15 | scene 3, M3.4 | as above | pass | OK |
-| The exporting node decides every permission; every denial is logged | captions 17-19 | scene 4, M4.2, M4.3 | as above | 3 denials and their audit lines shown | OK |
-| Fails fast with a clear error and recovers by itself | captions 21-23 | scene 5, M5.1 | as above | `EHOSTDOWN` during the cut, then ok | OK |
-| Measured on QEMU; a high-priority remote request keeps its latency under load; each decoder fuzzed for 30 minutes | captions 25-27 | scene 6 (committed M5.4, M5.3, M2.2 files), AUDIT.2 | `evidence/AUDIT.2/`, `evidence/AUDIT.1/fuzz/` | priority holds in 5 of 5 runs; fuzz see below | OK |
-| Pure user space: restart it and A recovers by itself | captions 29-31 | scene 7, M5.2 §3 | `evidence/AUDIT.1/suite/M5.2/` | 24/24 | OK |
-| Apache-2.0 | captions 33-35 | LICENSE | `evidence/AUDIT.1/quickstart-cold/output.txt` | "LICENSE is the Apache License 2.0" | OK |
+| "A robot may have a compute board and a sensor board." | example, no claim | - | - | - | no claim |
+| "Qnet let a QNX program on one board use the other board's devices as if they were local." | Qnet architecture docs | docs/SOURCES.md (Qnet architecture 6.4.1) | - | as the source | OK |
+| "QNX 8.0 removed Qnet, which had documented security weaknesses." | QNX 8.0 discontinuation notice; Qnet security docs, CVE-2017-3891 | docs/SOURCES.md | - | as the sources | OK |
+| "So on QNX 8.0, the compute board can no longer simply open the sensor board's devices." | follows from the removal (no /net path space without Qnet) | docs/SOURCES.md (discontinuation notice) | - | as the source | OK |
+| "Tether brings the idea back, done safely." | summary of the rows below | - | - | - | OK (summary) |
+| "An unchanged app talks to a QNX resource manager." | M3.1 proxy (resmgr_attach at /net/<node>), M3.4 unchanged tools | `evidence/M3.1/`, `evidence/M3.4/`, `evidence/M8.3/` | - | pass | OK |
+| "A mutually authenticated TLS 1.3 link carries each request to node B, where the exporter checks its policy and acts as an unprivileged user." | M4.1 (TLS 1.3, mutual auth, pins), M3.2 (allowlists, worker as mapped user) | `evidence/M4.1/`, `evidence/M3.2/` | - | pass | OK |
+| "Here are two QEMU nodes, both running QNX 8.0." | scene 01-nodes `uname -a` | `evidence/M8.3/` | - | both `QNX ... 8.0.0` | OK |
+| "Node B exports only what its policy lists." | scene 02-export, M3.2 §1-4 | `evidence/M8.3/02-export`, `evidence/M3.2/` | - | `tether ls` lists the 4 exports of `demo/policy-b.yaml.in` | OK |
+| "Node A sees the link to B up, and the exports it may use." | scene 02-export | `evidence/M8.3/` | - | `qnxqemu-b up` | OK |
+| "Unchanged programs on node A now use node B's devices and files: ls, the demo client, and cat." | scene 03-use, M3.4 | `evidence/M8.3/` | - | pass | OK |
+| "There are no kernel changes." | unmodified quick-start image; user-space binaries only (M1.3) | `evidence/M1.3/` | - | pass | OK |
+| "Node B decides every permission." | M3.2, M4.2 | `evidence/M3.2/`, `evidence/M4.2/` | - | pass | OK |
+| "A devctl that is not on the allowlist, a path that is not exported, and a certificate that is not pinned are all refused." | scene 04-deny, M4.2 §1,§3 | `evidence/M8.3/` | - | 3 refusals shown | OK |
+| "Every denial is logged." | scene 04-deny, M4.3 | `evidence/M8.3/04-deny`, `evidence/M4.3/` | - | 3 audit lines | OK |
+| "Now a silent link cut." | scene 05-cut (pf drops every packet from B) | `evidence/M8.3/` | - | - | OK |
+| "Heartbeats detect it, a request during the cut fails with a clear error, and the link recovers by itself." | scene 05-cut, M5.1 | `evidence/M8.3/`, `evidence/M5.1/` | - | `EHOSTDOWN`, then `first read ok` | OK |
+| "Measured on QEMU, not representative." | label | - | - | - | OK |
+| "A remote read takes about 1.3 ms at the median, against microseconds locally." | chart: `evidence/M5.4/bench/summary.txt` | same | - | read 64 B p50 1306 us remote, 2 us local (read 4 KiB 1435 / 2 us) | OK |
+| "Over ten silent cuts, the link was declared down within 0.6 s, and recovered in about 0.3 s." | chart: `evidence/M5.4/bench/cut-runs.txt` (the 10 runs shown) | same | - | down 518-581 ms, first request 255-316 ms (the separate M5.1 set had 574-624 ms, inside its 700 ms limit; not the set shown) | OK |
+| "With priority propagation and the same load, a high-priority remote read took 4.2 ms at the median, a low-priority one 12.9 ms." | chart: `evidence/AUDIT.2/output.txt` lines 86, 88 | same | - | median p50 4244 us vs 12944 us over 5 runs | OK |
+| "Unloaded: 5.1 ms, so it keeps its latency." | `evidence/AUDIT.2/output.txt` line 63, check line 95 | same | - | idle p50 5074 us; loaded median 4244 us | OK |
+| "Each decoder was fuzzed for 30 minutes without a crash." | chart: `evidence/M2.2/fuzz_*.log` | same, `evidence/AUDIT.1/fuzz/` | - | 1801 s each, 0 crash lines | OK |
+| "Tether is pure user space." | THREAT_MODEL row 2, M3.1 | `evidence/M3.1/` | - | pass | OK |
+| "Kill it on node B and start it again, and node A reconnects by itself." | scene 06-restart (SIGKILL), M5.2 §3 | `evidence/M8.3/`, `evidence/M5.2/` | - | killed, restarted as uid 900, A up, read ok | OK |
+| "Qnet versus Tether: authenticated nodes instead of trusted user IDs, explicit and bounded failures, static peers, and no kernel coupling." | docs/THREAT_MODEL.md rows 1-5 and their tests | as THREAT_MODEL | - | rows passing | OK |
+| "A codelab shows how to build a forwarding resource manager on QNX 8.0." | docs/CODELAB.md, M8.1 | `evidence/M8.1/` | - | pass | OK |
+| "Tether: Qnet's idea, done safely, for QNX 8.0." | pitch | - | - | - | OK (summary) |
+| "Apache-2.0." | LICENSE | LICENSE | - | Apache License 2.0 | OK |
 
 ## docs/CODELAB.md
 
@@ -121,4 +143,4 @@ the claim; corrected when a bound the text states is broken (docs/DECISIONS.md, 
 
 | Claim | Where | Evidence | Reproduced | Status |
 |---|---|---|---|---|
-| Each decoder fuzzed for 30 minutes, no crashes | DEVPOST 60, captions 25-27, DEMO scene 6 | `evidence/M2.2/`, `evidence/AUDIT.1/fuzz/` | re-run 1801 s each: proto 874657904 runs, policy 28377532 runs, exit 0, no crash files | OK |
+| Each decoder fuzzed for 30 minutes, no crashes | DEVPOST 60, video chart-priority caption | `evidence/M2.2/`, `evidence/AUDIT.1/fuzz/` | re-run 1801 s each: proto 874657904 runs, policy 28377532 runs, exit 0, no crash files | OK |

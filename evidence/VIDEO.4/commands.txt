@@ -1,0 +1,9 @@
+make build && scripts/deploy.sh
+make verify-qnx TESTS="M6.1 M8.3"   # evidence/M6.1/, evidence/M8.3/ (every scene run on QNX, every line fits 88 columns)
+demo/00-setup.sh
+demo/record.sh
+python3 -c 'import json,glob
+for p in sorted(glob.glob("release/casts/*.cast")):
+    ls=open(p).read().splitlines(); h=json.loads(ls[0]); out="".join(json.loads(l)[2] for l in ls[1:] if json.loads(l)[1]=="o")
+    lines=out.replace("\r","").split("\n"); cmds=[l for l in lines if l.startswith("node-")]
+    print(p+":", h["width"],"x",h["height"]+0, ";", len(cmds), "commands, longest line", max(len(l) for l in lines), "columns; spike_ on screen:", "spike_" in out, "; sudo on screen:", "sudo" in out, "; title header on screen:", "=== " in out)'

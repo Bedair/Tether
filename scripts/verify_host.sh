@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # make verify-host: everything that can be checked on the WSL host. Required by the pre-push gate.
 #   0. PROGRESS.md line times are not later than their commits (scripts/check_progress_times.sh)
-#   1. lint: shellcheck (warnings and errors) on scripts/, tests/, overnight.sh; no TODO/FIXME markers
+#   1. lint: shellcheck (warnings and errors) on scripts/, tests/, demo/, overnight.sh; no TODO/FIXME markers
 #      in src/, tests/, fuzz/, examples/, scripts/; portable C builds with -Wall -Wextra -Werror -Wpedantic
 #   2. unit tests (gcc + AddressSanitizer + UBSan)
 #   3. host script tests (tests/host/test_*.sh)
@@ -23,7 +23,7 @@ SC=$(command -v shellcheck || echo "$HOME/.local/bin/shellcheck")
 if [ ! -x "$SC" ]; then
     bad "shellcheck not found. fix: pip install --user --break-system-packages shellcheck-py"
 else
-    mapfile -t shfiles < <(find scripts tests -name '*.sh' -type f | sort; echo overnight.sh)
+    mapfile -t shfiles < <(find scripts tests demo -name '*.sh' -type f | sort; find demo/node -type f | sort; echo overnight.sh)
     if "$SC" -S warning -x "${shfiles[@]}"; then echo "verify-host: shellcheck OK (${#shfiles[@]} files)"; else bad "shellcheck"; fi
 fi
 

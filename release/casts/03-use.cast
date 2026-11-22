@@ -1,0 +1,7 @@
+{"version": 2, "width": 88, "height": 20, "timestamp": 1795375949, "env": {"SHELL": "/bin/bash", "TERM": "tmux-256color"}}
+[0.016649, "o", "node-a$ ls /net/qnxqemu-b/dev\r\n"]
+[0.246794, "o", "demo_sensor\r\nnull\r\nzero\r\n"]
+[3.251873, "o", "\r\nnode-a$ demo-client /net/qnxqemu-b/dev/demo_sensor read\r\n"]
+[3.458601, "o", "demo_sensor seq=1 temp_c=23.742 rate_hz=10\r\n"]
+[6.463788, "o", "\r\nnode-a$ cat /net/qnxqemu-b/data/share/hello.txt\r\n"]
+[6.674543, "o", "hello from node B\r\n"]

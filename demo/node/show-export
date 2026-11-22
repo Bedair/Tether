@@ -1,0 +1,11 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+# Demo helper on node B: print the entry for one exported path from B's demo policy.
+#   ./show-export /dev/demo_sensor
+pol=/data/tether/etc/demo-policy.yaml
+[ $# = 1 ] || { echo "usage: ./show-export <path>"; exit 2; }
+sudo -n cat "$pol" | awk -v p="$1" '
+    $0 ~ "^  - path: " p "$" { on = 1; print; next }
+    on && ($0 ~ /^  - path: / || $0 !~ /^    /) { exit }
+    on { print }
+    END { if (!on) { print "show-export: " p " is not exported in this policy"; exit 1 } }'

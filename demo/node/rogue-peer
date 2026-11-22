@@ -1,0 +1,15 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+# Demo helper on node A: a peer that claims to be qnxqemu-a but holds a new key and certificate that B
+# has not pinned. The test client evil-peer connects to B over TLS 1.3 with it and says HELLO.
+#   ./rogue-peer [peer]   (default qnxqemu-b; B's address and fingerprint come from A's policy)
+peer=${1:-qnxqemu-b}
+pol=/data/tether/etc/policy.yaml
+line=$(sudo -n grep "^  $peer: " "$pol")
+addr=$(echo "$line" | sed -n 's/.*address: "\([^"]*\)".*/\1/p')
+fp=$(echo "$line" | sed -n 's/.*cert_fingerprint: "\([^"]*\)".*/\1/p')
+[ -n "$addr" ] && [ -n "$fp" ] || { echo "rogue-peer: no address or fingerprint for $peer in $pol"; exit 1; }
+rm -rf /tmp/rogue
+/data/tether/bin/tether keygen qnxqemu-a /tmp/rogue > /dev/null || exit 1
+echo "new key and certificate, name qnxqemu-a, $(/data/tether/bin/tether fingerprint /tmp/rogue/node.crt | awk '{ print substr($0, 1, 23) }')..."
+sudo -n /data/home/qnxuser/tether/tests/evil-peer "${addr%:*}" "${addr#*:}" /tmp/rogue/node.crt /tmp/rogue/node.key "$fp" hello

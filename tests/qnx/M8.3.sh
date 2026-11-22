@@ -1,35 +1,43 @@
 #!/bin/bash
 # SPDX-License-Identifier: Apache-2.0
-# M8.3 demo script: every scene of docs/DEMO_SCRIPT.md, run with scripts/demo.sh on the two QEMU nodes,
-# shows what its caption says. The transcript is the evidence (and what the video records).
+# M8.3 / VIDEO.4 demo scenes: every terminal scene of docs/DEMO_SCRIPT.md (demo/NN-name.sh) runs on the two
+# QEMU nodes and shows what its caption says; the demo export policy has no test devices; every command
+# and output line fits the 88-column terminal of the video. The transcript is the evidence (and what the video records).
 set -u
 here=$(cd "$(dirname "$0")/../.." && pwd)
 # shellcheck source=tests/qnx/lib.sh
 source "$here/tests/qnx/lib.sh"
 cd "$here" || exit 1
 export DEMO_PAUSE=0
-scripts/demo.sh setup | tail -2
+demo/00-setup.sh | tail -1
 tb 'sudo -n sh -c ": > /data/tether/audit.log"'
-run() { scripts/demo.sh "$1" 2>&1 | tee "$SCRATCH/s$1"; }
-has() { grep -qE -- "$2" "$SCRATCH/s$1"; }
+run() { "demo/$1.sh" 2>&1 | tee "$SCRATCH/$1"; }
+has() { grep -qE -- "$2" "$SCRATCH/$1"; }
 
-run 1
-[ "$(grep -cE '^QNX qnxqemu(-b)? 8\.0\.0 ' "$SCRATCH/s1")" = 2 ]; check $? "scene 1: uname shows QNX 8.0.0 on both nodes"
-run 2
-has 2 'devctl_allow: \[DCMD_DEMO_GET_STATS' && has 2 'qnxqemu-b +up'; check $? "scene 2: B's export entry and A's status with B up"
-run 3
-has 3 'demo_sensor' && has 3 'demo_sensor seq=[0-9]+ temp_c=' && has 3 '^hello from node B$'; check $? "scene 3: ls, the demo client and cat work over /net"
-run 4
-has 4 '^calibrate: Permission denied'; check $? "scene 4: the CALIBRATE devctl is refused"
-[ "$(grep -c 'Permission denied' "$SCRATCH/s4")" -ge 2 ]; check $? "scene 4: the unexported path is refused too"
-has 4 "HELLO as 'evil-peer' -> connection closed by the server"; check $? "scene 4: a certificate that is not pinned is refused"
-has 4 'op=connect .*DENIED' && has 4 'path=/etc/passwd result=DENIED'; check $? "scene 4: tether audit shows the denials"
-run 5
-has 5 '^run=1 .*during_cut=(EHOSTDOWN|ETIMEDOUT) .*result=ok' ; check $? "scene 5: the request during the cut fails explicitly, the first one after it succeeds"
-has 5 '^state: up'; check $? "scene 5: .status says up again"
-run 6
-has 6 'op=read64' && has 6 'mib_per_s=20.8' && has 6 'after-load-p30' && has 6 '^fuzz proto: Done [0-9]+ runs in 1801 second' && has 6 '^fuzz policy: Done [0-9]+ runs in 1801 second'; check $? "scene 6: the committed numbers are shown"
-run 7
-has 7 'qnxqemu-b +up' && has 7 '^hello from node B$'; check $? "scene 7: after B's tetherd restart A is up again and serves"
-has 7 'Codelab|codelab|forwarding resource manager'; check $? "scene 7: the codelab title is shown"
+run 01-nodes
+[ "$(grep -cE '^QNX qnxqemu(-b)? 8\.0\.0 ' "$SCRATCH/01-nodes")" = 2 ]; check $? "01-nodes: uname shows QNX 8.0.0 on both nodes"
+run 02-export
+has 02-export 'devctl_allow: \[DCMD_DEMO_GET_STATS' && has 02-export 'qnxqemu-b +up'; check $? "02-export: B's export entry and A's status with B up"
+! has 02-export 'spike_' && has 02-export '^  /dev/demo_sensor +char device'; check $? "02-export: tether ls shows the demo exports and no test device"
+run 03-use
+has 03-use '^demo_sensor$' && ! has 03-use 'spike_' && has 03-use 'demo_sensor seq=[0-9]+ temp_c=' && has 03-use '^hello from node B$'
+check $? "03-use: ls (no test devices), the demo client and cat work over /net"
+run 04-deny
+has 04-deny '^calibrate: Permission denied'; check $? "04-deny: the CALIBRATE devctl is refused"
+has 04-deny '^cat: /net/qnxqemu-b/etc/passwd: Permission denied'; check $? "04-deny: the unexported path is refused"
+has 04-deny "^new key and certificate, name qnxqemu-a" && has 04-deny "HELLO as 'evil-peer' -> connection closed by the server"
+check $? "04-deny: a certificate that is not pinned is refused"
+has 04-deny 'qnxqemu-a  devctl  /dev/demo_sensor  DENIED' && has 04-deny 'qnxqemu-a  open  /etc/passwd  DENIED' &&
+    has 04-deny 'connect  DENIED' && has 04-deny 'fingerprint is not pinned'; check $? "04-deny: B's audit log shows all three denials"
+run 05-cut
+has 05-cut '^detected: link down after [0-9.]+ ms: no heartbeat' && has 05-cut '^request:  read during the cut -> (EHOSTDOWN|ETIMEDOUT) after' &&
+    has 05-cut '^restored: first read ok after [0-9.]+ ms'; check $? "05-cut: detection, an explicit error during the cut, recovery"
+has 05-cut '^state: up'; check $? "05-cut: .status says up again"
+run 06-restart
+has 06-restart '^killed:   tetherd \(pids? [0-9 ]+\) with SIGKILL; left running: 0$' && has 06-restart '^started:  tetherd \(pid [0-9]+\) as uid 900$'
+check $? "06-restart: B's tetherd killed with SIGKILL and started again as uid 900"
+has 06-restart 'qnxqemu-b +up' && has 06-restart '^hello from node B$'; check $? "06-restart: A is up again and serves"
+long=$(cat "$SCRATCH"/0[1-6]-* | awk 'length($0) > 88')
+[ -z "$long" ]; check $? "every command and output line fits 88 columns (no wrap in the video)${long:+: $long}"
+tether_start > /dev/null   # back to the test policy for the tests that follow
 finish

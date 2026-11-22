@@ -1,0 +1,8 @@
+{"version": 2, "width": 88, "height": 20, "timestamp": 1795375984, "env": {"SHELL": "/bin/bash", "TERM": "tmux-256color"}}
+[0.022223, "o", "node-b$ ./restart-tetherd\r\n"]
+[1.242412, "o", "killed:   tetherd (pids 133558305 133787663) with SIGKILL; left running: 0\r\n"]
+[2.324507, "o", "started:  tetherd (pid 133947421) as uid 900\r\n"]
+[3.827806, "o", "\r\nnode-a$ tether status\r\n"]
+[4.025896, "o", "PEER             STATE          FOR_MS     RTT_US  LOSSES IN_FLIGHT  WAITING  LAST_ERROR\r\nqnxqemu-b        up               2308       1863       3         0        0  -\r\n"]
+[5.530251, "o", "\r\nnode-a$ cat /net/qnxqemu-b/data/share/hello.txt\r\n"]
+[5.725975, "o", "hello from node B\r\n"]

@@ -1,0 +1,7 @@
+scripts/nodes_up.sh (already up at session start)
+demo/00-setup.sh
+demo/record.sh
+python3 scripts/voice.py
+python3 scripts/render_video.py
+ffmpeg -hide_banner -i release/tether-demo.mp4   # imageio-ffmpeg binary
+python3 scripts/check_video_frames.py   # frames and contact sheets in build/video/frames/ (build output, not committed)

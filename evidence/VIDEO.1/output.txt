@@ -1,0 +1,14 @@
+8:idle-P-p30: rtt n=200 prio=30 p50=5074 p90=6204 p99=7426 max=7470 errors=0
+63:idle-P-p30: rtt n=200 prio=30 p50=5074 p90=6204 p99=7426 max=7470 errors=0
+86:prio 30 with propagation [10,40]: runs=5 p50 median=4244 min=4159 max=4357 | p99 median=6822 min=6397 max=7181 (us)
+88:prio 10 with propagation [10,40]: runs=5 p50 median=12944 min=9788 max=20090 | p99 median=19898 min=17693 max=23024 (us)
+95:PASS: with propagation the priority-30 client under load stays within 3 ms of its no-load p50 (median 4244 vs idle 5074 us)
+30:| 1:51-2:13 | chart-priority | Charts from committed data: priority propagation (5 runs per mode); fuzzing totals | "With priority propagation and the same load, a high-priority remote read took 4.2 ms at the median, a low-priority one 12.9 ms. Unloaded: 5.1 ms, so it keeps its latency. Each decoder was fuzzed for 30 minutes without a crash." |
+30:Scene 6 caption (VIDEO.1): "With priority propagation and the same load, a high-priority remote read took
+31-4.2 ms at the median, a low-priority one 12.9 ms. Unloaded: 5.1 ms, so it keeps its latency." Numbers from
+32-`evidence/AUDIT.2/output.txt`: line 86 (priority 30 with propagation, p50 median 4244 us over 5 runs),
+33-line 88 (priority 10 with propagation, p50 median 12944 us), line 63 (`idle-P-p30` p50 5074 us, no load).
+34-"Keeps its latency" holds because the loaded median (4.2 ms) is not above the unloaded p50 (5.1 ms); the
+35-test checks it (line 95). QEMU, not representative.
+36-
+host-verified (document; numbers from evidence/AUDIT.2/output.txt)

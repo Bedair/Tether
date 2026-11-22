@@ -1,0 +1,13 @@
+{"version": 2, "width": 88, "height": 20, "timestamp": 1795375960, "env": {"SHELL": "/bin/bash", "TERM": "tmux-256color"}}
+[0.019825, "o", "node-a$ demo-client /net/qnxqemu-b/dev/demo_sensor calibrate 5\r\n"]
+[0.225736, "o", "calibrate: Permission denied (errno 13)\r\n"]
+[0.227835, "o", "(exit status 1)\r\n"]
+[3.129462, "o", "\r\nnode-a$ cat /net/qnxqemu-b/etc/passwd"]
+[3.129554, "o", "\r\n"]
+[3.332229, "o", "cat: /net/qnxqemu-b/etc/passwd: Permission denied\r\n"]
+[3.334907, "o", "(exit status 1)\r\n"]
+[6.236901, "o", "\r\nnode-a$ ./rogue-peer\r\n"]
+[6.53441, "o", "new key and certificate, name qnxqemu-a, sha256:dede1eaa070dd22c...\r\n"]
+[6.588487, "o", "result: HELLO as 'evil-peer' -> connection closed by the server\r\n"]
+[9.495376, "o", "\r\nnode-b$ ./denials 3\r\n"]
+[9.682026, "o", "19:32:39  qnxqemu-a  devctl  /dev/demo_sensor  DENIED\r\n          devctl 0x80040564 not in devctl_allow\r\n19:32:42  qnxqemu-a  open  /etc/passwd  DENIED\r\n          not exported to this peer\r\n19:32:46  192.168.122.146:64323  connect  DENIED\r\n          peer certificate refused: its fingerprint is not pinned in the policy\r\n"]

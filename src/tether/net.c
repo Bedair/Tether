@@ -191,7 +191,7 @@ int cmd_ls(int argc, char **argv)
         (void)fprintf(stderr, "tether: %s: %s. fix: check 'tether status' (is the peer configured and up?)\n", base, strerror(errno));
         return 1;
     }
-    (void)printf("exports of %s that this node may use (the operations allowed are in %s's policy):\n", argv[1], argv[1]);
+    (void)printf("exports of %s that this node may use (operations: see %s's policy):\n", argv[1], argv[1]);
     int items = 0;
     int rc = walk(base, "", 0, &items);
     if (items == 0) {

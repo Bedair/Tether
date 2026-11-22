@@ -1,0 +1,3 @@
+grep -n 'prio 30 with propagation\|prio 10 with propagation\|^idle-P-p30\|within 3 ms' evidence/AUDIT.2/output.txt
+grep -n 'chart-priority' docs/DEMO_SCRIPT.md
+grep -n 'Scene 6 caption' -A6 release/BUILD_VIDEO.md

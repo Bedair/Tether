@@ -1,0 +1,28 @@
+# Node B's policy for the demo video (demo/00-setup.sh). @FP_A@ is replaced by node A's certificate
+# fingerprint. Only the demo sensor, two standard devices and a shared folder are exported; the test
+# devices of tests/qnx/policies/b.yaml.in (spike_*) are not.
+node: qnxqemu-b
+listen: 0.0.0.0:7755
+identity: { cert: /data/tether/etc/node.crt, key: /data/tether/etc/node.key }
+peers:
+  qnxqemu-a: { cert_fingerprint: "@FP_A@", map_user: tether_a }
+exports:
+  - path: /dev/demo_sensor
+    ops: [open, read, devctl, stat]
+    devctl_allow: [DCMD_DEMO_GET_STATS, DCMD_DEMO_SET_RATE, DCMD_DEMO_RESET]
+    peers: [qnxqemu-a]
+    timeout_ms: 1000
+    reopen: stateless
+    priority: [10, 40]
+  - path: /dev/zero
+    ops: [open, read, stat]
+    peers: [qnxqemu-a]
+  - path: /dev/null
+    ops: [open, read, write, stat]
+    peers: [qnxqemu-a]
+  - path: /data/share
+    ops: [open, read, lseek, stat, readdir]
+    peers: [qnxqemu-a]
+limits: { max_open_per_peer: 64, max_inflight_per_peer: 32, max_msg_bytes: 65600, rate_per_s: 5000 }
+heartbeat: { interval_ms: 200, misses: 3 }
+audit: { file: /data/tether/audit.log }

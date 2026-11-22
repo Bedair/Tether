@@ -1,0 +1,16 @@
+PASS: voice clips (voice: 0 clip(s) generated, 29 unchanged, 137.3 s of speech -> build/video/voice)
+PASS: renders (render: 1660 frames at 10 fps = 166.0 s, 29 captions, voice on -> ../../../../tmp/tmp.6QIh1hW5VO/v.mp4; captions -> ../../../../tmp/tmp.6QIh1hW5VO/c.srt)
+PASS: duration 00:02:46.00 (the timeline)
+PASS: under 2:55
+PASS: H.264 1920x1080
+PASS: AAC voice track
+PASS: one caption per spoken sentence (29)
+PASS: the last caption ends with the timeline
+PASS: the voice is audible (mean volume -19.0 dB)
+PASS: the end card fills the whole frame (edge colour difference 3)
+PASS: a recording longer than its slot is refused
+PASS: speech longer than its slot is refused
+PASS: an unknown scene is refused
+render-video: 13 passed, 0 failed
+host-verified
+last frame (1920, 1080) top-left pixel (25, 25, 22) bottom-left pixel (25, 25, 22)

@@ -1,0 +1,8 @@
+{"version": 2, "width": 88, "height": 20, "timestamp": 1795375936, "env": {"SHELL": "/bin/bash", "TERM": "tmux-256color"}}
+[0.019173, "o", "node-a$ uname -a\r\n"]
+[0.214298, "o", "QNX"]
+[0.214756, "o", " qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64\r\n"]
+[2.218744, "o", "\r\nnode-b$ uname -a"]
+[2.218802, "o", "\r\n"]
+[2.378709, "o", "QNX qnxqemu-b"]
+[2.37918, "o", " 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64\r\n"]

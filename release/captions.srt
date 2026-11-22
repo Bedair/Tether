@@ -1,36 +1,116 @@
 1
-00:00:00,000 --> 00:00:10,000
-Qnet let one QNX machine use another's devices as if they were local. QNX 8.0 removed it, and it had documented security weaknesses.
+00:00:00,000 --> 00:00:04,125
+A robot may have a compute board and a sensor board.
 
 2
-00:00:10,000 --> 00:00:20,000
-Two QNX 8.0 nodes. Tether brings the idea back, done safely.
+00:00:04,125 --> 00:00:09,951
+Qnet let a QNX program on one board use the other board's devices as if they were local.
 
 3
-00:00:20,000 --> 00:00:40,000
-Node B exports only what its policy lists, over TLS 1.3 with mutual authentication.
+00:00:09,951 --> 00:00:14,733
+QNX 8.0 removed Qnet, which had documented security weaknesses.
 
 4
-00:00:40,000 --> 00:01:05,000
-Unchanged programs on node A use node B's devices. Underneath is a QNX resource manager. No kernel changes.
+00:00:14,733 --> 00:00:21,000
+So on QNX 8.0, the compute board can no longer simply open the sensor board's devices.
 
 5
-00:01:05,000 --> 00:01:30,000
-The exporting node decides every permission, never what a peer claims. Every denial is logged.
+00:00:21,000 --> 00:00:24,591
+Tether brings the idea back, done safely.
 
 6
-00:01:30,000 --> 00:01:55,000
-Qnet could hang when the network failed. Tether fails fast, with a clear error, and recovers by itself.
+00:00:24,591 --> 00:00:28,478
+An unchanged app talks to a QNX resource manager.
 
 7
-00:01:55,000 --> 00:02:20,000
-Measured on QEMU, not representative. A high-priority remote request keeps its latency under load. Each decoder was fuzzed for 30 minutes.
+00:00:28,478 --> 00:00:40,000
+A mutually authenticated TLS 1.3 link carries each request to node B, where the exporter checks its policy and acts as an unprivileged user.
 
 8
-00:02:20,000 --> 00:02:40,000
-Pure user space: restart it, and A recovers by itself. The codelab shows how to build one.
+00:00:40,000 --> 00:00:46,000
+Here are two QEMU nodes, both running QNX 8.0.
 
 9
-00:02:40,000 --> 00:02:45,000
-Tether: Qnet's idea, done safely, for QNX 8.0. Apache-2.0.
+00:00:46,000 --> 00:00:49,684
+Node B exports only what its policy lists.
+
+10
+00:00:49,684 --> 00:00:56,000
+Node A sees the link to B up, and the exports it may use.
+
+11
+00:00:56,000 --> 00:01:03,538
+Unchanged programs on node A now use node B's devices and files: ls, the demo client, and cat.
+
+12
+00:01:03,538 --> 00:01:07,000
+There are no kernel changes.
+
+13
+00:01:07,000 --> 00:01:09,650
+Node B decides every permission.
+
+14
+00:01:09,650 --> 00:01:17,520
+A devctl that is not on the allowlist, a path that is not exported, and a certificate that is not pinned are all refused.
+
+15
+00:01:17,520 --> 00:01:21,000
+Every denial is logged.
+
+16
+00:01:21,000 --> 00:01:23,569
+Now a silent link cut.
+
+17
+00:01:23,569 --> 00:01:33,000
+Heartbeats detect it, a request during the cut fails with a clear error, and the link recovers by itself.
+
+18
+00:01:33,000 --> 00:01:35,859
+Measured on QEMU, not representative.
+
+19
+00:01:35,859 --> 00:01:42,127
+A remote read takes about 1.3 ms at the median, against microseconds locally.
+
+20
+00:01:42,127 --> 00:01:51,000
+Over ten silent cuts, the link was declared down within 0.6 s, and recovered in about 0.3 s.
+
+21
+00:01:51,000 --> 00:02:03,252
+With priority propagation and the same load, a high-priority remote read took 4.2 ms at the median, a low-priority one 12.9 ms.
+
+22
+00:02:03,252 --> 00:02:08,033
+Unloaded: 5.1 ms, so it keeps its latency.
+
+23
+00:02:08,033 --> 00:02:13,000
+Each decoder was fuzzed for 30 minutes without a crash.
+
+24
+00:02:13,000 --> 00:02:15,639
+Tether is pure user space.
+
+25
+00:02:15,639 --> 00:02:22,000
+Kill it on node B and start it again, and node A reconnects by itself.
+
+26
+00:02:22,000 --> 00:02:32,441
+Qnet versus Tether: authenticated nodes instead of trusted user IDs, explicit and bounded failures, static peers, and no kernel coupling.
+
+27
+00:02:32,441 --> 00:02:39,000
+A codelab shows how to build a forwarding resource manager on QNX 8.0.
+
+28
+00:02:39,000 --> 00:02:43,833
+Tether: Qnet's idea, done safely, for QNX 8.0.
+
+29
+00:02:43,833 --> 00:02:46,000
+Apache-2.0.
 

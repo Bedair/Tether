@@ -1,11 +1,11 @@
 peer: qnxqemu-b
 address: 192.168.122.147:7755
 state: up
-state_for_ms: 651
+state_for_ms: 668
 remote_node: qnxqemu-b
 generation: 1
-rtt_us: last=1072 min=1072 avg=2095 max=3043
-heartbeat: interval_ms=200 misses=3 pings=4 pongs=4 last_rx_ms_ago=44
+rtt_us: last=2763 min=1354 avg=2487 max=3921
+heartbeat: interval_ms=200 misses=3 pings=4 pongs=4 last_rx_ms_ago=65
 connects: 1
 connect_failures: 0
 link_losses: 0

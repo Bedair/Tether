@@ -1,0 +1,2 @@
+python3 scripts/render_video.py --preview chart-latency|chart-priority --out evidence/VIDEO.3/<chart>.png   # data parsed from the files named on each chart
+bash tests/host/test_render_video.sh   # output.txt

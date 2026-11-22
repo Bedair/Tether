@@ -1,0 +1,2 @@
+python3 scripts/render_video.py --preview opening|architecture|compare --out evidence/VIDEO.2/<slide>.png
+bash tests/host/test_render_video.sh   # output.txt

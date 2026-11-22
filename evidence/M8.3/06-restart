@@ -1,0 +1,10 @@
+node-b$ ./restart-tetherd
+killed:   tetherd (pids 131399713 131670031) with SIGKILL; left running: 0
+started:  tetherd (pid 131829789) as uid 900
+
+node-a$ tether status
+PEER             STATE          FOR_MS     RTT_US  LOSSES IN_FLIGHT  WAITING  LAST_ERROR
+qnxqemu-b        up                818       2316       3         0        0  -
+
+node-a$ cat /net/qnxqemu-b/data/share/hello.txt
+hello from node B

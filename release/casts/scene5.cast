@@ -1,7 +1,0 @@
-{"version": 2, "width": 120, "height": 30, "timestamp": 1795293103, "env": {"SHELL": "/bin/bash", "TERM": "tmux-256color"}}
-[0.017421, "o", "\r\n=== Cut the link: explicit, bounded failure, fast recovery ===\r\n\r\nnode-a$ sudo -n timeout 60 python3 tether/tests/cut.py 1 /net/qnxqemu-b 192.168.122.147 7755 3 /net/qnxqemu-b/data/share/hello.txt\r\n"]
-[4.726025, "o", "run=1 detect_ms=513.8 pfctl_e_ms=24.6 state=connecting during_cut=EHOSTDOWN in 504.8 ms recover_ms=261.1 pfctl_d_ms=28.6 tries=2 result=ok reason=link down: no heartbeat for 601 ms (3 missed)\r\n"]
-[4.751118, "o", "summary runs=1 detect_ms min=513.8 max=513.8 mean=513.8 recover_ms min=261.1 max=261.1 mean=261.1\r\n"]
-[13.675603, "o", "\r\nnode-a$ grep -E '^(state|connects|link_losses|last_outage_ms|rtt_us):' /net/qnxqemu-b/.status\r\n"]
-[13.88497, "o", "state: up"]
-[13.885234, "o", "\r\nrtt_us: last=1199 min=770 avg=1737 max=3950\r\nconnects: 2\r\nlink_losses: 1\r\nlast_outage_ms: 2748\r\n"]

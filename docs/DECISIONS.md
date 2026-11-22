@@ -444,3 +444,49 @@ Format: date, decision, reason, alternatives considered.
   record why in BLOCKERS.md and skip), pipelined reads kept only if every test passes (never read ahead on
   devices or stateful files), and a sourced use-case section in README and DEVPOST. AUDIT.1 and AUDIT.5-7
   re-opened so the claims audit, judge scores, video check and final cold-boot run are redone after M9.
+- 2026-11-22 (VIDEO.1): the priority caption uses the AUDIT.2 medians over 5 runs with propagation:
+  priority 30 4.2 ms vs priority 10 12.9 ms under the same load, and the unloaded priority-30 p50 5.1 ms
+  (idle-P-p30). The committed data has the baseline and the loaded median is below it, so "keeps its latency"
+  stays (the AUDIT.2 test checks "within 3 ms of its no-load p50"). Spoken as "at the median" (median of the
+  per-run p50s; BUILD_VIDEO.md says so) rather than "p50", which a voice reads badly.
+- 2026-11-22 (VIDEO.4): terminal scenes moved from `scripts/demo.sh <n>` to one short script per scene,
+  `demo/NN-name.sh`, plus node-side helpers in `demo/node/` that do their own `sudo` (reading the policy and
+  audit log, pf for the cut, SIGKILL/restart). On screen every command is short (at most 88 columns, checked
+  by M8.3); the helpers are committed and listed in DEMO_SCRIPT.md, so nothing is hidden that a reader cannot
+  check. B runs a separate demo policy (`demo/policy-b.yaml.in`, `/data/tether/etc/demo-policy.yaml`) without
+  the spike_* test devices; the test policy is untouched and M8.3 restarts Tether with it at the end, so the
+  later tests are not affected. The title lines ("=== ... ===") are gone; the terminal is 88x20 at 34 px.
+- 2026-11-22 (VIDEO.2/3/5): slides and charts are drawn by `scripts/render_video.py` with Pillow (no
+  matplotlib on the host, and Pillow gives exact control at 1080p). Charts parse committed evidence files and
+  cross-check the priority medians against the test's own summary lines; the render stops if a source is
+  missing or disagrees. Two series colours #3987e5 / #d95926 on #1a1a19, checked with the dataviz palette
+  validator in dark mode (lightness, chroma, CVD separation 26.8, normal-vision 31.8, contrast >= 3:1: all
+  pass); every value is also printed as text, so colour is never the only cue. The end card is a full frame
+  without bars (the old card kept the caption bar).
+- 2026-11-22 (VIDEO.6): voice-over with Piper (piper-tts 1.8.0) and the voice en_US-ljspeech-high (voices
+  repository MIT, LJ Speech data public domain) installed in a user venv `~/.local/share/tether-tts` (Ubuntu's
+  pip refuses `--user` installs under PEP 668; a venv needs no sudo). espeak-ng was not used: not installed,
+  and Piper sounds far more natural. One clip per caption sentence; the caption of a sentence is burned in
+  while it is spoken, so captions, SRT and voice cannot drift. The timeline was re-cut to fit the measured
+  speech: 2:46 total (limit for this plan: under 2:55). `check_demo_script.py` now requires an end before 2:55.
+- 2026-11-22 (VIDEO.2): the opening is 21 s, not "about 15 s": its four sentences (sketch, what Qnet did,
+  removal with documented weaknesses, the consequence on QNX 8.0) take 20.4 s with Piper's measured speech.
+  Dropping a sentence would lose either the source-backed weakness claim or the "why it matters" line that
+  VIDEO.2 asks for; the total stays 2:46. The "why it matters" sentence states only what follows from the
+  removal ("the compute board can no longer simply open the sensor board's devices"); an earlier draft
+  ("each shared device needs its own network code") was dropped because no source in docs/SOURCES.md backs it.
+- 2026-11-22 (VIDEO.7): `tether ls` printed a 95-character header that wrapped mid-word in the video's
+  88-column terminal; shortened to "exports of <node> that this node may use (operations: see <node>'s
+  policy):" (81 characters for qnxqemu-b). M8.3 now fails on any line over 88 columns.
+- 2026-11-22 (VIDEO.1-7, next session): the VIDEO work above was left uncommitted by a session that hit a usage
+  limit (branch `wip/2026-11-22`). Restored selectively: code, docs, casts and the VIDEO.* evidence only. The
+  evidence of other tasks on that branch (a full `make verify-qnx` run had overwritten `evidence/M*`, including
+  the M5.4 benchmark that the DEVPOST and the charts cite) was not taken. Nothing was ticked on the old run's
+  word: M6.1 and M8.3 re-run on QNX, every scene re-recorded, the voice regenerated from an empty cache, the
+  video re-rendered and every contact sheet viewed again in this session.
+- 2026-11-22 (VIDEO.6): regenerating the voice from an empty cache gave 138.6 s instead of 137.5 s and the
+  opening no longer fitted its 21 s slot: Piper adds random noise to phoneme durations (`noise_w`). Set to 0
+  (`NOISE_W` in `scripts/video_timeline.py`, part of the clip cache key): measured, 3 syntheses of one sentence
+  gave 75776/75008/74496 samples with the voice's default and 75520 three times with 0; two full generations
+  now give 137.3 s each. Alternative considered: wider slots, rejected because the clip lengths would still
+  drift between runs. The ad-hoc fit check is now a committed script, `scripts/video_fit.py`.

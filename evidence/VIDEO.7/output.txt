@@ -1,0 +1,34 @@
+$ demo/00-setup.sh
+node_setup: OK
+policy OK: /data/tether/etc/demo-policy.yaml
+demo setup: OK (B exports demo/policy-b.yaml.in, A's link to B is up)
+$ demo/record.sh
+record: 01-nodes: DEMO_PAUSE=2.0, 2.37918 s, 7 output events
+record: 02-export: DEMO_PAUSE=2.6, 5.853065 s, 6 output events
+record: 03-use: DEMO_PAUSE=3.0, 6.674543 s, 6 output events
+record: 04-deny: DEMO_PAUSE=2.9, 9.682026 s, 12 output events
+record: 05-cut: DEMO_PAUSE=2.7, 7.749333 s, 4 output events
+record: 06-restart: DEMO_PAUSE=1.5, 5.725975 s, 7 output events
+$ python3 scripts/voice.py
+voice: 0 clip(s) generated, 29 unchanged, 137.3 s of speech -> build/video/voice
+$ python3 scripts/render_video.py
+render: scene 01-nodes: recording 2.4 s in a 6 s slot
+render: scene 02-export: recording 5.9 s in a 10 s slot
+render: scene 03-use: recording 6.7 s in a 11 s slot
+render: scene 04-deny: recording 9.7 s in a 14 s slot
+render: scene 05-cut: recording 7.7 s in a 12 s slot
+render: scene 06-restart: recording 5.7 s in a 9 s slot
+render: 1660 frames at 10 fps = 166.0 s, 29 captions, voice on -> release/tether-demo.mp4; captions -> release/captions.srt
+$ ffmpeg -i release/tether-demo.mp4 (probe)
+  Duration: 00:02:46.00, start: 0.000000, bitrate: 132 kb/s
+  Stream #0:0[0x1](und): Video: h264 (High) (avc1 / 0x31637661), yuv420p(progressive), 1920x1080, 67 kb/s, 10 fps, 10 tbr, 10240 tbn (default)
+  Stream #0:1[0x2](und): Audio: aac (LC) (mp4a / 0x6134706D), 22050 Hz, mono, fltp, 62 kb/s (default)
+size: 2739570 bytes
+$ python3 scripts/check_video_frames.py
+frames: 195 extracted (166 one per second, plus 12 scene and 29 caption changes) -> build/video/frames
+PASS: no frame has ink within 14 px of the left or right edge (195 frames)
+PASS: no user name, host name, e-mail, /home path or address outside 192.168.122.0/24 in any shown text (19 sources: 6 recordings, 12 captions, the drawn strings)
+PASS: every caption sentence (29) is listed in docs/CLAIMS_AUDIT.md
+contact sheets: 13 in build/video/frames/sheet-NN.png
+frames-check: OK
+[exit 0]

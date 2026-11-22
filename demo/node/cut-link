@@ -1,0 +1,21 @@
+#!/bin/sh
+# SPDX-License-Identifier: Apache-2.0
+# Demo helper on node A: one silent link cut to B with tests/qnx/target/cut.py (pf on A drops every
+# packet from B for 3 s; nothing is closed), with its raw result line printed as four short lines.
+#   ./cut-link [peer]   (default qnxqemu-b; B's address comes from A's policy)
+peer=${1:-qnxqemu-b}
+addr=$(sudo -n grep "^  $peer: " /data/tether/etc/policy.yaml | sed -n 's/.*address: "\([^"]*\)".*/\1/p')
+[ -n "$addr" ] || { echo "cut-link: no address for $peer in A's policy"; exit 1; }
+out=$(sudo -n timeout 60 python3 /data/home/qnxuser/tether/tests/cut.py 1 "/net/$peer" "${addr%:*}" "${addr#*:}" 3 "/net/$peer/data/share/hello.txt")
+echo "$out" | awk '
+    function v(k) { if (match($0, k "=[^ ]*")) return substr($0, RSTART + length(k) + 1, RLENGTH - length(k) - 1); return "?" }
+    /^run=1 detect_ms=/ {
+        r = $0; sub(/.* reason=link down: /, "", r)
+        e = $0; sub(/.*during_cut=/, "", e); sub(/ ms .*/, " ms", e); sub(/ in /, " after ", e)
+        print "cut:      every packet from B dropped for 3 s"
+        print "detected: link down after " v("detect_ms") " ms: " r
+        print "request:  read during the cut -> " e
+        print "restored: first read " v("result") " after " v("recover_ms") " ms"
+        found = 1
+    }
+    END { if (!found) exit 1 }' || { echo "cut-link: unexpected output from cut.py:"; echo "$out"; exit 1; }

@@ -1,4 +1,4 @@
-exports of qnxqemu-b that this node may use (the operations allowed are in qnxqemu-b's policy):
+exports of qnxqemu-b that this node may use (operations: see qnxqemu-b's policy):
   /dev/zero                        char device  mode 0666 uid 0
   /dev/null                        char device  mode 0666 uid 0
   /dev/demo_sensor                 char device  mode 0666 uid 0

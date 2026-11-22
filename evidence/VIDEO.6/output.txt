@@ -1,0 +1,29 @@
+Name: piper-tts
+Version: 1.8.0
+Home-page: http://github.com/OHF-voice/piper1-gpl
+License: GPL-3.0-or-later
+voice: ljspeech {'sample_rate': 22050, 'quality': 'high'}
+$ rm -rf build/video/voice && python3 scripts/voice.py   (twice)
+voice: 29 clip(s) generated, 0 unchanged, 137.3 s of speech -> build/video/voice
+voice: 29 clip(s) generated, 0 unchanged, 137.3 s of speech -> build/video/voice
+$ python3 scripts/render_video.py
+render: 1660 frames at 10 fps = 166.0 s, 29 captions, voice on -> release/tether-demo.mp4; captions -> release/captions.srt
+$ python3 scripts/video_fit.py
+opening         slot  21 s  speech incl. lead/gaps  20.8 s  fits: True
+architecture    slot  19 s  speech incl. lead/gaps  18.3 s  fits: True
+01-nodes        slot   6 s  speech incl. lead/gaps   4.1 s  fits: True
+02-export       slot  10 s  speech incl. lead/gaps   8.0 s  fits: True
+03-use          slot  11 s  speech incl. lead/gaps   9.2 s  fits: True
+04-deny         slot  14 s  speech incl. lead/gaps  12.1 s  fits: True
+05-cut          slot  12 s  speech incl. lead/gaps   8.4 s  fits: True
+chart-latency   slot  18 s  speech incl. lead/gaps  17.2 s  fits: True
+chart-priority  slot  22 s  speech incl. lead/gaps  20.4 s  fits: True
+06-restart      slot   9 s  speech incl. lead/gaps   7.1 s  fits: True
+compare         slot  17 s  speech incl. lead/gaps  15.2 s  fits: True
+end             slot   7 s  speech incl. lead/gaps   6.3 s  fits: True
+total speech 137.3 s, timeline 166 s
+captions.srt sentences == DEMO_SCRIPT sentences (spoken in this order): True 29
+[exit 0]
+[Parsed_volumedetect_0 @ 0x7a3ed8002cc0] mean_volume: -19.1 dB
+[Parsed_volumedetect_0 @ 0x7a3ed8002cc0] max_volume: -0.1 dB
+host-verified
