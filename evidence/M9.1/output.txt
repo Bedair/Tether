@@ -1,0 +1,52 @@
+$ mkqnximage --type=qemu --arch=aarch64le ... (tail)
+Generating output/build/qemu_options
+Building disk
+Generating system partition . . .
+Generating data partition . . .
+Generating ifs . . .
+output/build/ifs.build:23 Host file 'startup-qemu-virt' not available
+Failed to create ifs boot image
+Target type: qemu
+Architecture: aarch64le
+Security: no
+Repositories:
+    
+    ~/qnx800/target/qnx
+
+Options with non-default values:
+
+--data-size='2000'
+--python='yes'
+--sys-size='1500'
+
+For full list of options, run "mkqnximage --options"
+Failed
+
+$ find ~/qnx800 -iname 'startup-*' | grep -v /x86_64/
+~/qnx800/target/qnx/usr/help/eclipse/plugins/com.qnx.doc.neutrino.utilities/topic/s/startup-apic.html
+~/qnx800/target/qnx/usr/help/eclipse/plugins/com.qnx.doc.neutrino.utilities/topic/s/startup-x86.html
+$ grep -rn startup-qemu-virt ~/qnx800/host/common/mkqnximage
+~/qnx800/host/common/mkqnximage/qemu/snippets/definitions.type_qemu:29:#define __STARTUP__ startup-qemu-virt
+
+$ qnxsoftwarecenter_clt -listAccessible | grep -i -E "virtio.startup|target.base.startup|quickstart.qemu="
+com.qnx.qnx800.quickstart.qemu=0.2.0.00007T202512190151L
+com.qnx.qnx800.quickstart.qemu=0.3.0.00245T202603022259L
+com.qnx.qnx800.quickstart.qemu=0.4.0.00297T202606061645L
+com.qnx.qnx800.quickstart.qemu=0.5.0.00050T202609021847L
+com.qnx.qnx800.target.base.startup=0.0.1.00443T202311201012L
+com.qnx.qnx800.target.base.startup=0.1.0.00165T202605250712L
+com.qnx.qnx800.target.base.startup=0.2.0.00206T202610012317L
+com.qnx.qnx800.target.driver.virtio.startup=0.1.0.00021T202411230047L
+
+$ qnxsoftwarecenter_clt -unmanaged -installPackage com.qnx.qnx800.target.driver.virtio.startup=...
+Info: Loadng repositories
+Info: Loading repository file:~/.qnx/swupdate/server-cache/all-q2-repo-<user>-www_qnx_com_80_swcenter/
+Info: Loading repository file:~/.qnx/swupdate/dropins-repo/
+Info: Downloading com.qnx.qnx800.target.driver.virtio.startup/0.1.0.00021T202411230047L
+Info: Downloading complete, artifacts stored in ~/qnx800/images/qemu-arm/pkgs/downloads
+Info: Installation complete, packages installed in ~/qnx800/images/qemu-arm/pkgs (unmamanged)
+Error: Request requires authorization
+Error: Complete with errors
+$ find ~/qnx800/images/qemu-arm/pkgs -type f | wc -l
+0
+result: not possible without a myQNX login (task skipped, BLOCKERS.md)

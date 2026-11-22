@@ -1,0 +1,9 @@
+# Approach 1: build an aarch64 QEMU image from the installed SDP alone (own runtime folder, own MAC)
+mkdir -p ~/qnx800/images/qemu-arm && cd ~/qnx800/images/qemu-arm && source ~/qnx800/qnxsdp-env.sh
+mkqnximage --type=qemu --arch=aarch64le --hostname=qnxqemu-arm --ip=dhcp --macaddr=52:54:00:cf:bf:ef \
+    --ssh-ident=$HOME/.ssh/qnx_qemu_ed25519.pub --python=yes --graphics=no --data-size=2000 --sys-size=1500 --cpu=2 --ram=1G
+find ~/qnx800 -iname 'startup-*' | grep -v /x86_64/          # any aarch64 startup program in the SDP?
+grep -rn startup-qemu-virt ~/qnx800/host/common/mkqnximage    # what mkqnximage expects
+# Approach 2: get the package that provides it, installed unmanaged into the runtime folder (not into the SDP)
+qnxsoftwarecenter_clt -destination ~/qnx800 -listAccessible | grep -i -E 'qemu|virt|startup'
+qnxsoftwarecenter_clt -destination ~/qnx800/images/qemu-arm/pkgs -unmanaged -installPackage com.qnx.qnx800.target.driver.virtio.startup=0.1.0.00021T202411230047L

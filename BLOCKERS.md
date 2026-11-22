@@ -61,3 +61,22 @@ tetherd code on the open path changed since the last full pass.
 **What the human could decide.** Whether the window check in M3.2 should use a slow demo device
 (`/dev/spike_slow`, 5 s per read) instead of the FIFO, as already proposed for M5.2; unattended runs keep the
 strict check until the cause is shown.
+
+## 2026-11-22: M9.1 aarch64 QEMU node: no QEMU aarch64 startup program without a myQNX login — OPEN (task skipped)
+
+**What fails.** `mkqnximage --type=qemu --arch=aarch64le ...` in its own runtime folder
+`~/qnx800/images/qemu-arm` stops with `output/build/ifs.build:23 Host file 'startup-qemu-virt' not available`
+/ `Failed to create ifs boot image`. The installed SDP 8.0 has no aarch64 startup program at all
+(`find ~/qnx800 -iname 'startup-*'` finds none outside x86_64); A's and B's quick-start image is x86_64 only.
+
+**What was tried.** (1) Build from the SDP alone (above). (2) The QNX Software Center CLI lists the package
+`com.qnx.qnx800.target.driver.virtio.startup` as accessible; an unmanaged install of only that package into
+the runtime folder (not into the SDP, to stay inside the sandbox) downloads nothing and ends with
+`Error: Request requires authorization`. A myQNX login is needed and is not available to unattended runs.
+Commands and output: `evidence/M9.1/`.
+
+**What the human must do (optional).** Log in to the QNX Software Center (GUI or `qnxsoftwarecenter_clt
+-myqnx.user ...`) and install `com.qnx.qnx800.target.driver.virtio.startup` (and, if mkqnximage then
+asks for more, the aarch64 virtio drivers), or install the aarch64 QEMU quick-start image if one is offered.
+Then a later session can re-open M9.1: the mkqnximage command in `evidence/M9.1/commands.txt` is ready
+(MAC 52:54:00:cf:bf:ef, hostname qnxqemu-arm). The aarch64 build itself already compiles cleanly (M7.1).

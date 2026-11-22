@@ -78,7 +78,8 @@ VIDEO comes first (biggest gain). The Final audit's AUDIT.1 and AUDIT.5-7 are re
 - [x] [HOST] VIDEO.7 Re-render, extract frames (at least one per second plus every scene change), and check every
       frame for cut-off text, private data (names, e-mail, host paths with the user name, IPs other than the test
       bridge) and claims not listed (with a reproduced value or source) in docs/CLAIMS_AUDIT.md. Log the check in evidence/VIDEO.7/.
-- [ ] [QNX] M9.1 Cross-architecture without hardware: if SDP 8.0 and the installed tools allow it (no new licence,
+- [-] [QNX] M9.1 SKIPPED 2026-11-22 (no QEMU aarch64 startup program in the SDP; the Software Center package
+      needs a myQNX login: BLOCKERS.md, evidence/M9.1/). Cross-architecture without hardware: if SDP 8.0 and the installed tools allow it (no new licence,
       no host sudo), build tetherd for aarch64 (`-Vgcc_ntoaarch64le`), make a QEMU aarch64 QNX image in its own
       runtime folder under ~/qnx800/images/ (never touch A's or B's folders; image building for this task is
       approved), boot it on virbr0 with `qemu-system-aarch64` and its own MAC, and run the proxy/exporter between

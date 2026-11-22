@@ -490,3 +490,10 @@ Format: date, decision, reason, alternatives considered.
   gave 75776/75008/74496 samples with the voice's default and 75520 three times with 0; two full generations
   now give 137.3 s each. Alternative considered: wider slots, rejected because the clip lengths would still
   drift between runs. The ad-hoc fit check is now a committed script, `scripts/video_fit.py`.
+- 2026-11-22 (M9.1): skipped. No aarch64 QEMU image can be built without new downloads: the SDP has no
+  `startup-qemu-virt` (or any aarch64 startup program), and the Software Center package that provides it
+  needs a myQNX login (`Request requires authorization`). Not installed into `~/qnx800` in any case (outside
+  the sandbox: only the repo and QEMU runtime folders). Cross-architecture correctness stays covered by the
+  M7.1 clean aarch64 build and the wire-layout tests (hand-written golden bytes, run on host and on QNX x86_64);
+  BLOCKERS.md says what the human can do to re-open it. The partial build in `~/qnx800/images/qemu-arm`
+  (about 260 MB) is kept so a later session can resume.
