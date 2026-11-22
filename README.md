@@ -46,11 +46,12 @@ unbounded failures. Tether keeps the idea and answers each weakness. The answers
 - **Explicit, bounded failures.** Every request has a deadline (`ETIMEDOUT`). A client's own
   `TimerTimeout()` or a signal gives `EINTR`. An unreachable peer gives `EHOSTDOWN`, and a stale handle
   gives `ENOTCONN`. A `reopen: stateless` export reopens itself after a reconnect. Heartbeats detect a
-  silent link cut in 518-581 ms, and the first request after the link returns succeeds within 255-316 ms
-  ([benchmarks](docs/BENCHMARKS.md)).
+  silent link cut in 479.9-624.2 ms, and the first request after the link returns succeeds within 397.9 ms
+  (40 silent cuts in four recorded runs; limits 700 ms and 1 s; [benchmarks](docs/BENCHMARKS.md)).
 - **Priority across nodes.** The client thread's QNX priority travels with the request, and the exporter
   serves the request at that priority, clamped per export. With CPU load on the exporting node, a
-  priority-30 remote read kept p50 4.4 ms while it took 20.4 ms without propagation (`evidence/M5.3/`).
+  priority-30 remote read had a median p50 of 4.2 ms (runs 4.2-4.4) with propagation and 20.0 ms
+  (14.6-20.2) without it, p99 6.8 ms against 23.0 ms (5 alternated runs per mode, `evidence/AUDIT.2/`).
 - **Operable.** `tether status | ls | ping | keygen | fingerprint | check-policy | audit` on the node
   ([docs/CLI.md](docs/CLI.md)), plus `/net/<node>/.status` and a host dashboard
   (`tools/host/tether_dash.py`).

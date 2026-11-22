@@ -395,3 +395,17 @@ Format: date, decision, reason, alternatives considered.
   `src/tetherd/proxy.c`), so scans reach the handles that waited longest first; after the fix the data was
   seen 2-5 ms after the write in 3 of 3 runs (`evidence/AUDIT.4/after-fix*/`, `evidence/M7.3/`).
   Test detail: QNX's `mkfifo -m 0666` created mode 0644, so the test uses `chmod` as `scripts/node_setup.sh` does.
+- 2026-11-22 (AUDIT.1): rule for "reproduces" in docs/CLAIMS_AUDIT.md. A measured QEMU number taken from one
+  run counts as reproduced when the re-run meets the claim's stated limit and its range overlaps the claimed
+  one; it is corrected when a bound it states is broken. So the README's "first request after the link
+  returns succeeds within 255-316 ms" and the Devpost's "within 316.3 ms" were corrected (re-runs reached
+  342.6 ms in the benchmark and 397.9 ms in M5.1), and the detection range now covers all four recorded runs
+  of 10 cuts (479.9-624.2 ms). Numbers attributed to one named evidence file (THREAT_MODEL, BENCHMARKS
+  tables) stay, with the audit values added next to them.
+- 2026-11-22 (AUDIT.2): the priority result is now quoted from 5 runs per mode under identical load,
+  alternated P N N P P N N P P N (`tests/qnx/AUDIT.2.sh`, `evidence/AUDIT.2/`): priority-30 client p50
+  median 4244 us (4159-4357) with propagation, 20009 us (14589-20153) without; p99 6822 us (6397-7181)
+  against 22958 us (20776-23197). The single M5.3 run (4448 / 20408 us) lies inside that spread; README and
+  Devpost now quote the medians. The demo's scene 6 still prints the M5.3 summary, which is true as shown.
+  The Devpost's "Nothing hangs." was removed: a universal claim no test can show (and it kept the text
+  under 600 words).

@@ -1,0 +1,4 @@
+prio 30 with propagation [10,40]: runs=5 p50 median=4244 min=4159 max=4357 | p99 median=6822 min=6397 max=7181 (us)
+prio 30 without propagation [10,10]: runs=5 p50 median=20009 min=14589 max=20153 | p99 median=22958 min=20776 max=23197 (us)
+prio 10 with propagation [10,40]: runs=5 p50 median=12944 min=9788 max=20090 | p99 median=19898 min=17693 max=23024 (us)
+prio 10 without propagation [10,10]: runs=5 p50 median=20113 min=17399 max=20158 | p99 median=22848 min=20689 max=23182 (us)

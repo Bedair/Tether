@@ -46,4 +46,20 @@ Heartbeat 200 ms, down after 3 missed. The cut drops every packet from B on A wi
 | down verdict after the cut (ms) | 518.2 | 571.1 | 581.0 | 700 |
 | first successful request after the link returns (ms) | 254.6 | 305.1 | 316.3 | 1000 |
 
-Priority under load (M5.3) is measured separately: `evidence/M5.3/`.
+Priority under load (M5.3) is measured separately: `evidence/M5.3/` (one run) and `evidence/AUDIT.2/` (5 alternated runs per mode: median and spread in `stats.txt`).
+
+## Audit re-run (AUDIT.1, 2026-11-22)
+
+`make bench BENCH_OUT=evidence/AUDIT.1/bench` after a cold boot of both nodes, with the same build plus the
+AUDIT.4 readiness fix (which no benchmark uses). Most numbers are within about 10 % of the tables above:
+read 64 B p50 1213 us, open + close 3148 us, readdir 8287 us, devctl 1291 us; 64 KiB reads 21.7 MiB/s.
+Outliers: write 64 B p99 6403 us (p99.9 26545 us), against 3036 us above. Link cuts: down verdict
+479.9-582.6 ms, first successful request 176.1-342.6 ms. Across the four recorded runs of 10 cuts
+(`evidence/M5.1/`, this table, `evidence/AUDIT.1/suite/M5.1/`, `evidence/AUDIT.1/bench/`) the verdict took
+479.9-624.2 ms and recovery 176.1-397.9 ms, all inside the 700 ms and 1 s limits.
+
+**Guest clocks.** The QEMU guests' clocks ran at about 0.94 of real time on this host during the audit
+(QNX measures the TSC at boot against a timer QEMU emulates on the host's slewed clock;
+`scripts/check_clock_rate.py`, `evidence/AUDIT.1/clock-rate.txt`). All times here are guest times, a few
+per cent smaller than wall-clock time. The two nodes agreed within 0.3 %, which is what the cross-node
+numbers depend on. Earlier runs did not record the calibration.

@@ -29,7 +29,7 @@ reproduce are corrected or removed everywhere they appear. `DONE` counts only af
       it depends on, evidence path, reproduced value, status). Boot both nodes cold first (both VMs stopped, then
       `scripts/nodes_up.sh`; see `scripts/clean_checkout.sh` for the cold method), then re-run every such test
       and benchmark. Correct or remove each claim that does not reproduce.
-- [ ] [QNX] AUDIT.2 Priority (M5.3): at least 5 runs with propagation and 5 without, under identical load,
+- [x] [QNX] AUDIT.2 Priority (M5.3): at least 5 runs with propagation and 5 without, under identical load,
       alternated. Commit the raw data; report the median and the spread (min-max) of p50 and p99 per mode, labelled
       "QEMU, not representative"; update every document that quotes the result.
 - [ ] [QNX] AUDIT.3 Security policy (M7.2): a test where the blocked action succeeds with the security policy off

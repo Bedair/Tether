@@ -24,7 +24,7 @@ readdir, devctl and combined messages.
   allowlists, and each peer is served by a worker running as its mapped unprivileged user. Root is never
   forwarded. Every request is audited to a file and to slog2.
 - **Bounded, explicit failures:** every request has a deadline (`ETIMEDOUT`). A client's own timeout or
-  signal gives `EINTR`, a dead peer gives `EHOSTDOWN` and a stale handle gives `ENOTCONN`. Nothing hangs.
+  signal gives `EINTR`, a dead peer gives `EHOSTDOWN` and a stale handle gives `ENOTCONN`.
 - **No broadcast:** peers are configured statically.
 
 ## How we built it
@@ -38,11 +38,12 @@ with each request and the exporter serves it at that priority.
 
 ## Measured on two QEMU nodes (not representative)
 
-Under CPU load on B, a priority-30 remote request had a p50 of 4448 us with priority propagation and
-20408 us without it (`evidence/M5.3/summary.txt`).
+Under CPU load on B, over 5 alternated runs each, a priority-30 remote request had a median p50 of
+4244 us with propagation and 20009 us without it (`evidence/AUDIT.2/stats.txt`).
 
-A silent link cut is detected in 518.2-581.0 ms, the first request after the link returns succeeds within
-316.3 ms, and 64 KiB reads run at 20.8 MiB/s (`evidence/M5.4/bench/summary.txt`).
+In two benchmark runs of 10 silent link cuts, a cut was detected in 479.9-582.6 ms, the first request
+after the link returned succeeded within 342.6 ms, and 64 KiB reads ran at 20.8-21.7 MiB/s
+(`evidence/M5.4/bench/summary.txt`, `evidence/AUDIT.1/bench/summary.txt`).
 
 ## Challenges
 
@@ -56,16 +57,16 @@ A silent link cut is detected in 518.2-581.0 ms, the first request after the lin
 
 Every feature has a QNX 8.0 test whose output is committed with `uname -a` from both nodes, and a
 checked map links each QNX feature to its function, test and output line.
-The protocol and policy decoders were fuzzed for 30 minutes each with no crashes. A codelab teaches the
+The protocol and policy decoders were fuzzed 30 minutes each: no crashes. A codelab teaches the
 core technique: write a forwarding resource manager on QNX 8.0.
 
 ## What we learned
 
-Resource managers make transparent remoting possible without kernel changes; the hard part is honest failure.
+Resource managers make remoting transparent without kernel changes; honest failure is the hard part.
 
 ## What's next
 
-Event-driven readiness instead of long-polls, read-ahead, real boards.
+Event-driven readiness, read-ahead, real boards.
 
 ## Built with
 
