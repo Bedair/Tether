@@ -1,0 +1,11 @@
+-rw-r-----  1 tether tether 1126 2026-11-22 15:03 /data/tether/audit.log
+2026-11-22T15:03:50.281Z peer=qnxqemu-a op=connect path=- result=ok dur_us=0 detail=192.168.122.146:24822
+2026-11-22T15:03:51.310Z peer=qnxqemu-a op=open path=/data/share/hello.txt result=ok dur_us=1119
+2026-11-22T15:03:51.312Z peer=qnxqemu-a op=read path=/data/share/hello.txt result=ok dur_us=281
+2026-11-22T15:03:51.313Z peer=qnxqemu-a op=read path=/data/share/hello.txt result=ok dur_us=301
+2026-11-22T15:03:51.315Z peer=qnxqemu-a op=close path=/data/share/hello.txt result=ok dur_us=0
+2026-11-22T15:03:51.330Z peer=qnxqemu-a op=open path=/etc/passwd result=DENIED:Permission denied dur_us=0 detail=not exported to this peer
+2026-11-22T15:03:51.346Z peer=qnxqemu-a op=open path=/dev/demo_sensor result=ok dur_us=808
+2026-11-22T15:03:51.347Z peer=qnxqemu-a op=devctl path=/dev/demo_sensor result=DENIED:Permission denied dur_us=0 detail=devctl 0x00000318 not in devctl_allow
+2026-11-22T15:03:51.351Z peer=qnxqemu-a op=devctl path=/dev/demo_sensor result=DENIED:Permission denied dur_us=0 detail=devctl 0x80040564 not in devctl_allow
+2026-11-22T15:03:51.352Z peer=qnxqemu-a op=close path=/dev/demo_sensor result=ok dur_us=0

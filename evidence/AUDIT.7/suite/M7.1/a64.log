@@ -1,0 +1,1 @@
+build: aarch64 -> build/aarch64/bin: tether tetherd demo-sensor demo-client evil-peer fifo-busy notify-probe tether-bench test-wire-layout tether-secpol.bin

@@ -1,0 +1,18 @@
+
+=== B decides every permission; denials are logged ===
+
+node-a$ /data/tether/bin/demo-client /net/qnxqemu-b/dev/demo_sensor calibrate 5
+calibrate: Permission denied (errno 13)
+(exit status 1)
+
+node-a$ cat /net/qnxqemu-b/etc/passwd
+cat: /net/qnxqemu-b/etc/passwd: Permission denied
+(exit status 1)
+
+node-a$ rm -rf /tmp/rogue; /data/tether/bin/tether keygen qnxqemu-a /tmp/rogue > /dev/null; sudo -n /data/home/qnxuser/tether/tests/evil-peer 192.168.122.147 7755 /tmp/rogue/node.crt /tmp/rogue/node.key sha256:0c75bbaf16fee9d13ecca1759134c8db1fdc171df3e1c7b52c66cdf63d1b36a9 hello
+result: HELLO as 'evil-peer' -> connection closed by the server
+
+node-b$ sudo -n /data/tether/bin/tether audit -c /data/tether/etc/policy.yaml --denied --tail 3
+2026-11-22T15:11:52.157Z peer=qnxqemu-a op=devctl path=/dev/demo_sensor result=DENIED:Permission denied dur_us=0 detail=devctl 0x80040564 not in devctl_allow
+2026-11-22T15:11:52.329Z peer=qnxqemu-a op=open path=/etc/passwd result=DENIED:Permission denied dur_us=0 detail=not exported to this peer
+2026-11-22T15:11:52.825Z peer=192.168.122.146:28418 op=connect path=- result=DENIED:Permission denied dur_us=0 detail=peer certificate refused: its fingerprint is not pinned in the policy. fix: compare cert_fingerprint with 'tether fingerprint' on the peer

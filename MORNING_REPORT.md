@@ -1,51 +1,52 @@
-# Morning report (session ending 2026-11-22 10:50)
+# Morning report (audit session ending 2026-11-22 16:13)
 
-Both open [REVIEW] items are fixed and re-verified on QNX. Their ticks are left to the reviewer.
-Not pushed: overnight.sh pushes after the independent review. DONE was not created; the final audit
-section of docs/PLAN.md was not touched.
+A fresh audit session finished the final audit: AUDIT.1, .4, .5, .6 and .7 are ticked (AUDIT.2 and .3 were
+done earlier). DONE is created; it counts only if the next independent review says PASS. Not pushed.
 
 ## Done and verified this session
-- **[REVIEW] M8.1 codelab** (qnx-verified, 4/4 in 4 of 4 runs, `evidence/M8.1/`). The missing-file command
-  now uses `2>&1` (your decision). The first re-run then hit a second flake: `2.1 s` printed for a 2000 ms
-  deadline that fired about 50 ms late on QEMU. `step3_client` now prints whole tenths, cut instead of
-  rounded, and the codelab explains this. The PLAN codelab task is ticked again.
-- **[REVIEW] M3.2 window check on a slow device** (qnx-verified, 23/23, `evidence/M3.2/`). It now holds 40
-  reads on B's `/dev/spike_slow` (5 s per read): 32 get `ETIMEDOUT` at the deadline and 8 get `EAGAIN`
-  in under 500 ms (new helper `tt.py par-read`).
-- **Real bug found and fixed by that check** (`src/tetherd/exporter.c`). The exporter called `close()` on
-  the link I/O thread while holding the session lock. A device that blocks, like `spike_slow`, which cannot
-  take unblock pulses while it sleeps, stalled that thread for seconds. Heartbeats stopped, A declared the
-  link down, and B refused the reconnect (seen with `pidin` on B). A per-session closer thread now does the
-  closes. A closing handle still counts toward `max_open_per_peer`, so the queue is bounded. M3.2 has a new
-  check that the link stays up. THREAT_MODEL row 4, LIMITATIONS and DECISIONS are updated.
-- **FIFO EBUSY as a platform observation**: `tests/qnx/fifo_ebusy.sh` (4/4, `evidence/fifo_ebusy/`),
-  moved out of M5.2 §5. It runs on request only (`make verify-qnx TESTS=fifo_ebusy`). It reproduced the
-  pipe manager's `EBUSY` in 5 of 5 rounds with no Tether process running. `tests/tools/fifo_busy.c` now
-  bounds its waits, because one round hung with 2 openers stuck in the pipe manager. Both EBUSY entries in
-  BLOCKERS.md are closed. M5.2 re-run: 24/24.
+- **AUDIT.4 remote readiness** (qnx-verified, `evidence/AUDIT.4/`). Every documented claim has a test
+  (`coverage.md`). The new §7c found a real defect. B arms `TimerTimeout()` up to the deadline, and QNX's
+  pipe manager answers that unblock with `EINTR`. B forwarded the `EINTR` ahead of A's `ETIMEDOUT`, and
+  Python retried the read, so one read took 4009 ms. Now an `EINTR` at the deadline is reported as
+  `ETIMEDOUT` (`src/tetherd/exporter.c` `job_finish()`). After the fix the read ends with `ETIMEDOUT` at
+  2006 ms. Before: `before-fix-7c/` (21/22); after: `after-fix-7c/` (22/22).
+- **AUDIT.1 claims** (qnx-verified, `docs/CLAIMS_AUDIT.md`, `evidence/AUDIT.1/session3/`). Cold boot (both
+  VMs off), clean checkout 22/22 in 69 s, full suite 21/21, `make bench`. Corrected: 64 KiB throughput is
+  now "19.1-21.7 MiB/s" (the re-run gave 19.1). The Devpost link-cut figures now cover three runs
+  (479.9-606.7 ms, within 345.5 ms). Cold quickstart is now 67-69 s. The four source quotes match the
+  live pages word for word.
+- **AUDIT.5 judge review** (`docs/JUDGE_REVIEW.md`, `evidence/AUDIT.5/`). Scores: Tech 8, Design 8,
+  Impact 6, Innovation 7, QNX-tech bonus 8, codelab 8. Three weakest points, plus what was fixed and what is
+  recorded.
+- **AUDIT.6 video** (`evidence/AUDIT.6/`). Nothing it shows has changed since render `cc57bc6`, so it was not
+  re-rendered. ffprobe: 2:45.00, 1920x1080, 1.8 MB, committed. `BUILD_VIDEO.md` said "git-ignored";
+  corrected.
+- **AUDIT.7 final** (`evidence/AUDIT.7/summary.md`). Cold boot, then `make verify-host` OK,
+  `make verify-qnx` OK (21 tests, 331 checks, 0 failed) and `make docs-check` OK, in one sitting
+  (15:56-16:12).
 
-## Regression
-- `make verify-host` OK. `make docs-check` OK.
-- Full `make verify-qnx` (`logs/regress5/`, summary in `evidence/M3.2/regress-summary.txt`): 20 of 21
-  suites passed. M8.3 failed one check, scene 6. That run uses the default EVIDENCE_ROOT, so it had just
-  overwritten the committed evidence that scene 6 prints. I restored the unaffected evidence from git, and
-  M8.3 then passed 12/12 (`logs/m83check`).
-- Lesson: run full regressions with `EVIDENCE_ROOT=logs/...` so committed numbers stay as they are.
+## Notes for the reviewer
+- The stopped audit session's leftovers were taken from `wip/2026-11-22` file by file, not merged. main at
+  fb545bc failed `make verify-host`: the Devpost cited `evidence/AUDIT.1/bench/`, which existed only on
+  that branch. It is restored.
+- The 30-minute fuzz re-run (`evidence/AUDIT.1/fuzz/`) and the M6.2 dashboard were not repeated in this
+  session. They come from the earlier audit session and M6.2.
+- Guest clocks measured 1.000 of real time on both boots this session (0.90-0.94 earlier). The clock-rate
+  check passed every time.
 
 ## Host-verified only
-- Nothing new.
+- AUDIT.5 (document) and AUDIT.6 (ffprobe).
 
 ## Blocked / needs the human
-- [HUMAN] Watch `release/tether-demo.mp4` and check the captions. Then upload to YouTube, make the repo
-  public (13 Dec) and submit on Devpost (14 Dec).
-- Contest checklist: pick the category, check the employment contract clauses.
+- [HUMAN] Watch `release/tether-demo.mp4`, review the claims (`docs/CLAIMS_AUDIT.md` helps), upload it to
+  YouTube, make the repo public (13 Dec) and submit on Devpost (14 Dec).
+- Contest checklist: pick the category and check the employment contract clauses.
 
 ## Next three tasks
-1. Independent review of the two fixes (it ticks the [REVIEW] lines).
-2. Final audit sessions (PLAN "Final audit"): AUDIT.1 claims audit after a cold boot, then AUDIT.2-AUDIT.7.
-3. Optional: an EVIDENCE_MAP row for the closer thread (M3.2 §6).
+1. Independent review of this session (the `EINTR` fix, the corrected ranges, DONE).
+2. Human video and claims review.
+3. Optional: an EVIDENCE_MAP row for the deadline `EINTR` mapping (M7.3 §7c).
 
 ## Deadline risks
-- Low. Feature freeze is 10 Dec. The remaining work is the audit, human review, upload and submission.
-- The exporter change touches handle teardown. The full suite passed with it, but the audit's cold-boot run
-  is its first test from a cold start.
+- Low. Every non-human task is verified. The `EINTR` fix changes what B reports at a deadline. The full
+  suite passed after it on two cold boots (`session3/suite`, `AUDIT.7/suite`).

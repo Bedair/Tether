@@ -1,0 +1,2 @@
+remote n=20 min=1.7 p50=2.3 max=3.0
+local-on-B n=20 min=0.0 p50=0.0 max=0.2

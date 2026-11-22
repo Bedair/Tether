@@ -1,0 +1,1 @@
+tests/qnx/M5.4.sh

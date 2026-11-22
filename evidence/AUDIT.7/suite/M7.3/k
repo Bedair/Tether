@@ -1,0 +1,2 @@
+armed: in_flight: 1 open_handles: 2
+after: in_flight: 0 open_handles: 0

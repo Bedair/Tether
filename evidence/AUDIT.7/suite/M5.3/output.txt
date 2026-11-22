@@ -1,0 +1,32 @@
+
+$ tests/qnx/M5.3.sh
+node_setup: OK
+== after: export priority [10, 40]
+2026-11-22T15:06:35.866Z tetherd-exporter[qnxqemu-a][21626895] info: peer qnxqemu-a: link I/O thread at priority 40 (wanted 40)
+idle-p10: rtt n=200 prio=10 p50=6168 p90=7928 p99=11075 max=11531 errors=0
+idle-p30: rtt n=200 prio=30 p50=5742 p90=7296 p99=8797 max=8978 errors=0
+21696548   1  15r python3           
+21725221   1  15r python3           
+after-load-p10: rtt n=200 prio=10 p50=20424 p90=22151 p99=43849 max=44475 errors=0
+after-load-p30: rtt n=200 prio=30 p50=4656 p90=5925 p99=7692 max=9217 errors=0
+== before: export priority [10, 10] (no propagation)
+20:    priority: [10, 10]
+2026-11-22T15:06:54.009Z tetherd-exporter[qnxqemu-a][21979160] info: peer qnxqemu-a: link I/O thread at priority 10 (wanted 10)
+22048804   1  15r python3           
+22077477   1  15r python3           
+before-load-p10: rtt n=200 prio=10 p50=20167 p90=22149 p99=24376 max=42409 errors=0
+before-load-p30: rtt n=200 prio=30 p50=17678 p90=20730 p99=23248 max=23449 errors=0
+== results (p50 in microseconds)
+idle-p10: rtt n=200 prio=10 p50=6168 p90=7928 p99=11075 max=11531 errors=0
+idle-p30: rtt n=200 prio=30 p50=5742 p90=7296 p99=8797 max=8978 errors=0
+after-load-p10: rtt n=200 prio=10 p50=20424 p90=22151 p99=43849 max=44475 errors=0
+after-load-p30: rtt n=200 prio=30 p50=4656 p90=5925 p99=7692 max=9217 errors=0
+before-load-p10: rtt n=200 prio=10 p50=20167 p90=22149 p99=24376 max=42409 errors=0
+before-load-p30: rtt n=200 prio=30 p50=17678 p90=20730 p99=23248 max=23449 errors=0
+idle p30=5742 | after: load p10=20424 p30=4656 | before: load p10=20167 p30=17678
+PASS: all 6 x 200 requests succeeded
+PASS: after: under load the priority-30 client is more than 2x faster than priority 10 (p50 4656 vs 20424 us)
+PASS: after: the priority-30 client under load stays within 3 ms of its no-load p50 (4656 vs 5742 us)
+PASS: before: without propagation the priority-30 client is delayed like the others (p50 17678 vs 4656 us after)
+== result: 0 failure(s)
+[exit 0]

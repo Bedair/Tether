@@ -1,0 +1,13 @@
+
+=== Cut the link: explicit, bounded failure, fast recovery ===
+
+node-a$ sudo -n timeout 60 python3 tether/tests/cut.py 1 /net/qnxqemu-b 192.168.122.147 7755 3 /net/qnxqemu-b/data/share/hello.txt
+run=1 detect_ms=589.3 pfctl_e_ms=27.3 state=connecting during_cut=EHOSTDOWN in 497.2 ms recover_ms=324.5 pfctl_d_ms=32.3 tries=2 result=ok reason=link down: no heartbeat for 602 ms (3 missed)
+summary runs=1 detect_ms min=589.3 max=589.3 mean=589.3 recover_ms min=324.5 max=324.5 mean=324.5
+
+node-a$ grep -E '^(state|connects|link_losses|last_outage_ms|rtt_us):' /net/qnxqemu-b/.status
+state: up
+rtt_us: last=1083 min=1083 avg=2749 max=4416
+connects: 2
+link_losses: 1
+last_outage_ms: 2737
