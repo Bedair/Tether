@@ -1,0 +1,83 @@
+
+$ tests/qnx/M5.2.sh
+node_setup: OK
+  # max_inflight 64 is above B's max_inflight_per_peer (32) on purpose, so M3.2 can exercise the
+  qnxqemu-b: { address: "192.168.122.147:7755", cert_fingerprint: "sha256:0c75bbaf16fee9d13ecca1759134c8db1fdc171df3e1c7b52c66cdf63d1b36a9", timeout_ms: 2000, max_inflight: 32 }
+timeout_ms: 8000, max_inflight: 32
+  - path: /data/share
+    timeout_ms: 8000
+== 1. 64 concurrent clients (client window max_inflight 32 = B's max_inflight_per_peer 32)
+ok count=64 min_ms=7.9 max_ms=49.2
+PASS: 64 threads open+read at the same time: all 64 succeed
+ok=64
+PASS: 64 concurrent cat processes: all 64 get the data
+before the FIFO run: requests=384 waited_total=0
+ok count=64 min_ms=634.2 max_ms=1333.8
+trigger: sent=32 waiting=32 after 200 ms of polling
+PASS: the window filled: 32 opens held on B and 32 waiting on A before the writer appeared
+PASS: 64 concurrent blocking opens (FIFO): all 64 succeed once the writer appears
+window: max_inflight=32 sent=0 waiting=0 waited_total=32 (waited before: 0); requests now: 448
+PASS: requests beyond the window waited on A (32 waits), none is left
+     64 op=close path=/data/share/fifo result=ok
+     64 op=open path=/data/share/fifo result=ok
+PASS: B never had to refuse a request (no EAGAIN from B's limit)
+control: the same with the client window above B's limit (max_inflight 64)
+timeout_ms: 8000, max_inflight: 64
+EAGAIN count=32 min_ms=2.0 max_ms=7.5
+ok count=32 min_ms=321.8 max_ms=575.3
+trigger: sent=33 waiting=0 after 100 ms of polling
+PASS: without the window B refuses the excess and clients see EAGAIN
+== 2. link cut (4 s) with held handles
+new open after the cut: ok in 4.1 ms
+t_ms=19 path=/net/qnxqemu-b/data/share/hello.txt result=ok
+t_ms=23 path=/net/qnxqemu-b/dev/demo_sensor result=ok
+t_ms=2066 path=/net/qnxqemu-b/data/share/hello.txt result=ENOTCONN
+t_ms=2066 path=/net/qnxqemu-b/dev/demo_sensor result=ENOTCONN
+t_ms=5701 path=/net/qnxqemu-b/dev/demo_sensor result=ok
+final path=/net/qnxqemu-b/data/share/hello.txt sequence=ok,ENOTCONN errors=69
+final path=/net/qnxqemu-b/dev/demo_sensor sequence=ok,ENOTCONN,ok errors=7
+PASS: stateful handle: ok, then ENOTCONN, and it stays failed after the reconnect
+stateless sequence: ok,ENOTCONN,ok
+PASS: stateless handle (reopen: stateless): fails during the cut, works again after the reconnect
+PASS: a new open works after the cut
+PASS: status counts the stateless reopen (reopens=1)
+== 3. peer kill: every tetherd process on B gets SIGKILL
+tetherd processes on B: 0
+connecting
+EHOSTDOWN in 16.8 ms
+PASS: A sees the link down within 1 s of the kill
+PASS: a new open fails with EHOSTDOWN, fast (16 ms; B refuses the connection)
+first ok after 4 ms of retries
+t_ms=16 path=/net/qnxqemu-b/data/share/hello.txt result=ok
+t_ms=18 path=/net/qnxqemu-b/dev/demo_sensor result=ok
+t_ms=1668 path=/net/qnxqemu-b/data/share/hello.txt result=ENOTCONN
+t_ms=1734 path=/net/qnxqemu-b/dev/demo_sensor result=ENOTCONN
+t_ms=3289 path=/net/qnxqemu-b/dev/demo_sensor result=ok
+final path=/net/qnxqemu-b/data/share/hello.txt sequence=ok,ENOTCONN errors=63
+final path=/net/qnxqemu-b/dev/demo_sensor sequence=ok,ENOTCONN,ok errors=15
+PASS: after B's restart new requests work again
+PASS: the stateful handle stays failed
+PASS: the stateless handle works again
+B system processes before:  20483 slogger2 ; 81931 io-sock ;20475934 demo_dev ;20500511 demo_dev ;20525088 demo-sensor ;
+B system processes after:   20483 slogger2 ; 81931 io-sock ;20475934 demo_dev ;20500511 demo_dev ;20525088 demo-sensor ;
+PASS: no other process on B was affected (same pids)
+== 4. tetherd restart on A while a client is blocked in a remote read
+B listener: 21389329 tetherd 
+open-read /net/qnxqemu-b/dev/spike_slow: EBADF (Bad file descriptor) in 978.9 ms
+ls: /net/qnxqemu-b: No such file or directory
+1
+PASS: the blocked client returns with an error (EBADF) when A's tetherd dies, no hang
+PASS: /net/qnxqemu-b disappears with the proxy
+PASS: A's tetherd restarts and the link comes up
+2026-11-22T14:45:00.982Z tetherd[21475349] info: /net/qnxqemu-b: link up to qnxqemu-b (192.168.122.147:7755, TLS 1.3, generation 230) in 11 ms
+ok in 4.8 ms
+PASS: requests work after A's restart
+2026-11-22T14:45:01.665Z tetherd-exporter[qnxqemu-a][22470683] info: peer qnxqemu-a authenticated from 192.168.122.146:50155
+2026-11-22T14:45:01.671Z tetherd-exporter[qnxqemu-a][21389336] info: peer qnxqemu-a: session ended: 1 handle(s) released, 0 denied, 0 timed out, 0 rate-limited, 0 busy
+2026-11-22T14:45:01.675Z tetherd-exporter[qnxqemu-a][22474779] info: peer qnxqemu-a authenticated from 192.168.122.146:40110
+PASS: B's listener kept running (same pid)
+tetherd processes on B: 2
+PASS: B has only its listener and the one new session (old session gone)
+PASS: no request or handle left on A
+== result: 0 failure(s)
+[exit 0]

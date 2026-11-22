@@ -1,0 +1,15 @@
+
+=== Unchanged programs on A use B's devices ===
+
+node-a$ ls /net/qnxqemu-b/dev
+demo_sensor
+null
+spike_demo
+spike_slow
+zero
+
+node-a$ /data/tether/bin/demo-client /net/qnxqemu-b/dev/demo_sensor read
+demo_sensor seq=1 temp_c=22.256 rate_hz=10
+
+node-a$ cat /net/qnxqemu-b/data/share/hello.txt
+hello from node B

@@ -1,0 +1,24 @@
+remote A->B lat op=open n=1000 p50=3744 p99=6426 p99.9=8326 max=8326 errors=0
+local  on B lat op=open n=1000 p50=24 p99=130 p99.9=297 max=297 errors=0
+remote A->B lat op=read64 n=1000 p50=1583 p99=4497 p99.9=6235 max=6235 errors=0
+local  on B lat op=read64 n=1000 p50=2 p99=41 p99.9=70 max=70 errors=0
+remote A->B lat op=read4k n=1000 p50=1537 p99=3693 p99.9=4368 max=4368 errors=0
+local  on B lat op=read4k n=1000 p50=2 p99=38 p99.9=156 max=156 errors=0
+remote A->B lat op=write64 n=1000 p50=1507 p99=3514 p99.9=4745 max=4745 errors=0
+local  on B lat op=write64 n=1000 p50=1 p99=53 p99.9=142 max=142 errors=0
+remote A->B lat op=lseek n=1000 p50=1456 p99=3428 p99.9=3882 max=3882 errors=0
+local  on B lat op=lseek n=1000 p50=3 p99=54 p99.9=120 max=120 errors=0
+remote A->B lat op=stat n=1000 p50=1760 p99=4677 p99.9=6624 max=6624 errors=0
+local  on B lat op=stat n=1000 p50=25 p99=131 p99.9=11760 max=11760 errors=0
+remote A->B lat op=readdir n=1000 p50=10520 p99=16167 p99.9=20140 max=20140 errors=0
+local  on B lat op=readdir n=1000 p50=118 p99=318 p99.9=1216 max=1216 errors=0
+remote A->B lat op=devctl n=1000 p50=1923 p99=4162 p99.9=5205 max=5205 errors=0
+local  on B lat op=devctl n=1000 p50=2 p99=49 p99.9=93 max=93 errors=0
+remote A->B thru bs=4096 mib=64 seconds=30.149 mib_per_s=2.1 errors=0
+local  on B thru bs=4096 mib=64 seconds=0.269 mib_per_s=237.9 errors=0
+remote A->B thru bs=16384 mib=64 seconds=9.396 mib_per_s=6.8 errors=0
+local  on B thru bs=16384 mib=64 seconds=0.086 mib_per_s=743.5 errors=0
+remote A->B thru bs=65536 mib=64 seconds=3.359 mib_per_s=19.1 errors=0
+local  on B thru bs=65536 mib=64 seconds=0.032 mib_per_s=1970.9 errors=0
+link cut (silent, pf on A): summary runs=10 detect_ms min=558.0 max=606.7 mean=565.5 recover_ms min=291.3 max=345.5 mean=300.7
+bench: results in /home/bedair/workspace/Tether/evidence/AUDIT.1/session3/bench (QEMU, not representative); 0 failed case(s)

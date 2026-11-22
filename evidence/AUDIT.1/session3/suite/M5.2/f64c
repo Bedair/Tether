@@ -1,0 +1,2 @@
+EAGAIN count=32 min_ms=2.0 max_ms=7.5
+ok count=32 min_ms=321.8 max_ms=575.3

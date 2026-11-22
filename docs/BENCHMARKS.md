@@ -58,6 +58,14 @@ Outliers: write 64 B p99 6403 us (p99.9 26545 us), against 3036 us above. Link c
 (`evidence/M5.1/`, this table, `evidence/AUDIT.1/suite/M5.1/`, `evidence/AUDIT.1/bench/`) the verdict took
 479.9-624.2 ms and recovery 176.1-397.9 ms, all inside the 700 ms and 1 s limits.
 
+Second audit re-run (fresh session, 2026-11-22, after another cold boot, with the exporter's deadline
+`EINTR` fix; `evidence/AUDIT.1/session3/bench/`; this boot's guest clocks measured 1.000 of real time):
+read 64 B p50 1583 us, open + close 3744 us, readdir 10520 us, devctl 1923 us; 64 KiB reads 19.1 MiB/s,
+4 KiB reads 2.1 MiB/s. Link cuts: verdict 558.0-606.7 ms, first successful request 291.3-345.5 ms; the
+suite's M5.1 on the same boot: 497.1-565.9 ms and 230.6-301.2 ms. Across six recorded runs of 10 cuts the
+verdict took 479.9-624.2 ms and recovery 176.1-397.9 ms; 64 KiB reads ran at 19.1-21.7 MiB/s in three
+benchmark runs. Latencies vary by about 30 % between boots of the QEMU nodes (QEMU, not representative).
+
 **Guest clocks.** The QEMU guests' clocks ran at about 0.94 of real time on this host during the audit
 (QNX measures the TSC at boot against a timer QEMU emulates on the host's slewed clock;
 `scripts/check_clock_rate.py`, `evidence/AUDIT.1/clock-rate.txt`). All times here are guest times, a few

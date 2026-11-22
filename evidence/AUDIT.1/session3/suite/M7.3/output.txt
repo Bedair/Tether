@@ -1,0 +1,67 @@
+
+$ tests/qnx/M7.3.sh
+node_setup: OK
+2026-11-22T14:48:58.800Z tetherd-exporter[32587805] info: exporter listening on 0.0.0.0:7755, 7 export(s), 1 peer(s)
+2026-11-22T14:48:59.111Z tetherd[30642205] info: /net/qnxqemu-b: link up to qnxqemu-b (192.168.122.147:7755, TLS 1.3, generation 1) in 12 ms
+== 1. select, poll and ionotify wait for data written 1.5 s later
+mode=select cond=in ready=1 wait_ms=1504.4 wake_ms=3.8 read=5 data=tick
+PASS: select: wakes when the data arrives (after 1504 ms, write at 1500 ms) and reads it
+mode=poll cond=in ready=1 wait_ms=1503.3 wake_ms=2.7 read=5 data=tick
+PASS: poll: wakes when the data arrives (after 1503 ms, write at 1500 ms) and reads it
+mode=ionotify cond=in ready=1 wait_ms=1503.0 wake_ms=1.9 read=5 data=tick
+PASS: ionotify: wakes when the data arrives (after 1503 ms, write at 1500 ms) and reads it
+== 2. data already there: ready at once
+mode=select cond=in ready=1 wait_ms=1.4 wake_ms=3.1 read=5 data=tick
+PASS: select: data written before the wait -> ready in 1 ms
+mode=poll cond=in ready=1 wait_ms=1.8 wake_ms=3.8 read=5 data=tick
+PASS: poll: data written before the wait -> ready in 1 ms
+mode=ionotify cond=in ready=1 wait_ms=1.4 wake_ms=2.4 read=5 data=tick
+PASS: ionotify: data written before the wait -> ready in 1 ms
+== 3. no data for 6 s (three deadline windows): no false readiness, no busy polling
+mode=poll cond=in ready=0 wait_ms=6000.9
+PASS: poll() times out after 6000 ms with nothing ready
+POLL requests audited on B during the wait: 4
+PASS: the proxy re-polls once per deadline window (4 POLL requests in 6 s, 2..5 expected)
+2026-11-22T14:49:11.872Z peer=qnxqemu-a op=poll path=/data/share/fifo result=ok dur_us=1901318
+2026-11-22T14:49:12.158Z peer=qnxqemu-a op=poll path=/data/share/fifo result=ok dur_us=283072 detail=late (client already answered)
+== 4. write readiness
+mode=select cond=out ready=1 wait_ms=1.4
+mode=poll cond=out ready=1 wait_ms=1.5
+mode=ionotify cond=out ready=1 wait_ms=1.9
+PASS: select, poll and ionotify report /net/qnxqemu-b/dev/null writable
+== 5. write-to-wake latency, 20 runs (QEMU, not representative), and the same on B without Tether
+remote n=20 min=1.8 p50=2.5 max=4.2
+local-on-B n=20 min=0.0 p50=0.0 max=0.2
+PASS: 20 of 20 remote waits woke with the data
+PASS: remote write-to-wake under 200 ms in every run (max 4 ms)
+== 6. unchanged programs: Python's select module, and the local .status file
+python select: ready=1 after 1003 ms data=py-tick
+status select: ready=1
+PASS: python3 select.select() on a remote FIFO wakes with the data
+PASS: /net/qnxqemu-b/.status is readable at once
+PASS: the link stayed up during sections 1-6
+== 7. the waiting client is killed: its POLL is cancelled, nothing is left
+armed: in_flight: 1 open_handles: 2
+bash: line 4: 31727644 kill                       tether/tests/notify-probe select in /net/qnxqemu-b/data/share/fifo /net/qnxqemu-b/data/share/fifo -1 20000 > /dev/null
+after: in_flight: 0 open_handles: 0
+PASS: while armed: one POLL in flight, two handles open
+PASS: after the kill: nothing in flight, no handle left on A
+PASS: the worker on B holds no FIFO descriptor
+== 7b. more armed handles than the long-poll cap: polled in turn (AUDIT.4)
+24
+cap select: armed=24 in_flight: 16 ready=[0] write_at_ms=3006 after_write_ms=2
+PASS: 24 armed handles: 16 long-polls in flight, at most the cap of 16
+PASS: the handle armed first (beyond the cap) is polled in turn: data seen 2 ms after the write (limit 2500)
+== 7c. a stale 'readable' (docs/LIMITATIONS.md): another reader on B takes the data first (AUDIT.4)
+0000000   s   t   a   l   e  \n
+select ready=1
+status before read: requests: 350 timeouts: 0 unblocks: 0
+read after B took the data: n=-1 errno=260 after_ms=2004
+status after read: requests: 352 timeouts: 0 unblocks: 0
+PASS: A's select() reports the remote FIFO readable
+PASS: after B's local reader took the data, A's read ends at the deadline with ETIMEDOUT (2004 ms), no hang
+== 8. B's tetherd killed while a client waits: the wait ends with the error
+mode=select cond=in ready=1 wait_ms=2182.5 read_err=ENOTCONN
+PASS: select() returns (after 2182 ms, B killed at ~2000 ms) and the read reports ENOTCONN
+== result: 0 failure(s)
+[exit 0]

@@ -11,12 +11,12 @@ Every claim in the README, Devpost text and video needs a source here. Collected
 - OpenQNX, "QNX 8.0 is free now" (user ger, 20 Nov 2024: "Now, with QNX8 we have lost QNET, and the ability to share IRQ's within one thread"; "A lot has been lost in recent years - things that made QNX unique."; read 2026-11-22): https://forums.openqnx.com/t/topic/47580
 
 ## Qnet weaknesses
-- QNX Qnet security documentation: https://www.qnx.com/developers/docs/6.6.0.update/com.qnx.doc.neutrino.user_guide/topic/security_Qnet.html
+- QNX Qnet security documentation ("It does no authentication beyond getting a user ID from the incoming connection"; read 2026-11-22): https://www.qnx.com/developers/docs/6.6.0.update/com.qnx.doc.neutrino.user_guide/topic/security_Qnet.html
 - CVE-2017-3891 write-up: https://samvartaka.github.io/exploitation/2017/12/08/qnx-qnet
 - Recon 2018, Dissecting QNX: https://recon.cx/2018/brussels/resources/slides/RECON-BRX-2018-Dissecting-QNX.pdf
 - Qnet architecture (6.4.1): https://www.qnx.com/developers/docs/6.4.1/neutrino/sys_arch/qnet.html
-- Networked message-passing differences: https://qdn.qnx.com/developers/docs/7.1/com.qnx.doc.neutrino.getting_started/topic/s1_msg_netdiff.html
-- OpenQNX, MsgReplyv blocked forever over Qnet: https://forums.openqnx.com/t/topic/7291
+- Networked message-passing differences ("ConnectAttach() returns success regardless of whether the node is alive or not"; "MsgDeliverEvent() isn't guaranteed reliable"; MsgReceive() may not receive all the data; read 2026-11-22): https://qdn.qnx.com/developers/docs/7.1/com.qnx.doc.neutrino.getting_started/topic/s1_msg_netdiff.html
+- OpenQNX, MsgReplyv blocked forever over Qnet (2012; cause not found in the thread, not a dead-node case; read 2026-11-22): https://forums.openqnx.com/t/topic/7291
 - OpenQNX, MsgDeliverEvent and Qnet: https://forums.openqnx.com/t/topic/28777
 
 ## QNX 8.0 APIs relied on

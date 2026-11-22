@@ -1,0 +1,6 @@
+idle-p10: rtt n=200 prio=10 p50=5455 p90=6933 p99=8036 max=8583 errors=0
+idle-p30: rtt n=200 prio=30 p50=5381 p90=6714 p99=7725 max=8342 errors=0
+after-load-p10: rtt n=200 prio=10 p50=20319 p90=23353 p99=46175 max=46894 errors=0
+after-load-p30: rtt n=200 prio=30 p50=4571 p90=6046 p99=6939 max=7181 errors=0
+before-load-p10: rtt n=200 prio=10 p50=20181 p90=22144 p99=23580 max=23704 errors=0
+before-load-p30: rtt n=200 prio=30 p50=20186 p90=22013 p99=23046 max=24274 errors=0

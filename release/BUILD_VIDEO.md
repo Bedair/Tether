@@ -1,6 +1,6 @@
 # Building the demo video
 
-`release/tether-demo.mp4` (git-ignored: over the 5 MB push limit) is rendered from real asciinema
+`release/tether-demo.mp4` (committed while under the 5 MB push limit; 1.8 MB) is rendered from real asciinema
 recordings of `scripts/demo.sh` on the two QEMU nodes running QNX 8.0. Nothing is sped up, cut or staged:
 each recording plays at real speed in its slot of the timeline in `docs/DEMO_SCRIPT.md`, and the last frame
 is held until the slot ends. Captions are the script's caption column, burned in and also written to

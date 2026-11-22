@@ -8,9 +8,9 @@ docs/SOURCES.md, numbers quoted from the named evidence. Category (human's choic
 QNX 8.0 removed Qnet with the io-pkt network stack
 ([discontinuation notice](https://www.qnx.com/developers/docs/relnotes8.0/com.qnx.doc.discontinuation_notice/topic/networking.html)).
 With Qnet, programs used another node's resource managers through the normal path space. Users want it back
-([blog](https://linguini1.github.io/blog/2025/06/03/qnet.html)), while robots and vehicles gain more compute boards. Qnet also had documented weaknesses: it trusted the user ID the sender claimed
+([blog](https://linguini1.github.io/blog/2025/06/03/qnet.html)), and systems built from several boards need it. Qnet also had documented weaknesses: it trusted the user ID the sender claimed
 ([CVE-2017-3891](https://samvartaka.github.io/exploitation/2017/12/08/qnx-qnet)), discovered nodes by
-broadcast, lived inside the kernel and network stack, and could block forever on a dead node.
+broadcast, lived inside the kernel and network stack, and connecting to a dead node succeeded.
 
 ## What it does
 
@@ -41,9 +41,10 @@ with each request and the exporter serves it at that priority.
 Under CPU load on B, over 5 alternated runs each, a priority-30 remote request had a median p50 of
 4244 us with propagation and 20009 us without it (`evidence/AUDIT.2/stats.txt`).
 
-In two benchmark runs of 10 silent link cuts, a cut was detected in 479.9-582.6 ms, the first request
-after the link returned succeeded within 342.6 ms, and 64 KiB reads ran at 20.8-21.7 MiB/s
-(`evidence/M5.4/bench/summary.txt`, `evidence/AUDIT.1/bench/summary.txt`).
+In three benchmark runs of 10 silent link cuts, a cut was detected in 479.9-606.7 ms, the first request
+after the link returned succeeded within 345.5 ms, and 64 KiB reads ran at 19.1-21.7 MiB/s
+(`evidence/M5.4/bench/summary.txt`, `evidence/AUDIT.1/bench/summary.txt`,
+`evidence/AUDIT.1/session3/bench/summary.txt`).
 
 ## Challenges
 

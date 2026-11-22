@@ -1,0 +1,3 @@
+key:  /tmp/kg/node.key (mode 0600, keep it on this node)
+cert: /tmp/kg/node.crt
+fingerprint: sha256:9728981ef0e85f0c7256612dea2ce5e18fef593a15bcaf5cadb6c14b9652cdbb

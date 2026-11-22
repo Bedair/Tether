@@ -18,7 +18,9 @@ changes. QNX lists no replacement, and users miss it: one hopes QNX brings back 
 not publish its reasons, but Qnet had documented weaknesses: no authentication beyond a user ID the sender
 claims (CVE-2017-3891), broadcast discovery, coupling to the kernel and network stack, and blocking,
 unbounded failures. Tether keeps the idea and answers each weakness. The answers are in
-[docs/THREAT_MODEL.md](docs/THREAT_MODEL.md), and each one links to its test.
+[docs/THREAT_MODEL.md](docs/THREAT_MODEL.md), and each one links to its test. It works on QNX in particular
+because drivers and services there are user-space resource managers in one path space, so a proxy that is
+itself a resource manager can stand in for any of them without kernel changes.
 
 ## What it does
 
@@ -47,7 +49,7 @@ unbounded failures. Tether keeps the idea and answers each weakness. The answers
   `TimerTimeout()` or a signal gives `EINTR`. An unreachable peer gives `EHOSTDOWN`, and a stale handle
   gives `ENOTCONN`. A `reopen: stateless` export reopens itself after a reconnect. Heartbeats detect a
   silent link cut in 479.9-624.2 ms, and the first request after the link returns succeeds within 397.9 ms
-  (40 silent cuts in four recorded runs; limits 700 ms and 1 s; [benchmarks](docs/BENCHMARKS.md)).
+  (60 silent cuts in six recorded runs; limits 700 ms and 1 s; [benchmarks](docs/BENCHMARKS.md)).
 - **Priority across nodes.** The client thread's QNX priority travels with the request, and the exporter
   serves the request at that priority, clamped per export. With CPU load on the exporting node, a
   priority-30 remote read had a median p50 of 4.2 ms (runs 4.2-4.4) with propagation and 20.0 ms
@@ -87,9 +89,9 @@ scripts/tether_up.sh start   # demo devices and tetherd on both nodes, non-root;
 ssh -i ~/.ssh/qnx_qemu_ed25519 -o UserKnownHostsFile=~/.ssh/known_hosts_qnxqemu qnxuser@$(cat logs/ip_a)
 ```
 
-From a fresh clone these steps took 24 s with both nodes running and 67 s with both VMs powered off
-(boot included), measured by `scripts/clean_checkout.sh` (`evidence/M8.4/`). The one-time prerequisites
-above are not included.
+From a fresh clone these steps took 23-24 s with both nodes running and 67-69 s with both VMs powered off
+(boot included), in runs of `scripts/clean_checkout.sh` (`evidence/M8.4/`, `evidence/AUDIT.1/`). The
+one-time prerequisites above are not included.
 
 On node A:
 
@@ -129,7 +131,7 @@ output line that proves it, is [docs/EVIDENCE_MAP.md](docs/EVIDENCE_MAP.md) (32 
 No mmap or shared memory across nodes, no interrupts, no forwarding of arbitrary kernel messages, no
 real-time guarantee over the network, and no certification claims. Remote `select`/`poll`/`ionotify` work
 as a long-poll with documented limits.
-Throughput is one request per read (20.8 MiB/s with 64 KiB reads on QEMU), with no read-ahead. Details are
+Throughput is one request per read (19.1-21.7 MiB/s with 64 KiB reads in three benchmark runs on QEMU), with no read-ahead. Details are
 in [docs/LIMITATIONS.md](docs/LIMITATIONS.md).
 
 ## Codelab

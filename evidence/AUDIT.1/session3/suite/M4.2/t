@@ -1,0 +1,1 @@
+2026-11-22T14:42:15.128Z tetherd-exporter[qnxqemu-a][14737435] error: peer qnxqemu-a: map_user 'toor' has uid or gid 0: refusing (root is never forwarded)

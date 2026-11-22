@@ -1,0 +1,6 @@
+crw-rw-rw-  1 root root 0,   1 2026-11-22 14:41 /dev/demo_sensor
+demo_sensor seq=1 temp_c=23.298 rate_hz=10
+counters reset
+rate set to 20 Hz
+calibration offset set to 0 milli-C
+stats: reads=0 devctls=4 rate_hz=20 last_temp_c=23.298

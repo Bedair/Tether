@@ -1,0 +1,4 @@
+# cold boot: scripts/tether_up.sh stop; scripts/qemu_b.sh stop; tmux kill-session -t qnxqemu-b; tmux kill-session -t qnxqemu  (stopped at 2026-11-22 15:33:22; qemu processes left: 2)
+scripts/clean_checkout.sh evidence/AUDIT.1/session3/quickstart-cold/run   # via scripts/evrun.sh; boots both VMs inside the run (boot-and-uname.txt)
+make verify-qnx EVIDENCE_ROOT=evidence/AUDIT.1/session3/suite
+make bench BENCH_OUT=evidence/AUDIT.1/session3/bench

@@ -1,0 +1,23 @@
+peer: qnxqemu-b
+address: 192.168.122.147:7755
+state: up
+state_for_ms: 655
+remote_node: qnxqemu-b
+generation: 1
+rtt_us: last=1449 min=1153 avg=2327 max=3614
+heartbeat: interval_ms=200 misses=3 pings=4 pongs=4 last_rx_ms_ago=53
+connects: 1
+connect_failures: 0
+link_losses: 0
+reconnect: backoff_ms=0 next_try_in_ms=0
+last_outage_ms: 0
+requests: 0
+timeouts: 0
+unblocks: 0
+remote_errors: 0
+stale_handles: 0
+reopens: 0
+in_flight: 0
+open_handles: 0
+window: max_inflight=64 sent=0 waiting=0 waited_total=0
+last_error: -

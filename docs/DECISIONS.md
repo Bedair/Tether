@@ -425,3 +425,16 @@ Format: date, decision, reason, alternatives considered.
   deadline (timer rounding up to 1 ms early, reaper period 10 ms) is reported as `ETIMEDOUT` and counted
   as a timeout. Client unblocks are unaffected (B learns of those by CANCEL, which answers first). After:
   §7c 2006 ms `ETIMEDOUT`, M7.3 22/22, M3.1 25/25, M3.3 7/7, M3.2 23/23 (`evidence/AUDIT.4/after-fix-7c/`).
+- 2026-11-22 (AUDIT.1, session 3): a third, fresh session repeated the cold-boot re-run on the current
+  code (`evidence/AUDIT.1/session3/`: quickstart 69 s 22/22, full suite 21/21, `make bench`). By the rule
+  above two claims were corrected: 64 KiB read throughput (README "20.8 MiB/s", Devpost "20.8-21.7 MiB/s";
+  re-run 19.1 MiB/s) now reads "19.1-21.7 MiB/s in three benchmark runs", and the Devpost's link-cut
+  sentence now covers three benchmark runs (479.9-606.7 ms, within 345.5 ms). README: six recorded runs of
+  10 cuts (all inside 479.9-624.2 ms / 397.9 ms), quickstart cold 67-69 s. The wip leftovers of the stopped
+  audit session (docs/CLAIMS_AUDIT.md, docs/JUDGE_REVIEW.md, SOURCES/DEVPOST wording, AUDIT.1/AUDIT.4/AUDIT.6
+  evidence) were taken file by file from `wip/2026-11-22`, not merged; the four source quotes were re-read
+  on the live pages and are verbatim. main as committed had failed `make verify-host` because the Devpost
+  cited `evidence/AUDIT.1/bench/summary.txt`, which was only on the wip branch; restored.
+- 2026-11-22 (AUDIT.6): no re-render: no caption, cast, demo script or file shown in scene 6 changed since
+  the render commit cc57bc6. `release/BUILD_VIDEO.md` said the MP4 is git-ignored; it is committed
+  (1.8 MB, under the 5 MB gate), so the text was corrected (the M8.5 plan text keeps its original wording).

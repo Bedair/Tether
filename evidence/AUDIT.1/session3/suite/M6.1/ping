@@ -1,0 +1,8 @@
+PING qnxqemu-b (stat /net/qnxqemu-b/dev)
+reply from qnxqemu-b: request 1 time=2.01 ms
+reply from qnxqemu-b: request 2 time=2.43 ms
+reply from qnxqemu-b: request 3 time=1.53 ms
+reply from qnxqemu-b: request 4 time=2.87 ms
+reply from qnxqemu-b: request 5 time=2.56 ms
+5 requests, 5 replies, time min/avg/max = 1.53/2.28/2.87 ms
+exit=0

@@ -24,7 +24,7 @@ every other non-human task is ticked. Requested by the human on 2026-11-22. Each
 `evidence/AUDIT.<n>/` (commands.txt, output.txt, target uname -a, date from `date`). Claims that do not
 reproduce are corrected or removed everywhere they appear. `DONE` counts only after a review PASS.
 
-- [ ] [QNX] AUDIT.1 Claims: list every factual or numeric claim in README.md, docs/DEVPOST.md, docs/DEMO_SCRIPT.md,
+- [x] [QNX] AUDIT.1 Claims: list every factual or numeric claim in README.md, docs/DEVPOST.md, docs/DEMO_SCRIPT.md,
       docs/CODELAB.md and release/captions.srt in `docs/CLAIMS_AUDIT.md` (claim, file:line, the test or benchmark
       it depends on, evidence path, reproduced value, status). Boot both nodes cold first (both VMs stopped, then
       `scripts/nodes_up.sh`; see `scripts/clean_checkout.sh` for the cold method), then re-run every such test
@@ -35,12 +35,12 @@ reproduce are corrected or removed everywhere they appear. `DONE` counts only af
 - [x] [QNX] AUDIT.3 Security policy (M7.2): a test where the blocked action succeeds with the security policy off
       and fails with it on, on the same node and build, both outputs in the evidence. If it cannot be shown,
       reword the claim to what is shown.
-- [ ] [QNX] AUDIT.4 Remote select/ionotify (M7.3): confirm the tests exist, cover what the docs claim, and pass in
+- [x] [QNX] AUDIT.4 Remote select/ionotify (M7.3): confirm the tests exist, cover what the docs claim, and pass in
       a full run; otherwise mark the feature "experimental" in all docs or remove it.
 - [ ] [HOST] AUDIT.5 Judge-style review in `docs/JUDGE_REVIEW.md`: score 1-10 with reasons against the four
       judging criteria and the QNX-specific-technologies bonus in docs/CONTEST_CHECKLIST.md (and the codelab
       bonus); list the three weakest points; fix what can be fixed before freeze and record the rest.
-- [ ] [HOST] AUDIT.6 Video: re-render `release/tether-demo.mp4` if any caption or shown claim changed; commit it
+- [x] [HOST] AUDIT.6 Video: re-render `release/tether-demo.mp4` if any caption or shown claim changed; commit it
       if under 5 MB (the pre-push gate enforces the limit); check duration and resolution with ffprobe.
 - [ ] [QNX] AUDIT.7 Final: cold boot of both nodes, then `make verify-host`, `make verify-qnx`, `make docs-check`
       all pass in one sitting; summary in evidence/AUDIT.7/.

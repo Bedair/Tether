@@ -1,0 +1,1 @@
+signal-open 500 ms: fd=-1 errno=4 (Interrupted function call) elapsed_ms=500.4
