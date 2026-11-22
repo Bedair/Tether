@@ -1,0 +1,16 @@
+
+$ make docs-check 2>&1 | tail -5; grep -c "^| " docs/JUDGE_REVIEW.md; grep -n "^## " docs/JUDGE_REVIEW.md; for p in $(grep -o "evidence/[A-Za-z0-9._/-]*" docs/JUDGE_REVIEW.md | sort -u); do test -e "$p" && echo "exists $p" || echo "MISSING $p"; done
+codelab: OK (10 excerpts match their files; 10 run blocks match the passing run of 2026-11-22T10:47:07+01:00)
+evidence-map: OK (32 rows)
+devpost-check: OK (596 words)
+demo-script-check: OK (every listed command is in the recorded run)
+docs-check: OK
+7
+9:## Scores
+20:## The three weakest points
+36:## Fixed before freeze (this audit)
+45:## Recorded, not fixed
+exists evidence/AUDIT.1/session3/
+exists evidence/AUDIT.1/session3/suite/
+exists evidence/AUDIT.1/suite/
+[exit 0]

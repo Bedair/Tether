@@ -1,0 +1,1 @@
+make docs-check 2>&1 | tail -5; grep -c "^| " docs/JUDGE_REVIEW.md; grep -n "^## " docs/JUDGE_REVIEW.md; for p in $(grep -o "evidence/[A-Za-z0-9._/-]*" docs/JUDGE_REVIEW.md | sort -u); do test -e "$p" && echo "exists $p" || echo "MISSING $p"; done
