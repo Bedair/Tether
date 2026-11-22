@@ -40,10 +40,37 @@ reproduce are corrected or removed everywhere they appear. `DONE` counts only af
 - [x] [HOST] AUDIT.5 Judge-style review in `docs/JUDGE_REVIEW.md`: score 1-10 with reasons against the four
       judging criteria and the QNX-specific-technologies bonus in docs/CONTEST_CHECKLIST.md (and the codelab
       bonus); list the three weakest points; fix what can be fixed before freeze and record the rest.
-- [x] [HOST] AUDIT.6 Video: re-render `release/tether-demo.mp4` if any caption or shown claim changed; commit it
+- [ ] [HOST] VIDEO.1 Scene 6 caption (requested by the human 2026-11-22): the priority claim says exactly what the
+      data shows: high-priority p50 vs low-priority p50 under the same load, numbers from evidence/AUDIT.2/ (cite
+      the file in release/BUILD_VIDEO.md). Add the unloaded baseline p50 only if the committed data has it and it
+      supports "keeps its latency"; otherwise drop those words. Label "QEMU, not representative".
+- [ ] [HOST] VIDEO.2 New scenes: (a) opening, about 15 s: a sketch of a multi-board robot or zonal system, the Qnet
+      problem (QNX 8.0 removed it; documented weaknesses), one sentence on why it matters, each claim with a URL in
+      docs/SOURCES.md; (b) architecture diagram: unchanged app -> proxy resource manager -> TLS 1.3 mutual-auth
+      link -> exporter policy check -> worker as mapped unprivileged user -> device; (c) closing "Qnet vs Tether"
+      table: authentication, permissions, failure behaviour, discovery, kernel coupling, matching
+      docs/THREAT_MODEL.md. Drawn locally (SVG or Pillow), no logos, no third-party images.
+- [ ] [HOST] VIDEO.3 Charts instead of terminal walls of numbers, rendered by a committed script from committed data
+      only: remote vs local latency, link-cut detection and recovery times, priority comparison, fuzzing totals.
+      Each chart names its source file under evidence/ on screen or in release/BUILD_VIDEO.md; no hand-typed values.
+- [ ] [QNX] VIDEO.4 Readable terminal scenes: short wrapper scripts `demo/NN-<name>.sh` (for example `demo/03-deny.sh`)
+      so no command line is cut off; all setup and sudo done off-screen; no spike_* devices in the demo export
+      policy; larger font; no "title card" headers in terminal scenes. Re-record from real runs on both QEMU nodes
+      with asciinema; casts committed under release/casts/.
+- [ ] [HOST] VIDEO.5 Fix the final-frame scaling bug: the end card fills the whole 1920x1080 frame.
+- [ ] [HOST] VIDEO.6 Voice-over generated locally with an open-source text-to-speech engine (for example Piper or
+      espeak-ng, installed without host sudo; no cloud service), text following docs/DEMO_SCRIPT.md, no music.
+      Keep burned-in captions and release/captions.srt in sync with the voice. Total length under 2:55.
+      Record the engine, voice model and licence in NOTICE and release/BUILD_VIDEO.md.
+- [ ] [HOST] VIDEO.7 Re-render, extract frames (at least one per second plus every scene change), and check every
+      frame for cut-off text, private data (names, e-mail, host paths with the user name, IPs other than the test
+      bridge) and claims not backed by evidence/ or docs/SOURCES.md. Log the check in evidence/VIDEO.7/.
+- [ ] [HOST] AUDIT.6 Video: re-render `release/tether-demo.mp4` if any caption or shown claim changed; commit it
       if under 5 MB (the pre-push gate enforces the limit); check duration and resolution with ffprobe.
-- [x] [QNX] AUDIT.7 Final: cold boot of both nodes, then `make verify-host`, `make verify-qnx`, `make docs-check`
+- [ ] [QNX] AUDIT.7 Final: cold boot of both nodes, then `make verify-host`, `make verify-qnx`, `make docs-check`
       all pass in one sitting; summary in evidence/AUDIT.7/.
+      (AUDIT.6 and AUDIT.7 were passed on 2026-11-22 16:13 and re-opened the same day because the VIDEO tasks change
+      the video and the demo scripts; they must pass again after VIDEO.1-7.)
 
 ## M0 Feasibility spike (gate) — see `spike/SPIKE.md`
 
