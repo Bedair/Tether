@@ -1,0 +1,71 @@
+
+$ tests/qnx/M4.2.sh
+node_setup: OK
+2026-11-22T11:40:53.449Z tetherd-exporter[11440157] info: exporter listening on 0.0.0.0:7755, 7 export(s), 1 peer(s)
+2026-11-22T11:40:55.577Z tetherd[12099613] info: /net/qnxqemu-b: link up to qnxqemu-b (192.168.122.147:7755, TLS 1.3, generation 1) in 11 ms
+== 1. denied path and denied devctl (through the real proxy on A)
+cat: /net/qnxqemu-b/etc/passwd: Permission denied
+PASS: denied path -> EACCES
+PASS: ...audited
+calibrate: Permission denied (errno 13)
+PASS: denied devctl -> EACCES
+PASS: ...audited
+== 2. one session per peer: a second connection with A's certificate is refused while A's proxy is connected
+server sent ERROR: this peer already has a session on this node (one per peer); retry after it ends
+result: HELLO as 'evil-peer' -> connection closed by the server
+PASS: a second session for qnxqemu-a is refused with an ERROR that says why
+PASS: ...audited
+PASS: the existing session keeps working
+== 3. unknown certificate and forged identity (A's proxy stopped: one session per peer)
+result: HELLO as 'evil-peer' -> connection closed by the server
+PASS: a certificate that is not pinned is refused, even with CN=qnxqemu-a
+PASS: ...audited as a refused connection
+result: HELLO as 'root' accepted by node 'qnxqemu-b' (identity comes from the certificate)
+PASS: A's real certificate with a HELLO claiming 'root' is accepted...
+2026-11-22T11:40:57.928Z tetherd-exporter[qnxqemu-a][11636752] info: peer qnxqemu-a: HELLO (claims name 'root'), protocol 1
+PASS: ...but served as peer qnxqemu-a: the claimed name is only logged
+== 4. malformed and oversized frames from a valid peer: refused, connection closed
+server sent ERROR: protocol error from peer: length over the limit
+result: header announcing a 1000000-byte payload -> connection closed by the server
+PASS: oversize: the exporter closes the connection
+result: OPEN /data/share/../../etc/passwd -> connection closed by the server
+PASS: badpath: the exporter closes the connection
+server sent ERROR: protocol error from peer: unknown message type or operation
+result: frame of unknown type 42 -> connection closed by the server
+PASS: badtype: the exporter closes the connection
+result: OPEN before HELLO -> connection closed by the server
+PASS: nohello: the exporter closes the connection
+2026-11-22T11:40:59.391Z tetherd-exporter[qnxqemu-a][11735056] warn: qnxqemu-a sent a malformed OPEN (illegal path): closing the connection
+2026-11-22T11:40:59.391Z tetherd-exporter[qnxqemu-a][11735056] info: peer qnxqemu-a: link down: malformed request (Protocol error)
+2026-11-22T11:40:59.924Z tetherd-exporter[qnxqemu-a][11739152] info: peer qnxqemu-a: link down: protocol error from peer: unknown message type or operation (Protocol error)
+2026-11-22T11:41:00.471Z tetherd-exporter[qnxqemu-a][11743248] info: peer qnxqemu-a: link down: request before HELLO (Protocol error)
+PASS: the oversized header is logged (length over the limit)
+PASS: the '..' path is audited as an illegal path
+PASS: the real proxy on A connects and works afterwards
+== 5. request flood (exporter restarted with limits.rate_per_s 500)
+rate_per_s: 500
+result: flood of 5000 stat requests in 1.12 s (4454/s) -> ok=1059 EAGAIN=3941 other=0 unanswered=0
+PASS: a flood of 5000 requests is limited and every request is answered: ok=1059, EAGAIN=3941
+PASS: ...the rate limit is audited
+2026-11-22T11:41:04.871Z tetherd-exporter[qnxqemu-a][12050448] info: peer qnxqemu-a: session ended: 0 handle(s) released, 0 denied, 0 timed out, 3941 rate-limited, 0 busy
+PASS: the real proxy on A is served normally after the flood
+== 6. connection flood without TLS: at most 8 pending handshakes, the authenticated peer keeps working
+during_rc=0
+tetherd processes on B during the flood: 10
+connected=40 connect_failed=0 closed_by_server=32 kept_open=8
+hello from node B
+PASS: of 40 idle connections B keeps 8 in the handshake and closes 32 at once
+PASS: B runs at most 1 listener + 8 handshake workers + 1 session (10 processes)
+PASS: A's authenticated session is served during the flood
+PASS: ...the refused connections are audited
+2026-11-22T11:41:06.306Z tetherd-exporter[12038172] warn: connection from 192.168.122.146:37300 refused: 8 handshakes already pending (limit 8), 1 refused so far
+== 7. root mapping
+tether: policy INVALID: /tmp/rootmap.yaml:6: peers.qnxqemu-a.map_user: 'root' maps the peer to root. fix: map it to an unprivileged local user (root is never forwarded)
+exit=1
+PASS: a policy mapping a peer to root is rejected
+EHOSTDOWN in 7.7 ms
+2026-11-22T11:41:15.786Z tetherd-exporter[qnxqemu-a][12726299] error: peer qnxqemu-a: map_user 'toor' has uid or gid 0: refusing (root is never forwarded)
+PASS: a map_user that is uid 0 under another name (toor) is refused at run time, even with a root listener
+0
+== result: 0 failure(s)
+[exit 0]

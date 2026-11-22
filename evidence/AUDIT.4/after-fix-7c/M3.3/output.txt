@@ -1,0 +1,36 @@
+
+$ tests/qnx/M3.3.sh
+node_setup: OK
+2026-11-22T14:27:00.582Z tetherd-exporter[69656605] info: exporter listening on 0.0.0.0:7755, 7 export(s), 1 peer(s)
+2026-11-22T14:27:01.041Z tetherd[56430621] info: /net/qnxqemu-b: link up to qnxqemu-b (192.168.122.147:7755, TLS 1.3, generation 1) in 9 ms
+== 1. 20 opens of a FIFO without a writer, and a normal read meanwhile
+ok in 4.2 ms
+ok in 3.9 ms
+ETIMEDOUT count=20 min_ms=2000.4 max_ms=2010.4
+PASS: normal opens+reads on the same peer answer within 50 ms while 20 opens are held (max 4 ms)
+PASS: all 20 held opens get ETIMEDOUT at the 2 s deadline
+== 2. the exporter released the 20 slots (the blocked open() calls were interrupted)
+ETIMEDOUT count=32 min_ms=2000.1 max_ms=2035.5
+PASS: 32 new held opens (= max_inflight_per_peer) are all admitted: no slot is still held
+0
+== 3. a writer appears: the FIFO works, and nothing leaks
+read: fifo-data
+PASS: with a writer present the remote FIFO open and read work
+     pid name                         
+69681168 data/tether/bin/tetherd      
+	   0       1 r-        0 /dev/null
+	   1   32773 -w     1198 /data/var/tmp/tetherd.log
+	   2   32773 -w     1198 /data/var/tmp/tetherd.log
+	   3   32773 -w   269103 /data/tether/audit.log
+	   4   81926 r-        0 /dev/urandom
+	   5   81928 r-        0 (pipe)
+	   6   81931 rw        0 I4TCP  192.168.122.147.7755 192.168.122.146.18235 ESTABLISHED
+	   7   81928 -w        0 (pipe)
+	   8   81931 rw        0 UDS STREAM
+	   0s      1 <procnto>:1
+	   1s  20483 <slogger2>:1
+PASS: the worker on B holds no FIFO descriptor afterwards
+PASS: nothing in flight and no OCB left on A
+PASS: the link stayed up
+== result: 0 failure(s)
+[exit 0]

@@ -1,0 +1,15 @@
+2026-11-22T11:09:41.526Z peer=qnxqemu-a op=connect path=- result=ok dur_us=0 detail=192.168.122.146:60325
+2026-11-22T11:09:42.502Z peer=qnxqemu-a op=open path=/data/share/hello.txt result=ok dur_us=649
+2026-11-22T11:09:42.504Z peer=qnxqemu-a op=read path=/data/share/hello.txt result=ok dur_us=322
+2026-11-22T11:09:42.506Z peer=qnxqemu-a op=read path=/data/share/hello.txt result=ok dur_us=386
+2026-11-22T11:09:42.507Z peer=qnxqemu-a op=close path=/data/share/hello.txt result=ok dur_us=0
+2026-11-22T11:09:42.522Z peer=qnxqemu-a op=open path=/etc/passwd result=DENIED:Permission denied dur_us=0 detail=not exported to this peer
+2026-11-22T11:09:42.536Z peer=qnxqemu-a op=open path=/dev/demo_sensor result=ok dur_us=961
+2026-11-22T11:09:42.537Z peer=qnxqemu-a op=devctl path=/dev/demo_sensor result=DENIED:Permission denied dur_us=0 detail=devctl 0x00000318 not in devctl_allow
+2026-11-22T11:09:42.538Z peer=qnxqemu-a op=devctl path=/dev/demo_sensor result=DENIED:Permission denied dur_us=0 detail=devctl 0x80040564 not in devctl_allow
+2026-11-22T11:09:42.540Z peer=qnxqemu-a op=close path=/dev/demo_sensor result=ok dur_us=0
+2026-11-22T11:09:45.110Z peer=qnxqemu-a op=open path=/data/share/sub/nested.txt result=ok dur_us=344
+2026-11-22T11:09:45.111Z peer=qnxqemu-a op=devctl path=/data/share/sub/nested.txt result=DENIED:Permission denied dur_us=0 detail=operation not allowed
+2026-11-22T11:09:45.113Z peer=qnxqemu-a op=read path=/data/share/sub/nested.txt result=ok dur_us=270
+2026-11-22T11:09:45.114Z peer=qnxqemu-a op=read path=/data/share/sub/nested.txt result=ok dur_us=201
+2026-11-22T11:09:45.116Z peer=qnxqemu-a op=close path=/data/share/sub/nested.txt result=ok dur_us=0

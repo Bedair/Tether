@@ -1,0 +1,13 @@
+     pid name                         
+69681168 data/tether/bin/tetherd      
+	   0       1 r-        0 /dev/null
+	   1   32773 -w     1198 /data/var/tmp/tetherd.log
+	   2   32773 -w     1198 /data/var/tmp/tetherd.log
+	   3   32773 -w   269103 /data/tether/audit.log
+	   4   81926 r-        0 /dev/urandom
+	   5   81928 r-        0 (pipe)
+	   6   81931 rw        0 I4TCP  192.168.122.147.7755 192.168.122.146.18235 ESTABLISHED
+	   7   81928 -w        0 (pipe)
+	   8   81931 rw        0 UDS STREAM
+	   0s      1 <procnto>:1
+	   1s  20483 <slogger2>:1

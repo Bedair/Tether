@@ -1,0 +1,1 @@
+tests/qnx/M3.4.sh

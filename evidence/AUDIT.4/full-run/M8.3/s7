@@ -1,0 +1,16 @@
+
+=== Pure user space: restart B's tetherd, A recovers by itself ===
+
+node-b$ sudo -n slay -f tetherd; sleep 1; sudo -n sh -c 'nohup on -u tether -A nonroot,allow,setuid:901-902 -A nonroot,allow,setgid:900-902 /data/tether/bin/tetherd -c /data/tether/etc/policy.yaml > /tmp/tetherd.log 2>&1 &'; sleep 2
+
+node-a$ /data/tether/bin/tether status
+PEER             STATE          FOR_MS     RTT_US  LOSSES IN_FLIGHT  WAITING  LAST_ERROR
+qnxqemu-b        up               1719       1953       2         0        0  -
+
+node-a$ cat /net/qnxqemu-b/data/share/hello.txt
+hello from node B
+
+node-host$ head -3 docs/CODELAB.md
+# Codelab: write a forwarding resource manager on QNX 8.0
+
+In about 45 minutes you write three small programs, each building on the one before:

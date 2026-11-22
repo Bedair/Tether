@@ -1,0 +1,18 @@
+mkdir -p build/aarch64/bin
+qcc -Vgcc_ntoaarch64le -std=gnu17 -Wall -Wextra -Werror -O2 -g -Isrc/tetherd -Iexamples/demo-sensor -Isrc/tether -o build/aarch64/bin/tether src/tether/main.c src/tether/check_policy.c src/tether/keygen.c src/tether/audit.c src/tether/net.c src/tetherd/proto.c src/tetherd/policy.c src/tetherd/tls.c src/tetherd/link.c -lssl -lcrypto -lsocket
+qcc -Vgcc_ntoaarch64le -std=gnu17 -Wall -Wextra -Werror -O2 -g -Isrc/tetherd -Iexamples/demo-sensor -Isrc/tether -o build/aarch64/bin/tetherd src/tetherd/main.c src/tetherd/proxy.c src/tetherd/exporter.c src/tetherd/log.c src/tetherd/proto.c src/tetherd/policy.c src/tetherd/tls.c src/tetherd/link.c -lssl -lcrypto -lsocket -lslog2 -lsecpol
+qcc -Vgcc_ntoaarch64le -std=gnu17 -Wall -Wextra -Werror -O2 -g -Isrc/tetherd -Iexamples/demo-sensor -Isrc/tether -o build/aarch64/bin/demo-sensor examples/demo-sensor/demo_sensor.c -lm
+qcc -Vgcc_ntoaarch64le -std=gnu17 -Wall -Wextra -Werror -O2 -g -Isrc/tetherd -Iexamples/demo-sensor -Isrc/tether -o build/aarch64/bin/demo-client examples/demo-sensor/demo_client.c
+mkdir -p build/aarch64/tests
+qcc -Vgcc_ntoaarch64le -std=gnu17 -Wall -Wextra -Werror -O2 -g -Isrc/tetherd -Iexamples/demo-sensor -Isrc/tether -o build/aarch64/tests/evil-peer tests/tools/evil_peer.c src/tetherd/proto.c src/tetherd/policy.c src/tetherd/tls.c src/tetherd/link.c -lssl -lcrypto -lsocket
+mkdir -p build/aarch64/tests
+qcc -Vgcc_ntoaarch64le -std=gnu17 -Wall -Wextra -Werror -O2 -g -Isrc/tetherd -Iexamples/demo-sensor -Isrc/tether -o build/aarch64/tests/fifo-busy tests/tools/fifo_busy.c
+mkdir -p build/aarch64/tests
+qcc -Vgcc_ntoaarch64le -std=gnu17 -Wall -Wextra -Werror -O2 -g -Isrc/tetherd -Iexamples/demo-sensor -Isrc/tether -o build/aarch64/tests/notify-probe tests/tools/notify_probe.c
+mkdir -p build/aarch64/tests
+qcc -Vgcc_ntoaarch64le -std=gnu17 -Wall -Wextra -Werror -O2 -g -Isrc/tetherd -Iexamples/demo-sensor -Isrc/tether -o build/aarch64/tests/tether-bench bench/tether_bench.c
+mkdir -p build/aarch64/tests
+qcc -Vgcc_ntoaarch64le -std=gnu17 -Wall -Wextra -Werror -O2 -g -Isrc/tetherd -Iexamples/demo-sensor -Isrc/tether -Itests/unit -o build/aarch64/tests/test-wire-layout tests/unit/test_wire_layout.c src/tetherd/proto.c src/tetherd/policy.c
+mkdir -p build/aarch64/etc
+secpolcompile -m -o build/aarch64/etc/tether-secpol.bin config/secpol/tether.pol
+build: aarch64 -> build/aarch64/bin: tether tetherd demo-sensor demo-client evil-peer fifo-busy notify-probe tether-bench test-wire-layout tether-secpol.bin

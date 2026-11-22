@@ -1,0 +1,3 @@
+demo_sensor seq=1 temp_c=21.705 rate_hz=10
+rate set to 50 Hz
+stats: reads=1 devctls=2 rate_hz=50 last_temp_c=21.705

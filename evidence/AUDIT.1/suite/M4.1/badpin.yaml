@@ -1,0 +1,8 @@
+# Test policy for node A (client). sha256:0c75bbaf16fee9d13ecca1759134c8db1fdc171df3e1c7b52c66cdf63d1b36a9 and 192.168.122.147 are replaced with node B's fingerprint and address.
+node: qnxqemu-a
+identity: { cert: /data/tether/etc/node.crt, key: /data/tether/etc/node.key }
+peers:
+  # max_inflight 64 is above B's max_inflight_per_peer (32) on purpose, so M3.2 can exercise the
+  # exporter's own limit; M5.2 runs with 32 to show the client-side window.
+  qnxqemu-b: { address: "192.168.122.147:7755", cert_fingerprint: "sha256:7d5a44117d0678a3e08dbb30bbe439ed48d6827397e5fa256b6bc0a0303a09b8", timeout_ms: 2000, max_inflight: 64 }
+heartbeat: { interval_ms: 200, misses: 3 }

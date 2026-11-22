@@ -1,0 +1,23 @@
+peer: qnxqemu-b
+address: 192.168.122.147:7755
+state: down
+state_for_ms: 179
+remote_node: -
+generation: 1
+rtt_us: last=0 min=0 avg=0 max=0
+heartbeat: interval_ms=200 misses=3 pings=0 pongs=0 last_rx_ms_ago=0
+connects: 0
+connect_failures: 6
+link_losses: 0
+reconnect: backoff_ms=2000 next_try_in_ms=1821
+last_outage_ms: 0
+requests: 1
+timeouts: 0
+unblocks: 0
+remote_errors: 0
+stale_handles: 0
+reopens: 0
+in_flight: 0
+open_handles: 0
+window: max_inflight=64 sent=0 waiting=0 waited_total=0
+last_error: peer certificate refused: its fingerprint is not pinned in the policy. fix: compare cert_fingerprint with 'tether fingerprint' on the peer

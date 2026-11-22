@@ -1,0 +1,105 @@
+
+$ tests/qnx/M2.3.sh
+QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+tether/bin/tether: ELF shared object, 64-bit LSB x86-64, dynamic (/usr/lib/ldqnx-64.so.2), BuildID=eadcc825c0d8d16331e336b7dcf942ce, not stripped
+  exports: none (this node exports nothing)
+exit 0
+PASS: QNX check-policy config/policy-node-a.yaml: exit 0, output identical to the host build
+  export /data/share ops=open,read,lseek,stat,readdir peers=qnxqemu-a timeout=2000ms reopen=never priority=10-10
+exit 0
+PASS: QNX check-policy config/policy-node-b.yaml: exit 0, output identical to the host build
+tether: policy INVALID: tests/policy/invalid/01_empty.yaml:1: the policy is empty. fix: start from config/policy-node-b.yaml
+exit 1
+PASS: QNX check-policy tests/policy/invalid/01_empty.yaml: exit 1, output identical to the host build
+tether: policy INVALID: tests/policy/invalid/02_tab.yaml:3: tab character in the indentation. fix: indent with spaces only
+exit 1
+PASS: QNX check-policy tests/policy/invalid/02_tab.yaml: exit 1, output identical to the host build
+tether: policy INVALID: tests/policy/invalid/03_unknown_top.yaml:7: policy: unknown setting 'export'. fix: use one of: node, listen, identity, peers, exports, limits, heartbeat, audit
+exit 1
+PASS: QNX check-policy tests/policy/invalid/03_unknown_top.yaml: exit 1, output identical to the host build
+tether: policy INVALID: tests/policy/invalid/04_missing_node.yaml:1: node: missing. fix: add 'node: <this node's name>' at the top
+exit 1
+PASS: QNX check-policy tests/policy/invalid/04_missing_node.yaml: exit 1, output identical to the host build
+tether: policy INVALID: tests/policy/invalid/05_bad_node_name.yaml:2: node: 'my node' is not a valid node name. fix: use 1-63 letters, digits, '-', '_' or '.'
+exit 1
+PASS: QNX check-policy tests/policy/invalid/05_bad_node_name.yaml: exit 1, output identical to the host build
+tether: policy INVALID: tests/policy/invalid/06_missing_identity.yaml:1: identity: missing. fix: add identity: { cert: /etc/tether/node.crt, key: /etc/tether/node.key } (tether keygen writes them)
+exit 1
+PASS: QNX check-policy tests/policy/invalid/06_missing_identity.yaml: exit 1, output identical to the host build
+tether: policy INVALID: tests/policy/invalid/07_bad_listen.yaml:3: listen: '0.0.0.0' is not host:port. fix: write for example 192.168.122.147:7755
+exit 1
+PASS: QNX check-policy tests/policy/invalid/07_bad_listen.yaml: exit 1, output identical to the host build
+tether: policy INVALID: tests/policy/invalid/08_bad_fingerprint.yaml:6: peers.a.cert_fingerprint: 'sha256:abcd' is not a SHA-256 fingerprint. fix: write "sha256:" and 64 hex digits
+exit 1
+PASS: QNX check-policy tests/policy/invalid/08_bad_fingerprint.yaml: exit 1, output identical to the host build
+tether: policy INVALID: tests/policy/invalid/09_root_map.yaml:6: peers.a.map_user: 'root' maps the peer to root. fix: map it to an unprivileged local user (root is never forwarded)
+exit 1
+PASS: QNX check-policy tests/policy/invalid/09_root_map.yaml: exit 1, output identical to the host build
+tether: policy INVALID: tests/policy/invalid/10_uid0_map.yaml:6: peers.a.map_user: '0' maps the peer to root. fix: map it to an unprivileged local user (root is never forwarded)
+exit 1
+PASS: QNX check-policy tests/policy/invalid/10_uid0_map.yaml: exit 1, output identical to the host build
+tether: policy INVALID: tests/policy/invalid/11_unknown_op.yaml:9: exports[0].ops: unknown operation 'exec'. fix: use open, read, write, lseek, devctl, stat or readdir
+exit 1
+PASS: QNX check-policy tests/policy/invalid/11_unknown_op.yaml: exit 1, output identical to the host build
+tether: policy INVALID: tests/policy/invalid/12_devctl_without_allowlist.yaml:9: exports[0].ops: devctl needs a devctl_allow list (deny by default). fix: add devctl_allow: [<commands>]
+exit 1
+PASS: QNX check-policy tests/policy/invalid/12_devctl_without_allowlist.yaml: exit 1, output identical to the host build
+tether: policy INVALID: tests/policy/invalid/13_unknown_peer.yaml:11: exports[0].peers: 'c' is not defined under peers. fix: add it to peers or correct the name
+exit 1
+PASS: QNX check-policy tests/policy/invalid/13_unknown_peer.yaml: exit 1, output identical to the host build
+tether: policy INVALID: tests/policy/invalid/14_export_root.yaml:8: exports[0].path: exporting '/' would expose the whole node. fix: export the devices or folders you need
+exit 1
+PASS: QNX check-policy tests/policy/invalid/14_export_root.yaml: exit 1, output identical to the host build
+tether: policy INVALID: tests/policy/invalid/15_dotdot_path.yaml:8: path: '/dev/../etc' is not a clean absolute path. fix: start with '/', no '.', '..', '//' or trailing '/'
+exit 1
+PASS: QNX check-policy tests/policy/invalid/15_dotdot_path.yaml: exit 1, output identical to the host build
+tether: policy INVALID: tests/policy/invalid/16_duplicate_key.yaml:3: duplicate key 'node'. fix: keep only one
+exit 1
+PASS: QNX check-policy tests/policy/invalid/16_duplicate_key.yaml: exit 1, output identical to the host build
+tether: policy INVALID: tests/policy/invalid/17_unclosed_flow.yaml:9: expected ',' or ']' in a flow collection. fix: close the [...] on the same line
+exit 1
+PASS: QNX check-policy tests/policy/invalid/17_unclosed_flow.yaml: exit 1, output identical to the host build
+tether: policy INVALID: tests/policy/invalid/18_limit_out_of_range.yaml:7: limits.max_msg_bytes: '100' is not a whole number from 4096 to 65600. fix: use a value in that range
+exit 1
+PASS: QNX check-policy tests/policy/invalid/18_limit_out_of_range.yaml: exit 1, output identical to the host build
+tether: policy INVALID: tests/policy/invalid/19_bad_indent.yaml:8: unexpected indentation. fix: align this line with the keys above it
+exit 1
+PASS: QNX check-policy tests/policy/invalid/19_bad_indent.yaml: exit 1, output identical to the host build
+tether: policy INVALID: tests/policy/invalid/20_read_without_open.yaml:9: exports[0].ops: read, write, lseek, devctl and readdir need an open handle. fix: add 'open' to ops
+exit 1
+PASS: QNX check-policy tests/policy/invalid/20_read_without_open.yaml: exit 1, output identical to the host build
+tether: policy INVALID: tests/policy/invalid/21_peer_without_role.yaml:6: peers.a: needs 'address' (this node uses the peer) and/or 'map_user' (the peer uses this node). fix: add one
+exit 1
+PASS: QNX check-policy tests/policy/invalid/21_peer_without_role.yaml: exit 1, output identical to the host build
+tether: policy INVALID: tests/policy/invalid/22_duplicate_export.yaml:11: exports[1].path: '/dev/x' is already exported at line 8. fix: merge the two entries
+exit 1
+PASS: QNX check-policy tests/policy/invalid/22_duplicate_export.yaml: exit 1, output identical to the host build
+tether: policy INVALID: tests/policy/invalid/23_unknown_peer_key.yaml:6: peers.a: unknown setting 'mapuser'. fix: use one of: address, cert_fingerprint, map_user, timeout_ms, max_inflight
+exit 1
+PASS: QNX check-policy tests/policy/invalid/23_unknown_peer_key.yaml: exit 1, output identical to the host build
+tether: policy INVALID: tests/policy/invalid/24_exports_without_listen.yaml:7: exports: listed but 'listen' is not set, so no peer could connect. fix: add listen: 0.0.0.0:7755
+exit 1
+PASS: QNX check-policy tests/policy/invalid/24_exports_without_listen.yaml: exit 1, output identical to the host build
+tether: policy INVALID: tests/policy/invalid/25_bad_priority.yaml:10: exports[0].priority: min 50 is above max 10. fix: write [min, max]
+exit 1
+PASS: QNX check-policy tests/policy/invalid/25_bad_priority.yaml: exit 1, output identical to the host build
+tether: policy INVALID: tests/policy/invalid/26_unknown_devctl_name.yaml:10: exports[0].devctl_allow: 'DCMD_NOPE' is not a known command name or a number. fix: use the numeric dcmd, e.g. 0x40100562
+exit 1
+PASS: QNX check-policy tests/policy/invalid/26_unknown_devctl_name.yaml: exit 1, output identical to the host build
+tether: policy INVALID: tests/policy/invalid/27_self_peer.yaml:6: peers: 'b' is this node itself. fix: list only other nodes
+exit 1
+PASS: QNX check-policy tests/policy/invalid/27_self_peer.yaml: exit 1, output identical to the host build
+tether: policy INVALID: tests/policy/invalid/28_unclosed_quote.yaml:2: missing closing " quote. fix: close the quoted string on the same line
+exit 1
+PASS: QNX check-policy tests/policy/invalid/28_unclosed_quote.yaml: exit 1, output identical to the host build
+tether: policy INVALID: tests/policy/invalid/29_empty_devctl_allow.yaml:10: exports[0].devctl_allow: empty list, so no devctl could ever pass. fix: list the allowed commands, e.g. devctl_allow: [DCMD_DEMO_GET_STATS], or remove devctl from ops
+exit 1
+PASS: QNX check-policy tests/policy/invalid/29_empty_devctl_allow.yaml: exit 1, output identical to the host build
+tether: policy INVALID: tests/policy/invalid/30_max_inflight_range.yaml:5: max_inflight: '0' is not a whole number from 1 to 256. fix: use a value in that range
+exit 1
+PASS: QNX check-policy tests/policy/invalid/30_max_inflight_range.yaml: exit 1, output identical to the host build
+tether: policy INVALID: tests/policy/invalid/31_max_inflight_without_address.yaml:5: peers.b.max_inflight: only used when this node connects to the peer. fix: add 'address' or remove max_inflight
+exit 1
+PASS: QNX check-policy tests/policy/invalid/31_max_inflight_without_address.yaml: exit 1, output identical to the host build
+== result: 0 failure(s)
+[exit 0]

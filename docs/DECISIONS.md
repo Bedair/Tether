@@ -414,3 +414,14 @@ Format: date, decision, reason, alternatives considered.
   removed), so it checks that precondition and stops otherwise; it is run on request, not by the full
   suite (its name does not start with M), right after `scripts/nodes_up.sh` on rebooted nodes. The OFF
   runs start everything as root, the strongest case for the claim "even when started as root".
+- 2026-11-22 (AUDIT.4, fresh session): the new `tests/qnx/M7.3.sh` §7c (stale "readable": B's local
+  reader takes the data, A's read must end at the 2 s deadline) failed in the full run and again alone: the
+  read ended after 4007-4009 ms with 4 requests instead of 1. Measured cause (B's audit file): B arms
+  `TimerTimeout()` up to the request's deadline; when it fired, QNX's pipe manager honoured the unblock and
+  answered `EINTR` (the M0.3 convention), B forwarded `EINTR`, it reached A before A's own reaper answered
+  `ETIMEDOUT`, and Python's `os.read()` retries `EINTR` (PEP 475), so a second read waited a second
+  deadline. A C client would have seen `EINTR`, which spec 4 reserves for the client's own unblock. Fix in
+  `src/tetherd/exporter.c` `job_finish()`: an `EINTR` from the bounded call within 10 ms of the job's
+  deadline (timer rounding up to 1 ms early, reaper period 10 ms) is reported as `ETIMEDOUT` and counted
+  as a timeout. Client unblocks are unaffected (B learns of those by CANCEL, which answers first). After:
+  §7c 2006 ms `ETIMEDOUT`, M7.3 22/22, M3.1 25/25, M3.3 7/7, M3.2 23/23 (`evidence/AUDIT.4/after-fix-7c/`).

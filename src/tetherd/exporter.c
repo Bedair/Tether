@@ -620,6 +620,15 @@ static void job_finish(struct job *j, int err, struct tp_reply *r)
     (void)pthread_mutex_lock(&s->lock);
     int send = !j->replied;
     j->replied = 1;
+    /* The bounded call ran into its TimerTimeout() at the deadline: a server that honours the unblock
+     * (QNX convention, iofunc_unblock_default(), measured in M0.3) answers EINTR. That is Tether's own
+     * deadline, so the client gets ETIMEDOUT (spec 4); EINTR is only for a client's own unblock. The
+     * timer can fire up to 1 ms before deadline_ms (ms rounding), and the reaper runs every 10 ms, so
+     * an EINTR within 10 ms of the deadline counts as the deadline. Found by AUDIT.4 (M7.3 §7c). */
+    if (send && err == EINTR && ms_now() + 10u >= j->deadline_ms) {
+        err = ETIMEDOUT;
+        s->timeouts++;
+    }
     if (j->hid != 0) {
         struct ehandle *eh = &s->h[j->hid - 1];
         if (--eh->busy == 0 && eh->closing) {

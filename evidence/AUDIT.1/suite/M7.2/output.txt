@@ -1,0 +1,93 @@
+
+$ tests/qnx/M7.2.sh
+node_setup: OK
+== 1. push the security policy on both nodes
+node a: lrwxrwxrwx  1 root root 23 2026-11-22 11:47 /proc/boot/secpol.bin -> /data/tether/secpol.bin
+push=0
+PASS: node a: secpolpush of config/secpol/tether.pol succeeds
+node b: lrwxrwxrwx  1 root root 23 2026-11-22 11:47 /proc/boot/secpol.bin -> /data/tether/secpol.bin
+push=0
+PASS: node b: secpolpush of config/secpol/tether.pol succeeds
+login-ok
+/dev/zero
+PASS: untyped processes keep working (new SSH login, ls) after the push
+demo_sensor seq=1 temp_c=24.15
+link-ok
+PASS: untyped root still attaches a path and creates a procmgr symlink (rules for type default)
+== 2. tetherd typed and non-root, no on -A abilities
+2026-11-22T11:47:18.729Z tetherd-exporter[27660319] info: exporter listening on 0.0.0.0:7755, 7 export(s), 1 peer(s)
+2026-11-22T11:47:21.979Z tetherd[26607646] info: /net/qnxqemu-b: link up to qnxqemu-b (192.168.122.147:7755, TLS 1.3, generation 1) in 11 ms
+     pid type             name                                                                                    uid 
+26607646 tetherd_proxy_t  data/tether/bin/tetherd                                                                 900 
+     pid type             name                                                                                    uid 
+27660319 tetherd_exp_t    data/tether/bin/tetherd                                                                 900 
+27705360 tetherd_exp_t    data/tether/bin/tetherd                                                                 901 
+A: tetherd_proxy_t 900
+B: tetherd_exp_t 900
+tetherd_exp_t 901
+PASS: A's proxy runs as uid 900 with type tetherd_proxy_t
+PASS: every tetherd process on B has type tetherd_exp_t, none runs as root
+demo_sensor seq=1 temp_c=21.622 rate_hz=10
+demo_sensor
+null
+spike_demo
+spike_slow
+zero
+65536
+PASS: unchanged programs on A (head, ls, dd) use /net/qnxqemu-b through the typed proxy
+B processes with uid 901: 1
+PASS: B's worker for qnxqemu-a switched to tether_a (901) under the policy's setuid range
+== 3. the exporter cannot reach a typed local service, even if policy.yaml exports it
+  - path: /dev/demo_secret
+    ops: [open, read, stat]
+    peers: [qnxqemu-a]
+policy OK: /data/tether/etc/policy-secret.yaml
+2026-11-22T11:47:22.683Z tetherd-exporter[28168224] info: exporter listening on 0.0.0.0:7755, 8 export(s), 1 peer(s)
+2026-11-22T11:47:25.941Z tetherd[26902558] info: /net/qnxqemu-b: link up to qnxqemu-b (192.168.122.147:7755, TLS 1.3, generation 1) in 11 ms
+B, secret_client_t: demo_sensor seq=1 temp_c=21.915 rate_hz=
+PASS: on B the service works for its own client type (secret_client_t)
+A over Tether: head: /net/qnxqemu-b/dev/demo_secret: Operation not permitted
+
+exit=0
+PASS: A's open of /net/qnxqemu-b/dev/demo_secret is refused by B's security policy (EPERM), no data
+audit: 2026-11-22T11:47:24.122Z peer=qnxqemu-a op=open path=/dev/demo_secret result=Operation not permitted dur_us=625
+PASS: ...and B's audit log records the refused open
+demo_sensor seq=1 temp_c=21.978 rate_hz=10
+PASS: the other exports keep working on the same link
+control (untyped device): demo_sensor seq=1 temp_c=22.098 rate_hz=
+PASS: control: the same export served by an untyped device is read by A (the refusal was the policy)
+== 4. the proxy may attach only its configured peer's mount point, even as root
+2026-11-22T11:47:26.836Z tetherd-exporter[28540959] info: exporter listening on 0.0.0.0:7755, 7 export(s), 1 peer(s)
+7:  qnxqemu-b: { address: "192.168.122.147:7755", cert_fingerprint: "sha256:0c75bbaf16fee9d13ecca1759134c8db1fdc171df3e1c7b52c66cdf63d1b36a9", timeout_ms: 2000, max_inflight: 64 }
+8:  rogue: { address: "192.0.2.1:7755", cert_fingerprint: "sha256:7d5a44117d0678a3e08dbb30bbe439ed48d6827397e5fa256b6bc0a0303a09b8", timeout_ms: 500 }
+policy OK: /data/tether/etc/policy-rogue.yaml
+2026-11-22T11:47:30.636Z tetherd[27287581] info: attached /net/qnxqemu-b -> 192.168.122.147:7755 (deadline 2000 ms)
+2026-11-22T11:47:30.636Z tetherd[27287581] error: cannot attach /net/rogue: Permission denied. tetherd runs with security type tetherd_proxy_t, whose policy does not allow this path. fix: add `allow_attach tetherd_proxy_t /net/rogue default;` to the security policy and push it (docs/SECPOL.md)
+exit=1
+PASS: root tetherd with type tetherd_proxy_t cannot attach /net/rogue and exits 1
+PASS: ...and the message names the rule to add
+ls: /net/rogue: No such file or directory
+PASS: /net/rogue does not exist
+2026-11-22T11:47:31.260Z tetherd[27414558] info: attached /net/qnxqemu-b -> 192.168.122.147:7755 (deadline 2000 ms)
+2026-11-22T11:47:31.260Z tetherd[27414558] info: attached /net/rogue -> 192.0.2.1:7755 (deadline 500 ms)
+PASS: control: untyped root tetherd attaches /net/rogue (the refusal was the policy)
+== 5. the exporter as root, typed, can switch only to the uids the policy lists
+  qnxqemu-a: { cert_fingerprint: "sha256:7d5a44117d0678a3e08dbb30bbe439ed48d6827397e5fa256b6bc0a0303a09b8", map_user: qnxuser }
+policy OK: /data/tether/etc/policy-qnxuser.yaml
+2026-11-22T11:47:32.392Z tetherd-exporter[28852255] info: exporter listening on 0.0.0.0:7755, 7 export(s), 1 peer(s)
+2026-11-22T11:47:39.726Z tetherd[27602974] warn: /net/qnxqemu-b: link down (connection error (TLS), Connection reset by peer); reconnecting
+A:    h   e   a   d   :       /   n   e   t   /   q   n   x   q   e
+exit=0
+B: 2026-11-22T11:47:37.739Z tetherd-exporter[qnxqemu-a][29065243] error: peer qnxqemu-a: cannot switch to user qnxuser (uid 1000): setgroups failed: Operation not permitted. tetherd runs with security type tetherd_exp_t, whose policy does not allow this user. fix: map the peer to a user the policy allows, or add setuid:1000 and setgid:1000 to `allow tetherd_exp_t self:ability` and push the policy (docs/SECPOL.md)
+PASS: root tetherd with type tetherd_exp_t cannot switch to qnxuser (uid 1000): refused
+PASS: ...and the message names the policy rule to change
+peer: qnxqemu-b
+address: 192.168.122.147:7755
+state: down
+PASS: no tetherd process on B runs as uid 1000
+2026-11-22T11:47:39.328Z tetherd-exporter[29290527] info: exporter listening on 0.0.0.0:7755, 7 export(s), 1 peer(s)
+2026-11-22T11:47:42.643Z tetherd[28303390] info: /net/qnxqemu-b: link up to qnxqemu-b (192.168.122.147:7755, TLS 1.3, generation 1) in 14 ms
+control: 16 bytes
+PASS: control: untyped root tetherd serves the peer as qnxuser (the refusal was the policy)
+== result: 0 failure(s)
+[exit 0]

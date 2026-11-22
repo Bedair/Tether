@@ -1,0 +1,2 @@
+select ready=1
+read after B took the data: n=-1 errno=260 after_ms=4007

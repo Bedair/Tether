@@ -1,0 +1,86 @@
+{
+ "date": "2026-11-22T12:49:38+01:00",
+ "target": "192.168.122.146",
+ "steps": [
+  {
+   "where": "host",
+   "command": "source ~/qnx800/qnxsdp-env.sh > /dev/null\nmkdir -p build/codelab\nqcc -Vgcc_ntox86_64 -std=gnu17 -Wall -Wextra -Werror -o build/codelab/step1_hello examples/codelab/step1_hello.c\nscp -q $SSH_OPTS build/codelab/step1_hello $TARGET:/tmp/\necho \"built and copied\"",
+   "expected": "built and copied",
+   "actual": "built and copied",
+   "exit": 0,
+   "ok": true
+  },
+  {
+   "where": "target",
+   "command": "/tmp/step1_hello; echo \"exit status $?\"",
+   "expected": "step1_hello: resmgr_attach(/dev/codelab_hello): Operation not permitted. fix: run as root, or add the path-space ability: sudo on -u qnxuser -A nonroot,allow,pathspace ./step1_hello\nexit status 1",
+   "actual": "step1_hello: resmgr_attach(/dev/codelab_hello): Operation not permitted. fix: run as root, or add the path-space ability: sudo on -u qnxuser -A nonroot,allow,pathspace ./step1_hello\nexit status 1",
+   "exit": 0,
+   "ok": true
+  },
+  {
+   "where": "target",
+   "command": "sudo on -u qnxuser -A nonroot,allow,pathspace /tmp/step1_hello > /tmp/step1.log 2>&1 &\nsleep 0.5; cat /tmp/step1.log\ncat /dev/codelab_hello\nls -l /dev/codelab_hello | awk '{print $1, $5, $NF}'\npidin -F '%U %N' | awk '/step1_hello/ {print \"uid\", $1, $2}'",
+   "expected": "step1_hello: serving /dev/codelab_hello\nhello from a QNX resource manager\n-r--r--r-- 34 /dev/codelab_hello\nuid 1000 step1_hello",
+   "actual": "step1_hello: serving /dev/codelab_hello\nhello from a QNX resource manager\n-r--r--r-- 34 /dev/codelab_hello\nuid 1000 step1_hello",
+   "exit": 0,
+   "ok": true
+  },
+  {
+   "where": "target",
+   "command": "sudo slay -f step1_hello; echo \"stopped\"",
+   "expected": "stopped",
+   "actual": "stopped",
+   "exit": 0,
+   "ok": true
+  },
+  {
+   "where": "host",
+   "command": "source ~/qnx800/qnxsdp-env.sh > /dev/null\nqcc -Vgcc_ntox86_64 -std=gnu17 -Wall -Wextra -Werror -o build/codelab/step2_forward examples/codelab/step2_forward.c\nscp -q $SSH_OPTS build/codelab/step2_forward $TARGET:/tmp/\necho \"built and copied\"",
+   "expected": "built and copied",
+   "actual": "built and copied",
+   "exit": 0,
+   "ok": true
+  },
+  {
+   "where": "target",
+   "command": "rm -rf /tmp/codelab; mkdir /tmp/codelab; echo \"a file in /tmp/codelab\" > /tmp/codelab/hello.txt\nsudo on -u qnxuser -A nonroot,allow,pathspace /tmp/step2_forward /fwd /tmp/codelab > /tmp/step2.log 2>&1 &\nsleep 0.5; cat /tmp/step2.log\ncat /fwd/hello.txt\necho \"written through /fwd\" > /fwd/note.txt; cat /tmp/codelab/note.txt\nhead -c 12 /fwd/hello.txt | od -An -c\nwc -c < /fwd/hello.txt\ncat /fwd/missing.txt 2>&1; echo \"exit status $?\"",
+   "expected": "step2_forward: /fwd -> /tmp/codelab\na file in /tmp/codelab\nwritten through /fwd\n   a       f   i   l   e       i   n       /   t\n23\ncat: /fwd/missing.txt: No such file or directory\nexit status 1",
+   "actual": "step2_forward: /fwd -> /tmp/codelab\na file in /tmp/codelab\nwritten through /fwd\n   a       f   i   l   e       i   n       /   t\n23\ncat: /fwd/missing.txt: No such file or directory\nexit status 1",
+   "exit": 0,
+   "ok": true
+  },
+  {
+   "where": "target",
+   "command": "mkfifo /tmp/codelab/slow\n(sleep 4 > /tmp/codelab/slow &)\n(cat /fwd/slow > /dev/null &)\nsleep 0.3; (cat /fwd/hello.txt > /tmp/second.out 2>&1 &)\nsleep 1; echo \"second client after 1 s: $(wc -c < /tmp/second.out) bytes\"\nsleep 3.5; echo \"after the writer left: $(cat /tmp/second.out)\"\nsudo slay -f step2_forward; echo \"stopped\"",
+   "expected": "second client after 1 s: 0 bytes\nafter the writer left: a file in /tmp/codelab\nstopped",
+   "actual": "second client after 1 s: 0 bytes\nafter the writer left: a file in /tmp/codelab\nstopped",
+   "exit": 0,
+   "ok": true
+  },
+  {
+   "where": "host",
+   "command": "source ~/qnx800/qnxsdp-env.sh > /dev/null\nqcc -Vgcc_ntox86_64 -std=gnu17 -Wall -Wextra -Werror -o build/codelab/step3_deadline examples/codelab/step3_deadline.c\nqcc -Vgcc_ntox86_64 -std=gnu17 -Wall -Wextra -Werror -o build/codelab/step3_client examples/codelab/step3_client.c\nscp -q $SSH_OPTS build/codelab/step3_deadline build/codelab/step3_client $TARGET:/tmp/\necho \"built and copied\"",
+   "expected": "built and copied",
+   "actual": "built and copied",
+   "exit": 0,
+   "ok": true
+  },
+  {
+   "where": "target",
+   "command": "sudo on -u qnxuser -A nonroot,allow,pathspace /tmp/step3_deadline /fwd /tmp/codelab 2000 > /tmp/step3.log 2>&1 &\nsleep 0.5; cat /tmp/step3.log\n(sleep 8 > /tmp/codelab/slow &)\n(/tmp/step3_client /fwd/slow > /tmp/slow.out &)\nsleep 0.3; /tmp/step3_client /fwd/hello.txt\nsleep 2.2; cat /tmp/slow.out\n/tmp/step3_client -t 500 /fwd/slow\ncat /fwd/hello.txt",
+   "expected": "step3_deadline: /fwd -> /tmp/codelab, deadline 2000 ms\nread 23 bytes after 0.0 s\nread failed after 2.0 s: Connection timed out (ETIMEDOUT)\nread failed after 0.5 s: Interrupted function call (EINTR)\na file in /tmp/codelab",
+   "actual": "step3_deadline: /fwd -> /tmp/codelab, deadline 2000 ms\nread 23 bytes after 0.0 s\nread failed after 2.0 s: Connection timed out (ETIMEDOUT)\nread failed after 0.5 s: Interrupted function call (EINTR)\na file in /tmp/codelab",
+   "exit": 0,
+   "ok": true
+  },
+  {
+   "where": "target",
+   "command": "sudo slay -f step3_deadline; sudo slay -f sleep; rm -rf /tmp/codelab /tmp/step*.log /tmp/second.out /tmp/slow.out; echo \"clean\"",
+   "expected": "clean",
+   "actual": "clean",
+   "exit": 0,
+   "ok": true
+  }
+ ]
+}

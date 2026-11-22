@@ -1,0 +1,2 @@
+EAGAIN count=8 min_ms=7.6 max_ms=36.7
+ETIMEDOUT count=32 min_ms=2007.2 max_ms=2148.9

@@ -1,0 +1,2 @@
+rate set to 100 Hz
+stats: reads=6 devctls=6 rate_hz=100 last_temp_c=22.843

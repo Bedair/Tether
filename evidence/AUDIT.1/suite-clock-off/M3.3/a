@@ -1,0 +1,3 @@
+ok in 3.8 ms
+ok in 2.9 ms
+ETIMEDOUT count=20 min_ms=1912.8 max_ms=1960.2

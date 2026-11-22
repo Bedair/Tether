@@ -1,0 +1,70 @@
+
+$ tests/qnx/M5.1.sh
+node_setup: OK
+== 1. 10 link cuts of 3 s with requests (heartbeat 200 ms, 3 misses, peer deadline 2000 ms)
+state: up
+rtt_us: last=1154 min=1154 avg=2425 max=3697
+heartbeat: interval_ms=200 misses=3 pings=2 pongs=2 last_rx_ms_ago=73
+run=1 detect_ms=511.1 pfctl_e_ms=23.9 state=connecting during_cut=EHOSTDOWN in 523.9 ms recover_ms=303.5 pfctl_d_ms=29.4 tries=2 result=ok reason=link down: no heartbeat for 601 ms (3 missed)
+run=2 detect_ms=567.5 pfctl_e_ms=23.5 state=down during_cut=EHOSTDOWN in 513.1 ms recover_ms=330.9 pfctl_d_ms=30.6 tries=2 result=ok reason=link down: no heartbeat for 602 ms (3 missed)
+run=3 detect_ms=520.7 pfctl_e_ms=23.2 state=connecting during_cut=EHOSTDOWN in 503.1 ms recover_ms=284.9 pfctl_d_ms=28.8 tries=2 result=ok reason=link down: no heartbeat for 604 ms (3 missed)
+run=4 detect_ms=573.9 pfctl_e_ms=24.4 state=connecting during_cut=EHOSTDOWN in 505.4 ms recover_ms=341.2 pfctl_d_ms=24.6 tries=2 result=ok reason=link down: no heartbeat for 602 ms (3 missed)
+run=5 detect_ms=569.4 pfctl_e_ms=24.0 state=connecting during_cut=EHOSTDOWN in 500.3 ms recover_ms=312.3 pfctl_d_ms=24.8 tries=2 result=ok reason=link down: no heartbeat for 601 ms (3 missed)
+run=6 detect_ms=574.8 pfctl_e_ms=22.2 state=connecting during_cut=EHOSTDOWN in 500.7 ms recover_ms=322.6 pfctl_d_ms=28.8 tries=2 result=ok reason=link down: no heartbeat for 604 ms (3 missed)
+run=7 detect_ms=538.8 pfctl_e_ms=22.6 state=down during_cut=EHOSTDOWN in 512.3 ms recover_ms=283.2 pfctl_d_ms=28.3 tries=2 result=ok reason=link down: no heartbeat for 601 ms (3 missed)
+run=8 detect_ms=526.2 pfctl_e_ms=22.9 state=connecting during_cut=EHOSTDOWN in 528.1 ms recover_ms=313.5 pfctl_d_ms=26.3 tries=2 result=ok reason=link down: no heartbeat for 601 ms (3 missed)
+run=9 detect_ms=569.8 pfctl_e_ms=24.3 state=connecting during_cut=EHOSTDOWN in 498.2 ms recover_ms=340.6 pfctl_d_ms=28.3 tries=2 result=ok reason=link down: no heartbeat for 602 ms (3 missed)
+run=10 detect_ms=570.1 pfctl_e_ms=23.2 state=down during_cut=EHOSTDOWN in 554.2 ms recover_ms=397.9 pfctl_d_ms=28.1 tries=2 result=ok reason=link down: no heartbeat for 603 ms (3 missed)
+summary runs=10 detect_ms min=511.1 max=574.8 mean=552.2 recover_ms min=283.2 max=397.9 mean=323.1
+PASS: 10 runs completed
+PASS: down verdict within 3 heartbeats + 100 ms (700 ms) in every run (0 over)
+PASS: every verdict comes from the heartbeat (no heartbeat for ~600 ms, 3 missed), not from a socket error
+PASS: a request during the cut fails explicitly (EHOSTDOWN or ETIMEDOUT) within its 2 s deadline
+PASS: first successful request within 1 s after the link returns in every run (0 over)
+== 2. idle link (no requests), 10 s cut: back-off schedule and reconnect by itself
+run=1 detect_ms=568.0 pfctl_e_ms=24.2 state=down during_cut=none in 0.0 ms recover_ms=1376.3 pfctl_d_ms=118.8 tries=197 result=ok reason=link down: no heartbeat for 602 ms (3 missed)
+summary runs=1 detect_ms min=568.0 max=568.0 mean=568.0 recover_ms min=1376.3 max=1376.3 mean=1376.3
+2026-11-22T11:42:54.390Z tetherd[15560733] warn: /net/qnxqemu-b: link down (no heartbeat for 602 ms (3 missed), Connection timed out); reconnecting
+2026-11-22T11:42:54.900Z tetherd[15560733] debug: /net/qnxqemu-b: connect failed (connect to 192.168.122.147:7755: Connection timed out), next try in 100 ms
+2026-11-22T11:42:55.514Z tetherd[15560733] debug: /net/qnxqemu-b: connect failed (connect to 192.168.122.147:7755: Connection timed out), next try in 200 ms
+2026-11-22T11:42:56.217Z tetherd[15560733] debug: /net/qnxqemu-b: connect failed (connect to 192.168.122.147:7755: Connection timed out), next try in 400 ms
+2026-11-22T11:42:57.120Z tetherd[15560733] debug: /net/qnxqemu-b: connect failed (connect to 192.168.122.147:7755: Connection timed out), next try in 800 ms
+2026-11-22T11:42:58.423Z tetherd[15560733] debug: /net/qnxqemu-b: connect failed (connect to 192.168.122.147:7755: Connection timed out), next try in 1600 ms
+2026-11-22T11:43:00.527Z tetherd[15560733] debug: /net/qnxqemu-b: connect failed (connect to 192.168.122.147:7755: Connection timed out), next try in 2000 ms
+2026-11-22T11:43:03.184Z tetherd[15560733] debug: /net/qnxqemu-b: connect failed (connect to 192.168.122.147:7755: Connection timed out), next try in 2000 ms
+2026-11-22T11:43:05.214Z tetherd[15560733] info: /net/qnxqemu-b: link up to qnxqemu-b (192.168.122.147:7755, TLS 1.3, generation 12) in 28 ms
+back-off sequence: 100 200 400 800 1600 2000 2000 
+PASS: back-off after the down verdict: 100 ms doubling to 2 s (then 2 s)
+idle recovery: 1376.3 ms after the link returned
+PASS: an idle link reconnects by itself within back-off 2 s + one 500 ms attempt (+200 ms)
+== 3. status after the runs
+peer: qnxqemu-b
+address: 192.168.122.147:7755
+state: up
+state_for_ms: 458
+remote_node: qnxqemu-b
+generation: 12
+rtt_us: last=1624 min=1624 avg=4203 max=7969
+heartbeat: interval_ms=200 misses=3 pings=3 pongs=3 last_rx_ms_ago=56
+connects: 12
+connect_failures: 47
+link_losses: 11
+reconnect: backoff_ms=0 next_try_in_ms=0
+last_outage_ms: 10824
+requests: 40
+timeouts: 0
+unblocks: 0
+remote_errors: 0
+stale_handles: 0
+reopens: 0
+in_flight: 0
+open_handles: 0
+window: max_inflight=64 sent=0 waiting=0 waited_total=0
+last_error: -
+PASS: state up, link_losses 11 (10 + 1 idle cut)
+PASS: status shows the back-off reset after success and the last outage's length
+PASS: no request or handle leaked over 11 outages
+PASS: the link serves normally afterwards
+summary runs=10 detect_ms min=511.1 max=574.8 mean=552.2 recover_ms min=283.2 max=397.9 mean=323.1
+== result: 0 failure(s)
+[exit 0]

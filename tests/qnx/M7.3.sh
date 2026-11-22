@@ -116,6 +116,41 @@ grep -q 'ready=\[0\]' <<< "$out" && [ -n "$aw" ] && [ "$aw" -le 2500 ]
 check $? "the handle armed first (beyond the cap) is polled in turn: data seen ${aw} ms after the write (limit 2500)"
 tb 'for i in $(seq -w 0 23); do sudo -n rm -f /data/share/pq$i; done'
 
+echo "== 7c. a stale 'readable' (docs/LIMITATIONS.md): another reader on B takes the data first (AUDIT.4)"
+# A sees its handle readable; then a local reader on B consumes the data (A's probe waits for the file
+# /tmp/m73c.go to disappear before it reads). A's read then waits for data like any FIFO read and ends at
+# Tether's 2 s deadline with ETIMEDOUT, not with a hang.
+ta "rm -f /tmp/m73c.go; python3 -u -c '
+import os, select, time
+fd = os.open(\"$F\", os.O_RDWR)
+w = os.open(\"$F\", os.O_RDWR)
+os.write(w, b\"stale\\n\")
+r, _, _ = select.select([fd], [], [], 5.0)
+print(\"select ready=%d\" % len(r))
+open(\"/tmp/m73c.go\", \"w\").close()
+end = time.monotonic() + 10
+while os.path.exists(\"/tmp/m73c.go\") and time.monotonic() < end:
+    time.sleep(0.05)
+st = lambda: \" \".join(l.strip() for l in open(\"$NET/.status\") if l.split(\":\")[0] in (\"requests\", \"timeouts\", \"unblocks\"))
+print(\"status before read:\", st())
+t = time.monotonic()
+try:
+    n = len(os.read(fd, 64)); e = \"-\"
+except OSError as x:
+    n = -1; e = x.errno
+print(\"read after B took the data: n=%d errno=%s after_ms=%.0f\" % (n, e, (time.monotonic() - t) * 1000))
+print(\"status after read:\", st())
+'" > "$SCRATCH/stale.txt" 2>&1 &
+i=0; until ta 'test -e /tmp/m73c.go' || [ $i -ge 50 ]; do sleep 0.2; i=$((i + 1)); done
+tb "sudo -n dd if=/data/share/fifo bs=6 count=1 2>/dev/null | od -c | head -1"
+ta 'rm -f /tmp/m73c.go'
+wait
+cat "$SCRATCH/stale.txt"
+grep -q 'select ready=1' "$SCRATCH/stale.txt"; check $? "A's select() reports the remote FIFO readable"
+ms=$(sed -n 's/.*n=-1 errno=260 after_ms=\([0-9]*\).*/\1/p' "$SCRATCH/stale.txt")
+[ -n "$ms" ] && [ "$ms" -ge 1900 ] && [ "$ms" -le 2300 ]
+check $? "after B's local reader took the data, A's read ends at the deadline with ETIMEDOUT (${ms} ms), no hang"
+
 echo "== 8. B's tetherd killed while a client waits: the wait ends with the error"
 ta "$P select in $F $F -1 15000 > /tmp/m73.out 2>&1 &"
 sleep 2

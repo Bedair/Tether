@@ -1,0 +1,2 @@
+nice -n 19 build/host/fuzz_proto -max_total_time=1800 -max_len=70000 -rss_limit_mb=2048 -print_final_stats=1 -artifact_prefix=evidence/AUDIT.1/fuzz/crash-proto- build/host/audit-campaign-proto fuzz/corpus/proto
+nice -n 19 build/host/fuzz_policy -max_total_time=1800 -max_len=70000 -rss_limit_mb=2048 -print_final_stats=1 -artifact_prefix=evidence/AUDIT.1/fuzz/crash-policy- build/host/audit-campaign-policy fuzz/corpus/policy

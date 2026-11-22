@@ -1,0 +1,7 @@
+# cold boot: scripts/qemu_b.sh stop; tmux kill-session -t qnxqemu-b; tmux kill-session -t qnxqemu  (stopped at 2026-11-22 11:53:24)
+# second cold boot after the README anchor fix (9ed3892): scripts/tether_up.sh stop; scripts/qemu_b.sh stop; tmux kill-session -t qnxqemu-b; tmux kill-session -t qnxqemu  (stopped at 2026-11-22 11:57:54)
+make verify-qnx EVIDENCE_ROOT=evidence/AUDIT.1/suite
+# third cold boot, nodes_up with the clock-rate check (1d8ca9e): scripts/tether_up.sh stop; scripts/qemu_b.sh stop; tmux kill-session -t qnxqemu-b; tmux kill-session -t qnxqemu  (stopped at 2026-11-22 12:35:31)
+scripts/nodes_up.sh
+make verify-qnx EVIDENCE_ROOT=evidence/AUDIT.1/suite
+python3 -I scripts/check_clock_rate.py <ip_a> <ip_b>; make bench BENCH_OUT=evidence/AUDIT.1/bench

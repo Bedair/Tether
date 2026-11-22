@@ -1,0 +1,6 @@
+policy OK: /data/tether/etc/policy.yaml
+  node qnxqemu-a
+  heartbeat 200 ms, down after 3 missed
+  limits per peer: 32 open, 16 in flight, 65600 bytes per message, 2000 requests/s
+  peer qnxqemu-b sha256:0c75bbaf16fee9d13ecca1759134c8db1fdc171df3e1c7b52c66cdf63d1b36a9, this node uses it at 192.168.122.147:7755 as /net/qnxqemu-b (deadline 2000 ms, at most 64 requests at once)
+  exports: none (this node exports nothing)

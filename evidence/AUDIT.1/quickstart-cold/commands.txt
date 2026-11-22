@@ -1,0 +1,1 @@
+scripts/clean_checkout.sh evidence/AUDIT.1/quickstart-cold/run

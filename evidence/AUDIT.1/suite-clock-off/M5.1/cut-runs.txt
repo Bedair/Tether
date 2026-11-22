@@ -1,0 +1,11 @@
+run=1 detect_ms=516.0 pfctl_e_ms=23.3 state=connecting during_cut=EHOSTDOWN in 502.0 ms recover_ms=321.7 pfctl_d_ms=24.9 tries=2 result=ok reason=link down: no heartbeat for 603 ms (3 missed)
+run=2 detect_ms=547.3 pfctl_e_ms=22.3 state=connecting during_cut=EHOSTDOWN in 509.1 ms recover_ms=305.1 pfctl_d_ms=26.4 tries=2 result=ok reason=link down: no heartbeat for 603 ms (3 missed)
+run=3 detect_ms=548.9 pfctl_e_ms=22.8 state=connecting during_cut=EHOSTDOWN in 521.4 ms recover_ms=340.1 pfctl_d_ms=26.1 tries=2 result=ok reason=link down: no heartbeat for 603 ms (3 missed)
+run=4 detect_ms=565.8 pfctl_e_ms=22.8 state=connecting during_cut=EHOSTDOWN in 498.9 ms recover_ms=301.1 pfctl_d_ms=24.2 tries=2 result=ok reason=link down: no heartbeat for 602 ms (3 missed)
+run=5 detect_ms=573.1 pfctl_e_ms=23.9 state=connecting during_cut=EHOSTDOWN in 511.9 ms recover_ms=368.0 pfctl_d_ms=26.3 tries=2 result=ok reason=link down: no heartbeat for 602 ms (3 missed)
+run=6 detect_ms=567.7 pfctl_e_ms=22.0 state=down during_cut=EHOSTDOWN in 501.9 ms recover_ms=335.7 pfctl_d_ms=25.5 tries=2 result=ok reason=link down: no heartbeat for 602 ms (3 missed)
+run=7 detect_ms=566.4 pfctl_e_ms=23.3 state=down during_cut=EHOSTDOWN in 542.1 ms recover_ms=354.4 pfctl_d_ms=24.3 tries=2 result=ok reason=link down: no heartbeat for 602 ms (3 missed)
+run=8 detect_ms=541.3 pfctl_e_ms=22.2 state=connecting during_cut=EHOSTDOWN in 499.6 ms recover_ms=305.0 pfctl_d_ms=26.9 tries=2 result=ok reason=link down: no heartbeat for 602 ms (3 missed)
+run=9 detect_ms=572.7 pfctl_e_ms=23.1 state=connecting during_cut=EHOSTDOWN in 495.5 ms recover_ms=320.1 pfctl_d_ms=25.3 tries=2 result=ok reason=link down: no heartbeat for 604 ms (3 missed)
+run=10 detect_ms=555.8 pfctl_e_ms=23.0 state=connecting during_cut=EHOSTDOWN in 501.8 ms recover_ms=325.5 pfctl_d_ms=26.3 tries=2 result=ok reason=link down: no heartbeat for 602 ms (3 missed)
+summary runs=10 detect_ms min=516.0 max=573.1 mean=555.5 recover_ms min=301.1 max=368.0 mean=327.7

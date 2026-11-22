@@ -1,0 +1,3 @@
+clock-rate: 192.168.122.146 boot calibration 3069.6 MHz, host TSC 2894.6 MHz: about 0.943 of real time
+clock-rate: 192.168.122.147 boot calibration 3078.7 MHz, host TSC 2894.6 MHz: about 0.940 of real time
+clock-rate: OK the nodes' boot calibrations agree within 0.30 % (limit 1 %)

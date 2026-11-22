@@ -1,0 +1,9 @@
+[2026-11-22 12:35:37] nodes_up: a: no tmux session qnxqemu, starting it
+[2026-11-22 12:35:59] nodes_up: a: up at 192.168.122.146
+[2026-11-22 12:35:59] nodes_up: b: no tmux session qnxqemu-b, starting it
+[2026-11-22 12:36:21] nodes_up: b: up at 192.168.122.147
+[2026-11-22 12:36:22] nodes_up: clock-rate: 192.168.122.146 boot calibration 3069.6 MHz, host TSC 2894.6 MHz: about 0.943 of real time
+[2026-11-22 12:36:22] nodes_up: clock-rate: 192.168.122.147 boot calibration 3078.7 MHz, host TSC 2894.6 MHz: about 0.940 of real time
+[2026-11-22 12:36:22] nodes_up: clock-rate: OK the nodes' boot calibrations agree within 0.30 % (limit 1 %)
+[2026-11-22 12:36:23] nodes_up: a: qnxqemu 11:36:22 (host 11:36:23)
+[2026-11-22 12:36:23] nodes_up: b: qnxqemu-b 11:36:22 (host 11:36:23)

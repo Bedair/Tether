@@ -16,7 +16,7 @@ not try to be. These limits are deliberate (spec section 11) unless marked other
 - **Remote readiness (`select()`, `poll()`, `ionotify()`) is a long-poll, with limits** (M7.3,
   `tests/qnx/M7.3.sh`). Input, output and out-of-band conditions are forwarded; tested on QNX are input and
   output with `select()`, `poll()` (`POLLIN`, `POLLOUT`) and `ionotify()`. Readiness seen by the proxy is remembered until the next read, write or devctl on
-  that handle, so another reader of the same device on B can make a "readable" answer stale (the read then
+  that handle, so another reader of the same device on B can make a "readable" answer stale (`tests/qnx/M7.3.sh` §7c; the read then
   waits up to the deadline, as without Tether). At most a quarter of the peer's `max_inflight` long-polls run
   at once; more armed handles are polled in turn and may wake up to one deadline (default 2 s) late (`tests/qnx/M7.3.sh` §7b). Each
   long-poll is one audit record per deadline window. A lost link wakes every waiting client; its next call

@@ -1,0 +1,32 @@
+
+$ tests/qnx/M5.3.sh
+node_setup: OK
+== after: export priority [10, 40]
+2026-11-22T11:12:28.158Z tetherd-exporter[qnxqemu-a][25735184] info: peer qnxqemu-a: link I/O thread at priority 40 (wanted 40)
+idle-p10: rtt n=200 prio=10 p50=4795 p90=6018 p99=8575 max=8673 errors=0
+idle-p30: rtt n=200 prio=30 p50=4904 p90=6076 p99=6947 max=7054 errors=0
+25804836   1  15r python3           
+25833509   1  15r python3           
+after-load-p10: rtt n=200 prio=10 p50=19001 p90=20415 p99=22140 max=39365 errors=0
+after-load-p30: rtt n=200 prio=30 p50=3992 p90=5169 p99=6126 max=9622 errors=0
+== before: export priority [10, 10] (no propagation)
+20:    priority: [10, 10]
+2026-11-22T11:12:45.976Z tetherd-exporter[qnxqemu-a][26087447] info: peer qnxqemu-a: link I/O thread at priority 10 (wanted 10)
+26157092   1  15r python3           
+26185765   1  15r python3           
+before-load-p10: rtt n=200 prio=10 p50=19057 p90=20991 p99=42120 max=43756 errors=0
+before-load-p30: rtt n=200 prio=30 p50=18898 p90=20934 p99=41106 max=41681 errors=0
+== results (p50 in microseconds)
+idle-p10: rtt n=200 prio=10 p50=4795 p90=6018 p99=8575 max=8673 errors=0
+idle-p30: rtt n=200 prio=30 p50=4904 p90=6076 p99=6947 max=7054 errors=0
+after-load-p10: rtt n=200 prio=10 p50=19001 p90=20415 p99=22140 max=39365 errors=0
+after-load-p30: rtt n=200 prio=30 p50=3992 p90=5169 p99=6126 max=9622 errors=0
+before-load-p10: rtt n=200 prio=10 p50=19057 p90=20991 p99=42120 max=43756 errors=0
+before-load-p30: rtt n=200 prio=30 p50=18898 p90=20934 p99=41106 max=41681 errors=0
+idle p30=4904 | after: load p10=19001 p30=3992 | before: load p10=19057 p30=18898
+PASS: all 6 x 200 requests succeeded
+PASS: after: under load the priority-30 client is more than 2x faster than priority 10 (p50 3992 vs 19001 us)
+PASS: after: the priority-30 client under load stays within 3 ms of its no-load p50 (3992 vs 4904 us)
+PASS: before: without propagation the priority-30 client is delayed like the others (p50 18898 vs 3992 us after)
+== result: 0 failure(s)
+[exit 0]

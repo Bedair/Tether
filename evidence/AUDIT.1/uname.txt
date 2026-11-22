@@ -1,0 +1,5 @@
+# uname -a and pidin info on both nodes after the cold run (2026-11-22 12:01:17; BootTime is UTC, host is UTC+1)
+QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+CPU:X86_64 Release:8.0.0  FreeMem:3831MB/4095MB BootTime:Nov 22 11:00:03 UTC 2026
+QNX qnxqemu-b 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+CPU:X86_64 Release:8.0.0  FreeMem:1818MB/2047MB BootTime:Nov 22 11:00:26 UTC 2026

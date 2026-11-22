@@ -1,0 +1,124 @@
+
+$ tests/qnx/M8.3.sh
+2026-11-22T11:48:59.026Z tetherd[31854621] info: /net/qnxqemu-b: link up to qnxqemu-b (192.168.122.147:7755, TLS 1.3, generation 1) in 12 ms
+tether_up: link A -> B is up: try  ssh qnxuser@192.168.122.146 cat /net/qnxqemu-b/data/share/hello.txt
+
+=== Two QNX 8.0 nodes ===
+
+node-a$ uname -a
+QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+
+node-b$ uname -a
+QNX qnxqemu-b 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+PASS: scene 1: uname shows QNX 8.0.0 on both nodes
+
+=== Node B exports only what its policy lists ===
+
+node-b$ sudo -n sed -n '/path: \/dev\/demo_sensor/,/priority/p' /data/tether/etc/policy.yaml
+  - path: /dev/demo_sensor
+    ops: [open, read, devctl, stat]
+    devctl_allow: [DCMD_DEMO_GET_STATS, DCMD_DEMO_SET_RATE, DCMD_DEMO_RESET]
+    peers: [qnxqemu-a]
+    timeout_ms: 1000
+    reopen: stateless
+    priority: [10, 40]
+
+node-a$ /data/tether/bin/tether status
+PEER             STATE          FOR_MS     RTT_US  LOSSES IN_FLIGHT  WAITING  LAST_ERROR
+qnxqemu-b        up               1098       1765       0         0        0  -
+PASS: scene 2: B's export entry and A's status with B up
+
+=== Unchanged programs on A use B's devices ===
+
+node-a$ ls /net/qnxqemu-b/dev
+demo_sensor
+null
+spike_demo
+spike_slow
+zero
+
+node-a$ /data/tether/bin/demo-client /net/qnxqemu-b/dev/demo_sensor read
+demo_sensor seq=1 temp_c=24.177 rate_hz=10
+
+node-a$ cat /net/qnxqemu-b/data/share/hello.txt
+hello from node B
+PASS: scene 3: ls, the demo client and cat work over /net
+
+=== B decides every permission; denials are logged ===
+
+node-a$ /data/tether/bin/demo-client /net/qnxqemu-b/dev/demo_sensor calibrate 5
+calibrate: Permission denied (errno 13)
+(exit status 1)
+
+node-a$ cat /net/qnxqemu-b/etc/passwd
+cat: /net/qnxqemu-b/etc/passwd: Permission denied
+(exit status 1)
+
+node-a$ rm -rf /tmp/rogue; /data/tether/bin/tether keygen qnxqemu-a /tmp/rogue > /dev/null; sudo -n /data/home/qnxuser/tether/tests/evil-peer 192.168.122.147 7755 /tmp/rogue/node.crt /tmp/rogue/node.key sha256:0c75bbaf16fee9d13ecca1759134c8db1fdc171df3e1c7b52c66cdf63d1b36a9 hello
+result: HELLO as 'evil-peer' -> connection closed by the server
+
+node-b$ sudo -n /data/tether/bin/tether audit -c /data/tether/etc/policy.yaml --denied --tail 3
+2026-11-22T11:48:58.250Z peer=qnxqemu-a op=devctl path=/dev/demo_sensor result=DENIED:Permission denied dur_us=0 detail=devctl 0x80040564 not in devctl_allow
+2026-11-22T11:48:58.408Z peer=qnxqemu-a op=open path=/etc/passwd result=DENIED:Permission denied dur_us=0 detail=not exported to this peer
+2026-11-22T11:48:58.878Z peer=192.168.122.146:40539 op=connect path=- result=DENIED:Permission denied dur_us=0 detail=peer certificate refused: its fingerprint is not pinned in the policy. fix: compare cert_fingerprint with 'tether fingerprint' on the peer
+PASS: scene 4: the CALIBRATE devctl is refused
+PASS: scene 4: the unexported path is refused too
+PASS: scene 4: a certificate that is not pinned is refused
+PASS: scene 4: tether audit shows the denials
+
+=== Cut the link: explicit, bounded failure, fast recovery ===
+
+node-a$ sudo -n timeout 60 python3 tether/tests/cut.py 1 /net/qnxqemu-b 192.168.122.147 7755 3 /net/qnxqemu-b/data/share/hello.txt
+run=1 detect_ms=447.1 pfctl_e_ms=23.5 state=connecting during_cut=EHOSTDOWN in 500.1 ms recover_ms=237.0 pfctl_d_ms=25.8 tries=2 result=ok reason=link down: no heartbeat for 602 ms (3 missed)
+summary runs=1 detect_ms min=447.1 max=447.1 mean=447.1 recover_ms min=237.0 max=237.0 mean=237.0
+
+node-a$ grep -E '^(state|connects|link_losses|last_outage_ms|rtt_us):' /net/qnxqemu-b/.status
+state: up
+rtt_us: last=1317 min=1317 avg=2754 max=4191
+connects: 2
+link_losses: 1
+last_outage_ms: 2793
+PASS: scene 5: the request during the cut fails explicitly, the first one after it succeeds
+PASS: scene 5: .status says up again
+
+=== Measured on QEMU (not representative); raw data in evidence/ ===
+
+node-host$ grep -E 'op=(open|read64|devctl) ' evidence/M5.4/bench/summary.txt; grep 'bs=65536' evidence/M5.4/bench/summary.txt; grep '^link cut' evidence/M5.4/bench/summary.txt
+remote A->B lat op=open n=1000 p50=3473 p99=5391 p99.9=10663 max=10663 errors=0
+local  on B lat op=open n=1000 p50=24 p99=110 p99.9=148 max=148 errors=0
+remote A->B lat op=read64 n=1000 p50=1306 p99=3214 p99.9=4134 max=4134 errors=0
+local  on B lat op=read64 n=1000 p50=2 p99=31 p99.9=73 max=73 errors=0
+remote A->B lat op=devctl n=1000 p50=1294 p99=3212 p99.9=3795 max=3795 errors=0
+local  on B lat op=devctl n=1000 p50=2 p99=33 p99.9=66 max=66 errors=0
+remote A->B thru bs=65536 mib=64 seconds=3.081 mib_per_s=20.8 errors=0
+local  on B thru bs=65536 mib=64 seconds=0.032 mib_per_s=2016.6 errors=0
+link cut (silent, pf on A): summary runs=10 detect_ms min=518.2 max=581.0 mean=571.1 recover_ms min=254.6 max=316.3 mean=305.1
+
+node-host$ grep after-load evidence/M5.3/summary.txt
+after-load-p10: rtt n=200 prio=10 p50=9968 p90=16219 p99=18111 max=18368 errors=0
+after-load-p30: rtt n=200 prio=30 p50=4448 p90=6026 p99=6720 max=7257 errors=0
+
+node-host$ for f in proto policy; do printf 'fuzz %s: ' $f; grep 'Done [0-9]* runs' evidence/M2.2/fuzz_$f.log | tail -1; done
+fuzz proto: Done 1023759832 runs in 1801 second(s)
+fuzz policy: Done 30014073 runs in 1801 second(s)
+PASS: scene 6: the committed numbers are shown
+
+=== Pure user space: restart B's tetherd, A recovers by itself ===
+
+node-b$ sudo -n slay -f tetherd; sleep 1; sudo -n sh -c 'nohup on -u tether -A nonroot,allow,setuid:901-902 -A nonroot,allow,setgid:900-902 /data/tether/bin/tetherd -c /data/tether/etc/policy.yaml > /tmp/tetherd.log 2>&1 &'; sleep 2
+
+node-a$ /data/tether/bin/tether status
+PEER             STATE          FOR_MS     RTT_US  LOSSES IN_FLIGHT  WAITING  LAST_ERROR
+qnxqemu-b        up               1715       2384       2         0        0  -
+
+node-a$ cat /net/qnxqemu-b/data/share/hello.txt
+hello from node B
+
+node-host$ head -3 docs/CODELAB.md
+# Codelab: write a forwarding resource manager on QNX 8.0
+
+In about 45 minutes you write three small programs, each building on the one before:
+PASS: scene 7: after B's tetherd restart A is up again and serves
+PASS: scene 7: the codelab title is shown
+== result: 0 failure(s)
+[exit 0]

@@ -1,0 +1,77 @@
+
+$ tests/qnx/M6.1.sh
+node_setup: OK
+== usage lists every command
+usage: tether <command> [args]
+commands:
+  status [node]               link state of each peer (state, RTT, errors)
+  ls <node>                   the exports of <node> this node may use
+  ping <node> [n]             n round trips through Tether to <node>
+  check-policy <file>         validate a policy and show what it allows
+  keygen <node> <dir> [days]  create this node's key and certificate
+  fingerprint <cert>          print a certificate's SHA-256 fingerprint
+  audit [-c policy] [--tail N] [--denied] [--peer NAME] [--follow]  show the audit log
+exit=2
+PASS: tether without a command prints all 7 commands and exits 2
+== status
+PEER             STATE          FOR_MS     RTT_US  LOSSES IN_FLIGHT  WAITING  LAST_ERROR
+qnxqemu-b        up                523       2813       0         0        0  -
+PASS: tether status shows qnxqemu-b up
+peer: qnxqemu-b
+address: 192.168.122.147:7755
+state: up
+state_for_ms: 695
+PASS: tether status <node> prints the node's .status
+== ls: exactly the exports of B's policy for this peer
+exports of qnxqemu-b that this node may use (the operations allowed are in qnxqemu-b's policy):
+  /dev/zero                        char device  mode 0666 uid 0
+  /dev/null                        char device  mode 0666 uid 0
+  /dev/demo_sensor                 char device  mode 0666 uid 0
+  /dev/spike_demo                  char device  mode 0666 uid 0
+  /dev/spike_slow                  char device  mode 0666 uid 0
+  /data/share                      directory    mode 0777 uid 0
+  /data/tether/secret.txt          file         mode 0600 uid 0
+ls: /data/share /data/tether/secret.txt /dev/demo_sensor /dev/null /dev/spike_demo /dev/spike_slow /dev/zero 
+policy: /data/share /data/tether/secret.txt /dev/demo_sensor /dev/null /dev/spike_demo /dev/spike_slow /dev/zero 
+PASS: tether ls lists every export of B's policy and nothing else
+PASS: ...with the type of each
+== ping
+PING qnxqemu-b (stat /net/qnxqemu-b/dev)
+reply from qnxqemu-b: request 1 time=1.87 ms
+reply from qnxqemu-b: request 2 time=1.62 ms
+reply from qnxqemu-b: request 3 time=1.93 ms
+reply from qnxqemu-b: request 4 time=1.79 ms
+reply from qnxqemu-b: request 5 time=2.06 ms
+5 requests, 5 replies, time min/avg/max = 1.62/1.85/2.06 ms
+exit=0
+PASS: tether ping: 5 replies
+requests counted by the proxy: 39
+PASS: the pings crossed the link (the proxy counted them)
+== with B's tetherd stopped
+PEER             STATE          FOR_MS     RTT_US  LOSSES IN_FLIGHT  WAITING  LAST_ERROR
+qnxqemu-b        down              467          0       1         0        0  connect to 192.168.122.147:7755: Connection refused
+no reply from qnxqemu-b: Host is down after 2.03 ms (listing /net/qnxqemu-b). fix: check 'tether status qnxqemu-b'
+exit=1
+PASS: tether status shows the link down with the last error
+PASS: tether ping reports EHOSTDOWN and exits 1
+tether: /net/nosuch: No such file or directory. fix: check 'tether status' (is the peer configured and up?)
+exit=1
+PASS: tether ls of an unknown node says how to fix it
+== keygen, fingerprint, check-policy, audit
+key:  /tmp/kg6/node.key (mode 0600, keep it on this node)
+cert: /tmp/kg6/node.crt
+fingerprint: sha256:394471c2a5fecde07638336d9004ffc04ee142d043bcf2efb91df90718607ec0
+sha256:394471c2a5fecde07638336d9004ffc04ee142d043bcf2efb91df90718607ec0
+PASS: tether keygen and tether fingerprint agree
+policy OK: /data/tether/etc/policy.yaml
+  node qnxqemu-a
+  heartbeat 200 ms, down after 3 missed
+  limits per peer: 32 open, 16 in flight, 65600 bytes per message, 2000 requests/s
+  peer qnxqemu-b sha256:0c75bbaf16fee9d13ecca1759134c8db1fdc171df3e1c7b52c66cdf63d1b36a9, this node uses it at 192.168.122.147:7755 as /net/qnxqemu-b (deadline 2000 ms, at most 64 requests at once)
+  exports: none (this node exports nothing)
+PASS: tether check-policy validates A's policy and shows the client window
+2026-11-22T12:41:29.451Z peer=qnxqemu-a op=stat path=/dev result=ok dur_us=185
+2026-11-22T12:41:29.654Z peer=qnxqemu-a op=stat path=/dev result=ok dur_us=223
+PASS: tether audit --tail 2 on B
+== result: 0 failure(s)
+[exit 0]

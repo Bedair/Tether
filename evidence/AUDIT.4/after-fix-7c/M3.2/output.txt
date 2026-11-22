@@ -1,0 +1,62 @@
+
+$ tests/qnx/M3.2.sh
+policy OK: /data/tether/etc/policy.yaml
+node_setup: OK
+2026-11-22T14:29:09.369Z tetherd-exporter[71086109] info: exporter listening on 0.0.0.0:7755, 7 export(s), 1 peer(s)
+2026-11-22T14:29:10.024Z tetherd[57360413] info: /net/qnxqemu-b: link up to qnxqemu-b (192.168.122.147:7755, TLS 1.3, generation 1) in 13 ms
+== 1. non-root listener; per-peer worker runs as the mapped user
+     pid name                      uid
+71086109 tetherd                   900
+71106576 tetherd                   901
+PASS: exporter listener runs as uid 900 (tether), started with only setuid:901-902 and setgid:900-902
+2026-11-22T14:29:10.372Z tetherd-exporter[qnxqemu-a][71106576] info: peer qnxqemu-a: serving as user tether_a (uid 901 gid 901)
+PASS: the worker serving qnxqemu-a runs as uid/gid 901 (tether_a)
+PASS: no tetherd process on B runs as root
+== 2. export allowlist (deny by default)
+cat: /net/qnxqemu-b/etc/passwd: Permission denied
+PASS: a path that is not exported is refused (EACCES)
+PASS: ...and the denial is in B's audit log
+secret.txt
+PASS: synthetic /data lists only share and tether
+== 3. operation allowlist
+bash: line 1: /net/qnxqemu-b/dev/zero: Permission denied
+PASS: write to /dev/zero (ops: open, read, stat) is refused
+PASS: ...audited
+cat: /net/qnxqemu-b/data/tether/secret.txt: Permission denied
+PASS: read of a stat-only export is refused
+-rw-------  1 root root 10 2026-11-22 14:29 /net/qnxqemu-b/data/tether/secret.txt
+PASS: ...but stat is allowed and shows B's owner and mode
+== 4. devctl allowlist on the demo sensor
+demo_sensor seq=1 temp_c=21.618 rate_hz=10
+rate set to 50 Hz
+stats: reads=1 devctls=2 rate_hz=50 last_temp_c=21.618
+PASS: allowed devctls (SET_RATE, GET_STATS) work across nodes
+calibrate: Permission denied (errno 13)
+PASS: DCMD_DEMO_CALIBRATE (not in devctl_allow) is refused
+PASS: ...audited with the command code
+B local: stats: reads=1 devctls=4 rate_hz=50 last_temp_c=21.618
+PASS: the allowed SET_RATE really changed B's device
+== 5. B's own permissions apply to the mapped user
+cat: /net/qnxqemu-b/data/share/rootonly.txt: Permission denied
+PASS: a root-only 0600 file inside an export is refused by B's file system
+2026-11-22T14:29:13.217Z peer=qnxqemu-a op=open path=/data/share/rootonly.txt result=Permission denied dur_us=572
+PASS: ...audited as the OS result, not a policy denial
+== 6. limits
+opened=64 errors=EMFILE:6
+PASS: max_open_per_peer 64: the 65th open gets EMFILE
+EAGAIN count=8 min_ms=7.6 max_ms=36.7
+ETIMEDOUT count=32 min_ms=2007.2 max_ms=2148.9
+PASS: max_inflight_per_peer 32: 40 held reads on a slow device -> 32 time out at the deadline, 8 get EAGAIN
+PASS: ...and the 8 refused reads get EAGAIN at once (under 500 ms), not at the deadline
+link-down lines on A: 0
+PASS: the link stays up while B's slow device holds reads and closes (heartbeats keep flowing)
+PASS: ...audited
+ok in 43.6 ms
+PASS: the peer is served normally afterwards
+PASS: no leaks on A
+2026-11-22T14:29:21.282Z peer=qnxqemu-a op=open path=/data/share/hello.txt result=ok dur_us=4109
+2026-11-22T14:29:21.291Z peer=qnxqemu-a op=devctl path=/data/share/hello.txt result=DENIED:Permission denied dur_us=0 detail=operation not allowed
+2026-11-22T14:29:21.308Z peer=qnxqemu-a op=read path=/data/share/hello.txt result=ok dur_us=1739
+2026-11-22T14:29:21.321Z peer=qnxqemu-a op=close path=/data/share/hello.txt result=ok dur_us=0
+== result: 0 failure(s)
+[exit 0]

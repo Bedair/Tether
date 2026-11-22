@@ -2,3 +2,8 @@ make verify-qnx TESTS=M7.3 EVIDENCE_ROOT=evidence/AUDIT.4/before-fix   # new sec
 # (first try had a test bug: QNX mkfifo -m 0666 gives 0644, A got EACCES; fixed with chmod, re-run)
 make verify-qnx TESTS=M7.3 EVIDENCE_ROOT=evidence/AUDIT.4/after-fix   # with armed_to_tail_locked() in src/tetherd/proxy.c
 make verify-qnx TESTS=M7.3 EVIDENCE_ROOT=evidence/AUDIT.4/after-fix-2; make verify-qnx TESTS=M7.3   # repeat, and refresh evidence/M7.3/
+make verify-qnx EVIDENCE_ROOT=evidence/AUDIT.4/full-run   # full suite with the new M7.3 sections 7b and 7c
+make verify-qnx EVIDENCE_ROOT=evidence/AUDIT.4/full-run   # full suite with the new §7c (stale readable): M7.3 21/22, the read ended after 4007 ms, not at the 2 s deadline
+# session 3 (fresh auditor), 2026-11-22 15:2x: reproduced the §7c failure, cause found in the exporter (EINTR at the deadline), fixed
+make verify-qnx TESTS=M7.3 EVIDENCE_ROOT=evidence/AUDIT.4/before-fix-7c   # run as logs/a4try: 21/22, read after 4009 ms, 4 requests, B audit: read EINTR at 2000 ms, then a retried read (Python's os.read retries EINTR)
+make verify-qnx TESTS="M7.3 M3.1 M3.3 M3.2" EVIDENCE_ROOT=evidence/AUDIT.4/after-fix-7c   # run as logs/a4fix: 22/22, 25/25, 7/7, 23/23; read ends at 2006 ms with ETIMEDOUT

@@ -1,0 +1,2 @@
+run=1 detect_ms=568.0 pfctl_e_ms=24.2 state=down during_cut=none in 0.0 ms recover_ms=1376.3 pfctl_d_ms=118.8 tries=197 result=ok reason=link down: no heartbeat for 602 ms (3 missed)
+summary runs=1 detect_ms min=568.0 max=568.0 mean=568.0 recover_ms min=1376.3 max=1376.3 mean=1376.3

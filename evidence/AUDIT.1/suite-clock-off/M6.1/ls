@@ -1,0 +1,8 @@
+exports of qnxqemu-b that this node may use (the operations allowed are in qnxqemu-b's policy):
+  /dev/zero                        char device  mode 0666 uid 0
+  /dev/null                        char device  mode 0666 uid 0
+  /dev/demo_sensor                 char device  mode 0666 uid 0
+  /dev/spike_demo                  char device  mode 0666 uid 0
+  /dev/spike_slow                  char device  mode 0666 uid 0
+  /data/share                      directory    mode 0777 uid 0
+  /data/tether/secret.txt          file         mode 0600 uid 0

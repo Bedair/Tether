@@ -1,0 +1,3 @@
+Nov 22 11:41:25.646               tetherd.13893661                  log*     0      SLOG2_INFO  tetherd: tetherd 0.1.0 starting as node qnxqemu-a (uid 900): 1 proxy peer(s), exporter off
+Nov 22 11:41:25.655               tetherd.13893661                  log      0      SLOG2_INFO  tetherd: attached /net/qnxqemu-b -> 192.168.122.147:7755 (deadline 2000 ms)
+Nov 22 11:41:25.666               tetherd.13893661                  log      0      SLOG2_INFO  tetherd: /net/qnxqemu-b: link up to qnxqemu-b (192.168.122.147:7755, TLS 1.3, generation 1) in 10 ms

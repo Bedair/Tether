@@ -1,0 +1,6 @@
+fuzz_policy exit 0
+fuzz_proto exit 0
+Done 874657904 runs in 1801 second(s)
+stat::number_of_executed_units: 874657904
+Done 28377532 runs in 1801 second(s)
+stat::number_of_executed_units: 28377532

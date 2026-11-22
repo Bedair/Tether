@@ -1,0 +1,50 @@
+clock-rate: 192.168.122.146 boot calibration 3069.6 MHz, host TSC 2894.6 MHz: about 0.943 of real time
+clock-rate: 192.168.122.147 boot calibration 3078.7 MHz, host TSC 2894.6 MHz: about 0.940 of real time
+clock-rate: OK the nodes' boot calibrations agree within 0.30 % (limit 1 %)
+verify-qnx: building
+build: x86_64 -> build/x86_64/bin: tether tetherd demo-sensor demo-client evil-peer fifo-busy notify-probe tether-bench test-wire-layout tether-secpol.bin
+deploy: 192.168.122.146 done
+deploy: 192.168.122.147 done
+verify-qnx: running M1.3 (evidence: evidence/AUDIT.1/suite/M1.3)
+verify-qnx: M1.3: 26 passed, 0 failed, exit 0
+verify-qnx: running M2.3 (evidence: evidence/AUDIT.1/suite/M2.3)
+verify-qnx: M2.3: 33 passed, 0 failed, exit 0
+verify-qnx: running M3.1 (evidence: evidence/AUDIT.1/suite/M3.1)
+verify-qnx: M3.1: 25 passed, 0 failed, exit 0
+verify-qnx: running M3.2 (evidence: evidence/AUDIT.1/suite/M3.2)
+verify-qnx: M3.2: 23 passed, 0 failed, exit 0
+verify-qnx: running M3.3 (evidence: evidence/AUDIT.1/suite/M3.3)
+verify-qnx: M3.3: 7 passed, 0 failed, exit 0
+verify-qnx: running M3.4 (evidence: evidence/AUDIT.1/suite/M3.4)
+verify-qnx: M3.4: 15 passed, 0 failed, exit 0
+verify-qnx: running M3.5 (evidence: evidence/AUDIT.1/suite/M3.5)
+verify-qnx: M3.5: 7 passed, 0 failed, exit 0
+verify-qnx: running M4.1 (evidence: evidence/AUDIT.1/suite/M4.1)
+verify-qnx: M4.1: 16 passed, 0 failed, exit 0
+verify-qnx: running M4.2 (evidence: evidence/AUDIT.1/suite/M4.2)
+verify-qnx: M4.2: 27 passed, 0 failed, exit 0
+verify-qnx: running M4.3 (evidence: evidence/AUDIT.1/suite/M4.3)
+verify-qnx: M4.3: 16 passed, 0 failed, exit 0
+verify-qnx: running M4.4 (evidence: evidence/AUDIT.1/suite/M4.4)
+verify-qnx: M4.4: 6 passed, 0 failed, exit 0
+verify-qnx: running M5.1 (evidence: evidence/AUDIT.1/suite/M5.1)
+verify-qnx: M5.1: 11 passed, 0 failed, exit 0
+verify-qnx: running M5.2 (evidence: evidence/AUDIT.1/suite/M5.2)
+verify-qnx: M5.2: 24 passed, 0 failed, exit 0
+verify-qnx: running M5.3 (evidence: evidence/AUDIT.1/suite/M5.3)
+verify-qnx: M5.3: 4 passed, 0 failed, exit 0
+verify-qnx: running M5.4 (evidence: evidence/AUDIT.1/suite/M5.4)
+verify-qnx: M5.4: 5 passed, 0 failed, exit 0
+verify-qnx: running M6.1 (evidence: evidence/AUDIT.1/suite/M6.1)
+verify-qnx: M6.1: 13 passed, 0 failed, exit 0
+verify-qnx: running M7.1 (evidence: evidence/AUDIT.1/suite/M7.1)
+verify-qnx: M7.1: 14 passed, 0 failed, exit 0
+verify-qnx: running M7.2 (evidence: evidence/AUDIT.1/suite/M7.2)
+verify-qnx: M7.2: 21 passed, 0 failed, exit 0
+verify-qnx: running M7.3 (evidence: evidence/AUDIT.1/suite/M7.3)
+verify-qnx: M7.3: 18 passed, 0 failed, exit 0
+verify-qnx: running M8.1 (evidence: evidence/AUDIT.1/suite/M8.1)
+verify-qnx: M8.1: 4 passed, 0 failed, exit 0
+verify-qnx: running M8.3 (evidence: evidence/AUDIT.1/suite/M8.3)
+verify-qnx: M8.3: 12 passed, 0 failed, exit 0
+verify-qnx: OK (21 test(s)); summary in evidence/AUDIT.1/suite/verify-qnx-summary.txt

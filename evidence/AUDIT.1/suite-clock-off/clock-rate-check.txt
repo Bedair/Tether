@@ -1,0 +1,5 @@
+clock-rate: 192.168.122.146 boot calibration 3216.4 MHz, host TSC 2894.6 MHz: about 0.900 of real time
+clock-rate: 192.168.122.147 boot calibration 3067.2 MHz, host TSC 2894.6 MHz: about 0.944 of real time
+clock-rate: 192.168.122.146 measured 0.8998 of the host's CLOCK_MONOTONIC_RAW (+-0.0067 over 33.4 s)
+clock-rate: 192.168.122.147 measured 0.9436 of the host's CLOCK_MONOTONIC_RAW (+-0.0048 over 33.5 s)
+clock-rate: FAIL the nodes' boot calibrations differ by 4.86 % (limit 1 %): cross-node timings are wrong; reboot 192.168.122.146 (further from the host TSC)
