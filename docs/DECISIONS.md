@@ -384,3 +384,14 @@ Format: date, decision, reason, alternatives considered.
   by the existing "QEMU, not representative" label and now stated in docs/BENCHMARKS.md. Alternative
   rejected: fixing the frequency in the image's startup options (an image rebuild, no longer the unmodified
   quick-start image every claim is about).
+- 2026-11-22 (AUDIT.4): docs/LIMITATIONS.md said that with more armed handles than the long-poll cap
+  (a quarter of the peer's `max_inflight`, 16 here) the rest "are polled in turn and may wake up to one
+  deadline late". No test covered it, and the code did not do it: a POLL that ended with nothing ready made
+  its handle eligible again at once, and the scan of the armed list always started at the head, so the same
+  16 handles were re-polled forever and the ones armed first were never polled. New `tests/qnx/M7.3.sh` §7b
+  (one `select()` on 24 FIFOs of B, data written after 3 s to the FIFO armed first): before the fix 16 POLLs
+  in flight and `select()` ran into its 10 s timeout with nothing ready (`evidence/AUDIT.4/before-fix/`);
+  fix: a handle moves to the end of the armed list when its POLL starts (`armed_to_tail_locked()` in
+  `src/tetherd/proxy.c`), so scans reach the handles that waited longest first; after the fix the data was
+  seen 2-5 ms after the write in 3 of 3 runs (`evidence/AUDIT.4/after-fix*/`, `evidence/M7.3/`).
+  Test detail: QNX's `mkfifo -m 0666` created mode 0644, so the test uses `chmod` as `scripts/node_setup.sh` does.

@@ -18,7 +18,7 @@ not try to be. These limits are deliberate (spec section 11) unless marked other
   output with `select()`, `poll()` (`POLLIN`, `POLLOUT`) and `ionotify()`. Readiness seen by the proxy is remembered until the next read, write or devctl on
   that handle, so another reader of the same device on B can make a "readable" answer stale (the read then
   waits up to the deadline, as without Tether). At most a quarter of the peer's `max_inflight` long-polls run
-  at once; more armed handles are polled in turn and may wake up to one deadline (default 2 s) late. Each
+  at once; more armed handles are polled in turn and may wake up to one deadline (default 2 s) late (`tests/qnx/M7.3.sh` §7b). Each
   long-poll is one audit record per deadline window. A lost link wakes every waiting client; its next call
   reports `ENOTCONN`.
 - **No broadcast discovery.** Peers are configured statically in the policy file.

@@ -1,0 +1,4 @@
+make verify-qnx TESTS=M7.3 EVIDENCE_ROOT=evidence/AUDIT.4/before-fix   # new section 7b, proxy.c as committed (before the round-robin fix)
+# (first try had a test bug: QNX mkfifo -m 0666 gives 0644, A got EACCES; fixed with chmod, re-run)
+make verify-qnx TESTS=M7.3 EVIDENCE_ROOT=evidence/AUDIT.4/after-fix   # with armed_to_tail_locked() in src/tetherd/proxy.c
+make verify-qnx TESTS=M7.3 EVIDENCE_ROOT=evidence/AUDIT.4/after-fix-2; make verify-qnx TESTS=M7.3   # repeat, and refresh evidence/M7.3/

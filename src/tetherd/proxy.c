@@ -450,6 +450,20 @@ static void notify_met_locked(struct pocb *o, uint32_t met)
     }
 }
 
+/* Move an armed handle to the end of g.armed. Called when its POLL starts, so the scans (which go from the
+ * head) reach the handles that waited longest first: with more armed handles than poll_cap() they are
+ * polled in turn instead of the same ones again (found in AUDIT.4). Caller holds g.lock. */
+static void armed_to_tail_locked(struct pocb *o)
+{
+    armed_unlink_locked(o);
+    struct pocb **pp = &g.armed;
+    while (*pp != NULL) {
+        pp = &(*pp)->armed_next;
+    }
+    *pp = o;
+    o->on_armed = 1;
+}
+
 static int job_dispatch_locked(struct job *j);
 
 /* Start a POLL for an armed handle if none runs and the peer has room. Caller holds g.lock. */
@@ -476,6 +490,10 @@ static void poll_issue_locked(struct pocb *o, uint64_t now)
         o->polling = 0;
         o->poll_next_ms = now + 100u;
         job_free_locked(j);
+        return;
+    }
+    if (o->on_armed) {
+        armed_to_tail_locked(o);
     }
 }
 

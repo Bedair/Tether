@@ -86,6 +86,36 @@ grep -q '^after: in_flight: 0 open_handles: 0' "$SCRATCH/k"; check $? "after the
 w=$(tb 'sudo -n pidin -p tetherd -F "%a %U" | awk "\$2==901{print \$1}" | head -1')
 ! tb "sudo -n pidin -p $w fds" | grep -q 'share/fifo'; check $? "the worker on B holds no FIFO descriptor"
 
+echo "== 7b. more armed handles than the long-poll cap: polled in turn (AUDIT.4)"
+# A's peer max_inflight is 64, so at most 16 long-polls run at once (docs/LIMITATIONS.md). One select() arms
+# 24 handles on 24 FIFOs of B for 3 s, then data is written to the FIFO armed first. It must be seen
+# within one deadline window (2 s) plus margin, and no more than 16 POLLs may be in flight meanwhile.
+cap=$(( $(sed -n 's/.*max_inflight: \([0-9]*\).*/\1/p' logs/policy-a.yaml | head -1) / 4 ))
+tb 'for i in $(seq -w 0 23); do sudo -n rm -f /data/share/pq$i; sudo -n mkfifo /data/share/pq$i; sudo -n chmod 0666 /data/share/pq$i; done; ls -l /data/share | grep -c "^prw-rw-rw-.* pq"'
+out=$(ta "python3 -c '
+import os, select, time, threading
+base = \"$NET/data/share/pq%02d\"
+fds = [os.open(base % i, os.O_RDWR) for i in range(24)]
+wfd = os.open(base % 0, os.O_RDWR)
+res = {}
+def later():
+    time.sleep(3.0)
+    res[\"armed\"] = [l.strip() for l in open(\"$NET/.status\") if l.startswith(\"in_flight:\")][0]
+    res[\"t\"] = time.monotonic() - t0
+    os.write(wfd, b\"x\\n\")
+t0 = time.monotonic()
+threading.Thread(target=later).start()
+r, _, _ = select.select(fds, [], [], 10.0)
+dt = time.monotonic() - t0
+print(\"cap select: armed=24 %s ready=%s write_at_ms=%.0f after_write_ms=%.0f\" % (
+    res.get(\"armed\"), [fds.index(x) for x in r], res[\"t\"] * 1000, (dt - res[\"t\"]) * 1000))
+'"); echo "$out"
+fl=$(sed -n 's/.*in_flight: \([0-9]*\).*/\1/p' <<< "$out"); aw=$(sed -n 's/.*after_write_ms=\([0-9]*\).*/\1/p' <<< "$out")
+[ -n "$fl" ] && [ "$fl" -ge 1 ] && [ "$fl" -le "$cap" ]; check $? "24 armed handles: ${fl} long-polls in flight, at most the cap of $cap"
+grep -q 'ready=\[0\]' <<< "$out" && [ -n "$aw" ] && [ "$aw" -le 2500 ]
+check $? "the handle armed first (beyond the cap) is polled in turn: data seen ${aw} ms after the write (limit 2500)"
+tb 'for i in $(seq -w 0 23); do sudo -n rm -f /data/share/pq$i; done'
+
 echo "== 8. B's tetherd killed while a client waits: the wait ends with the error"
 ta "$P select in $F $F -1 15000 > /tmp/m73.out 2>&1 &"
 sleep 2
