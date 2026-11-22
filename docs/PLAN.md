@@ -141,7 +141,7 @@ reproduce are corrected or removed everywhere they appear. `DONE` counts only af
 
 ## M8 Documentation and submission
 
-- [ ] [HOST] Codelab (bonus prize): "Write a forwarding resource manager on QNX 8.0", tested by `make docs-check`.
+- [x] [HOST] Codelab (bonus prize): "Write a forwarding resource manager on QNX 8.0", tested by `make docs-check`.
 - [x] [HOST] `docs/DEVPOST.md` draft (under 600 words) built from verified facts and `docs/SOURCES.md`.
 - [x] [HOST] `docs/DEMO_SCRIPT.md` updated to match what works, with exact commands.
 - [x] [HOST] Clean-checkout test: follow the README from scratch; licence, secret and SDK-file scans.

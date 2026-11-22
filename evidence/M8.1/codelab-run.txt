@@ -36,7 +36,7 @@ $ cat /fwd/hello.txt
 $ echo "written through /fwd" > /fwd/note.txt; cat /tmp/codelab/note.txt
 $ head -c 12 /fwd/hello.txt | od -An -c
 $ wc -c < /fwd/hello.txt
-$ cat /fwd/missing.txt; echo "exit status $?"
+$ cat /fwd/missing.txt 2>&1; echo "exit status $?"
 step2_forward: /fwd -> /tmp/codelab
 a file in /tmp/codelab
 written through /fwd
@@ -55,14 +55,14 @@ $ sudo slay -f step2_forward; echo "stopped"
 second client after 1 s: 0 bytes
 after the writer left: a file in /tmp/codelab
 stopped
-== host (doc line 496): ok
+== host (doc line 498): ok
 $ source ~/qnx800/qnxsdp-env.sh > /dev/null
 $ qcc -Vgcc_ntox86_64 -std=gnu17 -Wall -Wextra -Werror -o build/codelab/step3_deadline examples/codelab/step3_deadline.c
 $ qcc -Vgcc_ntox86_64 -std=gnu17 -Wall -Wextra -Werror -o build/codelab/step3_client examples/codelab/step3_client.c
 $ scp -q $SSH_OPTS build/codelab/step3_deadline build/codelab/step3_client $TARGET:/tmp/
 $ echo "built and copied"
 built and copied
-== target (doc line 510): ok
+== target (doc line 512): ok
 $ sudo on -u qnxuser -A nonroot,allow,pathspace /tmp/step3_deadline /fwd /tmp/codelab 2000 > /tmp/step3.log 2>&1 &
 $ sleep 0.5; cat /tmp/step3.log
 $ (sleep 8 > /tmp/codelab/slow &)
@@ -76,7 +76,7 @@ read 23 bytes after 0.0 s
 read failed after 2.0 s: Connection timed out (ETIMEDOUT)
 read failed after 0.5 s: Interrupted function call (EINTR)
 a file in /tmp/codelab
-== target (doc line 540): ok
+== target (doc line 542): ok
 $ sudo slay -f step3_deadline; sudo slay -f sleep; rm -rf /tmp/codelab /tmp/step*.log /tmp/second.out /tmp/slow.out; echo "clean"
 clean
 codelab: 10 of 10 run blocks ok

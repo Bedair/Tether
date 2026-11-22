@@ -50,11 +50,13 @@ int main(int argc, char **argv)
     }
     ssize_t n = read(fd, buf, sizeof(buf));
     int e = errno;
-    double dt = now_s() - t0;
+    /* Whole tenths, cut not rounded: "2.0 s" means at least 2.0 and under 2.1 s, so a deadline that fires a
+     * few milliseconds late (normal on a loaded QEMU node) still prints the deadline it kept. */
+    long tenths = (long)((now_s() - t0) * 10.0);
     if (n >= 0) {
-        printf("read %zd bytes after %.1f s\n", n, dt);
+        printf("read %zd bytes after %ld.%ld s\n", n, tenths / 10, tenths % 10);
     } else {
-        printf("read failed after %.1f s: %s (%s)\n", dt, strerror(e),
+        printf("read failed after %ld.%ld s: %s (%s)\n", tenths / 10, tenths % 10, strerror(e),
                e == ETIMEDOUT ? "ETIMEDOUT" : e == EINTR ? "EINTR" : "other");
     }
     (void)close(fd);

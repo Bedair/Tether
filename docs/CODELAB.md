@@ -300,7 +300,7 @@ cat /fwd/hello.txt
 echo "written through /fwd" > /fwd/note.txt; cat /tmp/codelab/note.txt
 head -c 12 /fwd/hello.txt | od -An -c
 wc -c < /fwd/hello.txt
-cat /fwd/missing.txt; echo "exit status $?"
+cat /fwd/missing.txt 2>&1; echo "exit status $?"
 ```
 
 <!-- output -->
@@ -491,7 +491,9 @@ static int fwd_unblock(resmgr_context_t *ctp, io_pulse_t *msg, RESMGR_OCB_T *ocb
 ```
 
 `examples/codelab/step3_client.c` reads once and says how the read ended; with `-t MS` it uses
-`TimerTimeout()` on its own read. Build both and start the forwarder with a 2000 ms deadline:
+`TimerTimeout()` on its own read. It prints the time in whole tenths of a second, cut rather than rounded
+(`2.0 s` means at least 2.0 and under 2.1 s), so a deadline that fires a few milliseconds late on a busy
+node still shows the value it kept. Build both and start the forwarder with a 2000 ms deadline:
 
 <!-- run: host -->
 ```sh

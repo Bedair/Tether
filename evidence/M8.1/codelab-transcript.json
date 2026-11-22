@@ -1,5 +1,5 @@
 {
- "date": "2026-11-21T17:27:24+01:00",
+ "date": "2026-11-22T10:47:07+01:00",
  "target": "192.168.122.146",
  "steps": [
   {
@@ -44,7 +44,7 @@
   },
   {
    "where": "target",
-   "command": "rm -rf /tmp/codelab; mkdir /tmp/codelab; echo \"a file in /tmp/codelab\" > /tmp/codelab/hello.txt\nsudo on -u qnxuser -A nonroot,allow,pathspace /tmp/step2_forward /fwd /tmp/codelab > /tmp/step2.log 2>&1 &\nsleep 0.5; cat /tmp/step2.log\ncat /fwd/hello.txt\necho \"written through /fwd\" > /fwd/note.txt; cat /tmp/codelab/note.txt\nhead -c 12 /fwd/hello.txt | od -An -c\nwc -c < /fwd/hello.txt\ncat /fwd/missing.txt; echo \"exit status $?\"",
+   "command": "rm -rf /tmp/codelab; mkdir /tmp/codelab; echo \"a file in /tmp/codelab\" > /tmp/codelab/hello.txt\nsudo on -u qnxuser -A nonroot,allow,pathspace /tmp/step2_forward /fwd /tmp/codelab > /tmp/step2.log 2>&1 &\nsleep 0.5; cat /tmp/step2.log\ncat /fwd/hello.txt\necho \"written through /fwd\" > /fwd/note.txt; cat /tmp/codelab/note.txt\nhead -c 12 /fwd/hello.txt | od -An -c\nwc -c < /fwd/hello.txt\ncat /fwd/missing.txt 2>&1; echo \"exit status $?\"",
    "expected": "step2_forward: /fwd -> /tmp/codelab\na file in /tmp/codelab\nwritten through /fwd\n   a       f   i   l   e       i   n       /   t\n23\ncat: /fwd/missing.txt: No such file or directory\nexit status 1",
    "actual": "step2_forward: /fwd -> /tmp/codelab\na file in /tmp/codelab\nwritten through /fwd\n   a       f   i   l   e       i   n       /   t\n23\ncat: /fwd/missing.txt: No such file or directory\nexit status 1",
    "exit": 0,
