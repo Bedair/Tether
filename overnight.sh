@@ -3,7 +3,8 @@
 # Unattended driver for Claude Code. Run it from the repository root (see KICKOFF.md). Each iteration:
 #   1. preflight: disk check (stop below 10 GB), both QEMU nodes running and reachable, clocks synced
 #   2. worker: a fresh Claude Code session works through docs/PLAN.md (re-reads CLAUDE.md, PROGRESS.md).
-#      While logs/REPAIR_PENDING exists the worker does only the repair tasks in REPAIR_PROMPT.
+#      Mode per iteration: repair (while logs/REPAIR_PENDING exists), work (open non-human tasks outside the
+#      "Final audit" section of docs/PLAN.md), audit (only Final audit items left: fresh auditor session).
 #      Leftovers (uncommitted files) go to branch wip/<date>, never to main.
 #   3. reviewer: a separate session on a cheaper model re-runs verify-host and verify-qnx, checks every
 #      PROGRESS.md claim and its time against evidence/ and git, writes REVIEW.md; failures become tasks
@@ -14,7 +15,8 @@
 # plus 5 minutes (30 minutes if no time is given), then retries the same step.
 # A real failure is an iteration that hit no limit and added no commit to main (a crash or timeout after
 # committed work is progress, not a failure).
-# The run continues until DONE exists, STOP exists, END_AT passes, or three consecutive real failures.
+# The run continues until DONE exists AND the same iteration's review said PASS (a DONE without a PASS is
+# deleted), STOP exists, END_AT passes, or three consecutive real failures.
 #
 # Environment variables (all optional):
 #   MAX_ITER=0 (0 = no limit)  END_AT="2026-12-14 12:00" (Europe/Berlin)
@@ -60,7 +62,22 @@ PROMPT='You are continuing the Tether project. Follow CLAUDE.md exactly.
 5. Do not ask questions. Decide, log the decision in docs/DECISIONS.md, and continue.
 6. Never claim QNX verification without evidence from a real QNX 8.0 run.
 7. Before you finish this session, commit your work and rewrite MORNING_REPORT.md (commit it too).
-8. Create the file DONE only when every non-human, non-Pi task in docs/PLAN.md is verified.'
+8. Do not work on the "Final audit (before DONE)" section of docs/PLAN.md and never create the file DONE:
+   separate audit sessions do that after an independent review.'
+
+AUDIT_PROMPT='You are an independent auditor for the Tether project, in a fresh session. You did not write this code
+or its documents; trust nothing and reproduce before you believe. Follow CLAUDE.md exactly.
+1. Read CLAUDE.md, docs/PLAN.md (the "Final audit (before DONE)" section), PROGRESS.md, REVIEW.md, BLOCKERS.md,
+   docs/CONTEST_CHECKLIST.md. Both QEMU nodes were just checked by scripts/nodes_up.sh.
+2. Work through the unchecked AUDIT items in order, as many as fit in this session. Each needs evidence in
+   evidence/AUDIT.<n>/ with times from `date`. When a claim does not reproduce, correct it or remove it in every
+   document where it appears (README, DEVPOST, DEMO_SCRIPT, CODELAB, captions, BENCHMARKS, EVIDENCE_MAP), and
+   log the correction in docs/DECISIONS.md. You may fix tests and code when a check shows a real defect;
+   never loosen a check without a measured cause.
+3. Tick an AUDIT item and add its PROGRESS.md line only when its evidence shows it passed. Commit each item.
+4. Only when every AUDIT item is ticked and AUDIT.7 passed in this session: create the file DONE (it counts only
+   if the independent review that follows says PASS). Do not git push. Do not ask questions; log decisions.
+5. Before you finish, rewrite MORNING_REPORT.md and commit.'
 
 REPAIR_PROMPT='You are continuing the Tether project. Follow CLAUDE.md exactly. This session is REVIEW AND REPAIR ONLY:
 do not start M4 or any other new task. Read PROGRESS.md, BLOCKERS.md, docs/PLAN.md, docs/DECISIONS.md (last entries).
@@ -174,6 +191,14 @@ save_wip() {
   say "leftovers ($1) saved to $br as $(git rev-parse --short "$commit"); main left clean"
 }
 
+# plan_open: prints "<open work tasks> <open audit items>" from docs/PLAN.md (unchecked, not [HUMAN]).
+plan_open() {
+  awk '/^## /{audit = ($0 ~ /^## Final audit/)}
+       /^- \[ \]/ && !/\[HUMAN\]/ {if (audit) a++; else w++}
+       END {print w + 0, a + 0}' docs/PLAN.md
+}
+
+last_verdict=""
 say "start: MAX_ITER=$MAX_ITER END_AT='$END_AT' MAX_TURNS=$MAX_TURNS ITER_TIMEOUT=$ITER_TIMEOUT MODEL=${MODEL:-default} REVIEW_MODEL=$REVIEW_MODEL PUSH=$PUSH repair=$([ -f logs/REPAIR_PENDING ] && echo yes || echo no)"
 
 fails=0
@@ -181,7 +206,12 @@ node_fails=0
 i=0
 while :; do
   if [ -f STOP ]; then say "STOP file found"; break; fi
-  if [ -f DONE ]; then say "DONE file found"; break; fi
+  if [ -f DONE ]; then
+    if [ "${last_verdict:-}" = "Verdict: PASS" ]; then say "DONE file found after a PASS review"; break; fi
+    say "DONE file found without a PASS review in the same iteration: deleting it and continuing"
+    git rm -q --cached DONE 2>/dev/null; rm -f DONE
+  fi
+  last_verdict=""   # DONE counts only with the review of the iteration that ends next
   if [ "$(date +%s)" -ge "$end_epoch" ]; then say "END_AT $END_AT reached"; break; fi
   if [ "$MAX_ITER" -gt 0 ] && [ "$i" -ge "$MAX_ITER" ]; then say "MAX_ITER $MAX_ITER reached"; break; fi
   i=$((i + 1))
@@ -205,7 +235,11 @@ while :; do
 
   # 2. Worker (repair-only while logs/REPAIR_PENDING exists)
   head_before=$(git rev-parse HEAD)
-  if [ -f logs/REPAIR_PENDING ]; then mode=repair; wprompt=$REPAIR_PROMPT; else mode=work; wprompt=$PROMPT; fi
+  read -r open_work open_audit < <(plan_open)
+  if [ -f logs/REPAIR_PENDING ]; then mode=repair; wprompt=$REPAIR_PROMPT
+  elif [ "$open_work" -gt 0 ] || [ "$open_audit" -eq 0 ]; then mode=work; wprompt=$PROMPT
+  else mode=audit; wprompt=$AUDIT_PROMPT; fi
+  say "plan: $open_work open work task(s), $open_audit open audit item(s)"
   say "iteration $i ($mode)"
   run_session "iter-$n-$mode" "$ITER_TIMEOUT" "$MAX_TURNS" "$MODEL" "$wprompt"
   rc=$SESSION_RC
@@ -240,6 +274,7 @@ while :; do
     verdict="stale (reviewer did not write REVIEW.md)"
   fi
   say "iteration $i review: ${verdict:-no REVIEW.md}"
+  last_verdict=$verdict
   git add REVIEW.md docs/PLAN.md 2>/dev/null
   git diff --cached --quiet || git commit -q -m "Review after iteration $i: ${verdict:-no verdict}
 

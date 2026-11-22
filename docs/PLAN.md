@@ -14,7 +14,36 @@ re-verification. Fix it, re-run the check, and leave the tick to the reviewer.
 
 - [x] [REVIEW] PROGRESS.md M3.5 line says remote p50 4.9 ms vs local 24 us, but raw data shows p50=4765 us remote and 23 us local; correct the line to the measured numbers (evidence/M3.5/output.txt:28,30)
 - [x] [REVIEW] M5.2 check 'requests beyond the window waited on A' fails on re-run: 28 waits (needs >= 32) in the full run, 0 waits when M5.2 is run alone; evidence/M5.2 shows 32, so the test is timing-dependent or the max_inflight window behaviour regressed after M7.2. Fix the cause or the test and re-run `make verify-qnx` (tests/qnx/M5.2.sh:53, logs/review/02/M5.2/output.txt:15, logs/review/02b/M5.2/output.txt)
-- [ ] [REVIEW] M8.1 codelab check fails on re-run: block at docs/CODELAB.md:294 got `catexit status 1` then `: /fwd/missing.txt: No such file or directory` (stderr of `cat` interleaved with stdout over the merged ssh stream) instead of the documented order; make the transcript capture deterministic (e.g. `cat /fwd/missing.txt 2>&1; echo ...` or sort stderr), re-run M8.1 and `make verify-qnx` (logs/review/04/M8.1/output.txt:33-56)
+- [ ] [REVIEW] M8.1 codelab check fails on re-run: block at docs/CODELAB.md:294 got `catexit status 1` then `: /fwd/missing.txt: No such file or directory` (stderr of `cat` interleaved with stdout over the merged ssh stream) instead of the documented order. Decided by the human 2026-11-22: use `2>&1` in the codelab command and its expected output, re-run M8.1 and `make verify-qnx` (logs/review/04/M8.1/output.txt:33-56)
+- [ ] [REVIEW] M3.2 window check (decided by the human 2026-11-22): use a slow demo device (for example `/dev/spike_slow` or the demo sensor in a slow mode, one held read per request) instead of a FIFO for "40 blocked opens -> 32 time out, 8 get EAGAIN". Keep a separate test `tests/qnx/fifo_ebusy.sh` (with `tests/tools/fifo_busy.c`) that documents the FIFO `EBUSY` as QNX pipe-manager behaviour reproduced without Tether, labelled as a platform observation, not a Tether check. Close both EBUSY entries in BLOCKERS.md (resolved, with the reason and the evidence path), log the decision in docs/DECISIONS.md, re-run M3.2, M5.2 and `make verify-qnx`.
+
+## Final audit (before DONE)
+
+Done only by **audit sessions** (`overnight.sh` audit mode: fresh sessions that did not write the code), after
+every other non-human task is ticked. Requested by the human on 2026-11-22. Each item needs evidence in
+`evidence/AUDIT.<n>/` (commands.txt, output.txt, target uname -a, date from `date`). Claims that do not
+reproduce are corrected or removed everywhere they appear. `DONE` counts only after a review PASS.
+
+- [ ] [QNX] AUDIT.1 Claims: list every factual or numeric claim in README.md, docs/DEVPOST.md, docs/DEMO_SCRIPT.md,
+      docs/CODELAB.md and release/captions.srt in `docs/CLAIMS_AUDIT.md` (claim, file:line, the test or benchmark
+      it depends on, evidence path, reproduced value, status). Boot both nodes cold first (both VMs stopped, then
+      `scripts/nodes_up.sh`; see `scripts/clean_checkout.sh` for the cold method), then re-run every such test
+      and benchmark. Correct or remove each claim that does not reproduce.
+- [ ] [QNX] AUDIT.2 Priority (M5.3): at least 5 runs with propagation and 5 without, under identical load,
+      alternated. Commit the raw data; report the median and the spread (min-max) of p50 and p99 per mode, labelled
+      "QEMU, not representative"; update every document that quotes the result.
+- [ ] [QNX] AUDIT.3 Security policy (M7.2): a test where the blocked action succeeds with the security policy off
+      and fails with it on, on the same node and build, both outputs in the evidence. If it cannot be shown,
+      reword the claim to what is shown.
+- [ ] [QNX] AUDIT.4 Remote select/ionotify (M7.3): confirm the tests exist, cover what the docs claim, and pass in
+      a full run; otherwise mark the feature "experimental" in all docs or remove it.
+- [ ] [HOST] AUDIT.5 Judge-style review in `docs/JUDGE_REVIEW.md`: score 1-10 with reasons against the four
+      judging criteria and the QNX-specific-technologies bonus in docs/CONTEST_CHECKLIST.md (and the codelab
+      bonus); list the three weakest points; fix what can be fixed before freeze and record the rest.
+- [ ] [HOST] AUDIT.6 Video: re-render `release/tether-demo.mp4` if any caption or shown claim changed; commit it
+      if under 5 MB (the pre-push gate enforces the limit); check duration and resolution with ffprobe.
+- [ ] [QNX] AUDIT.7 Final: cold boot of both nodes, then `make verify-host`, `make verify-qnx`, `make docs-check`
+      all pass in one sitting; summary in evidence/AUDIT.7/.
 
 ## M0 Feasibility spike (gate) — see `spike/SPIKE.md`
 
