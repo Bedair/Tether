@@ -22,6 +22,13 @@ for doc in README.md docs/*.md; do
         echo "$targets" | grep -qx "$t" || { echo "docs-check: $doc names unknown target: make $t"; fail=1; }
     done < <(grep -oE '`make [a-z][a-z-]*' "$doc" | sed 's/`make //' | sort -u)
 done
+# README quickstart: scripts/clean_checkout.sh runs the sh block after a line starting "Then, from this
+# repository:" and the one after a line starting "On node A:". A reflow that moves either anchor makes the
+# clean-checkout test skip the block (found in AUDIT.1), so check the anchors here.
+for anchor in 'Then, from this repository:' 'On node A:'; do
+    blk=$(awk -v a="$anchor" 'index($0, a) == 1 {f=1; next} f && /^```sh/ {b=1; next} b && /^```/ {exit} b' README.md)
+    [ -n "$blk" ] || { echo "docs-check: README.md has no sh block after a line starting '$anchor' (scripts/clean_checkout.sh runs it). fix: start that line with '$anchor'"; fail=1; }
+done
 # docs/CODELAB.md: excerpts equal the code in examples/codelab/, commands and outputs equal the last
 # passing QNX run (tests/qnx/M8.1.sh), and the codelab code still builds with qcc -Werror.
 if [ -f docs/CODELAB.md ]; then
