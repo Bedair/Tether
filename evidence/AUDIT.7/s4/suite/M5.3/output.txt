@@ -1,0 +1,56 @@
+
+$ tests/qnx/M5.3.sh
+node_setup: OK
+== after: export priority [10, 40]
+2026-11-23T01:40:49.560Z tetherd-exporter[qnxqemu-a][21807120] info: peer qnxqemu-a: link I/O thread at priority 40 (wanted 40)
+idle-p10: rtt n=200 prio=10 p50=5402 p90=6785 p99=8419 max=8698 errors=0
+idle-p30: rtt n=200 prio=30 p50=5284 p90=6414 p99=8195 max=8373 errors=0
+21876772   1  15r python3           
+21905445   1  15r python3           
+after-load-r1-p10: rtt n=200 prio=10 p50=19627 p90=40118 p99=43826 max=44546 errors=0
+after-load-r1-p30: rtt n=200 prio=30 p50=4498 p90=5985 p99=7795 max=9386 errors=0
+22048804   1  15r python3           
+22077477   1  15r python3           
+after-load-r2-p10: rtt n=200 prio=10 p50=19542 p90=22655 p99=42421 max=45128 errors=0
+after-load-r2-p30: rtt n=200 prio=30 p50=4651 p90=6114 p99=7084 max=7312 errors=0
+22220836   1  15r python3           
+22249509   1  15r python3           
+after-load-r3-p10: rtt n=200 prio=10 p50=19612 p90=40793 p99=43391 max=44700 errors=0
+after-load-r3-p30: rtt n=200 prio=30 p50=4545 p90=6025 p99=7117 max=7439 errors=0
+== before: export priority [10, 10] (no propagation)
+20:    priority: [10, 10]
+2026-11-23T01:41:29.831Z tetherd-exporter[qnxqemu-a][22503448] info: peer qnxqemu-a: link I/O thread at priority 10 (wanted 10)
+22573092   1  15r python3           
+22601765   1  15r python3           
+before-load-r1-p10: rtt n=200 prio=10 p50=20010 p90=41145 p99=45233 max=45398 errors=0
+before-load-r1-p30: rtt n=200 prio=30 p50=19805 p90=41262 p99=44041 max=44824 errors=0
+22745124   1  15r python3           
+22773797   1  15r python3           
+before-load-r2-p10: rtt n=200 prio=10 p50=19674 p90=41168 p99=43568 max=44764 errors=0
+before-load-r2-p30: rtt n=200 prio=30 p50=19699 p90=41109 p99=44064 max=45588 errors=0
+22917156   1  15r python3           
+22945829   1  15r python3           
+before-load-r3-p10: rtt n=200 prio=10 p50=19941 p90=41078 p99=44389 max=44423 errors=0
+before-load-r3-p30: rtt n=200 prio=30 p50=19596 p90=41025 p99=43055 max=46852 errors=0
+== results (p50 in microseconds)
+idle-p10: rtt n=200 prio=10 p50=5402 p90=6785 p99=8419 max=8698 errors=0
+idle-p30: rtt n=200 prio=30 p50=5284 p90=6414 p99=8195 max=8373 errors=0
+after-load-r1-p10: rtt n=200 prio=10 p50=19627 p90=40118 p99=43826 max=44546 errors=0
+after-load-r1-p30: rtt n=200 prio=30 p50=4498 p90=5985 p99=7795 max=9386 errors=0
+after-load-r2-p10: rtt n=200 prio=10 p50=19542 p90=22655 p99=42421 max=45128 errors=0
+after-load-r2-p30: rtt n=200 prio=30 p50=4651 p90=6114 p99=7084 max=7312 errors=0
+after-load-r3-p10: rtt n=200 prio=10 p50=19612 p90=40793 p99=43391 max=44700 errors=0
+after-load-r3-p30: rtt n=200 prio=30 p50=4545 p90=6025 p99=7117 max=7439 errors=0
+before-load-r1-p10: rtt n=200 prio=10 p50=20010 p90=41145 p99=45233 max=45398 errors=0
+before-load-r1-p30: rtt n=200 prio=30 p50=19805 p90=41262 p99=44041 max=44824 errors=0
+before-load-r2-p10: rtt n=200 prio=10 p50=19674 p90=41168 p99=43568 max=44764 errors=0
+before-load-r2-p30: rtt n=200 prio=30 p50=19699 p90=41109 p99=44064 max=45588 errors=0
+before-load-r3-p10: rtt n=200 prio=10 p50=19941 p90=41078 p99=44389 max=44423 errors=0
+before-load-r3-p30: rtt n=200 prio=30 p50=19596 p90=41025 p99=43055 max=46852 errors=0
+idle p30=5284 | median of 3 rounds: after: load p10=19612 p30=4545 | before: load p10=19941 p30=19699
+PASS: all 14 x 200 requests succeeded
+PASS: after: under load the priority-30 client is more than 2x faster than priority 10 (median p50 4545 vs 19612 us)
+PASS: after: the priority-30 client under load stays within 3 ms of its no-load p50 (median 4545 vs 5284 us)
+PASS: before: without propagation the priority-30 client is delayed like the others (median p50 19699 vs 4545 us after)
+== result: 0 failure(s)
+[exit 0]

@@ -1,0 +1,4 @@
+select ready=1
+status before read: requests: 349 timeouts: 0 unblocks: 0
+read after B took the data: n=-1 errno=260 after_ms=2001
+status after read: requests: 351 timeouts: 1 unblocks: 0

@@ -43,7 +43,7 @@ reproduce are corrected or removed everywhere they appear. `DONE` counts only af
       bonus); list the three weakest points; fix what can be fixed before freeze and record the rest.
 - [x] [HOST] AUDIT.6 Video: re-render `release/tether-demo.mp4` if any caption or shown claim changed; commit it
       if under 5 MB (the pre-push gate enforces the limit); check duration and resolution with ffprobe.
-- [ ] [QNX] AUDIT.7 Final: cold boot of both nodes, then `make verify-host`, `make verify-qnx`, `make docs-check`
+- [x] [QNX] AUDIT.7 Final: cold boot of both nodes, then `make verify-host`, `make verify-qnx`, `make docs-check`
       all pass in one sitting; summary in evidence/AUDIT.7/.
       (AUDIT.1 and AUDIT.5-7 passed on 2026-11-22 and were re-opened the same day: M9 changes the video, demo scripts,
       throughput and docs, so the claims audit, judge review (scores updated honestly), video check and final

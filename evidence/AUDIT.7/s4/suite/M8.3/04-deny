@@ -1,0 +1,19 @@
+node-a$ demo-client /net/qnxqemu-b/dev/demo_sensor calibrate 5
+calibrate: Permission denied (errno 13)
+(exit status 1)
+
+node-a$ cat /net/qnxqemu-b/etc/passwd
+cat: /net/qnxqemu-b/etc/passwd: Permission denied
+(exit status 1)
+
+node-a$ ./rogue-peer
+new key and certificate, name qnxqemu-a, sha256:32242630ee737b77...
+result: HELLO as 'evil-peer' -> connection closed by the server
+
+node-b$ ./denials 3
+01:46:10  qnxqemu-a  devctl  /dev/demo_sensor  DENIED
+          devctl 0x80040564 not in devctl_allow
+01:46:10  qnxqemu-a  open  /etc/passwd  DENIED
+          not exported to this peer
+01:46:10  192.168.122.146:59456  connect  DENIED
+          peer certificate refused: its fingerprint is not pinned in the policy

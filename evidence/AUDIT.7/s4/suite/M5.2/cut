@@ -1,0 +1,8 @@
+new open after the cut: ok in 3.8 ms
+t_ms=15 path=/net/qnxqemu-b/data/share/hello.txt result=ok
+t_ms=17 path=/net/qnxqemu-b/dev/demo_sensor result=ok
+t_ms=2065 path=/net/qnxqemu-b/data/share/hello.txt result=ENOTCONN
+t_ms=2065 path=/net/qnxqemu-b/dev/demo_sensor result=ENOTCONN
+t_ms=5703 path=/net/qnxqemu-b/dev/demo_sensor result=ok
+final path=/net/qnxqemu-b/data/share/hello.txt sequence=ok,ENOTCONN errors=69
+final path=/net/qnxqemu-b/dev/demo_sensor sequence=ok,ENOTCONN,ok errors=7

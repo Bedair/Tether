@@ -535,3 +535,13 @@ Format: date, decision, reason, alternatives considered.
   threshold changed. Every other claim of README, DEVPOST, DEMO_SCRIPT, CODELAB and the captions reproduced
   (docs/CLAIMS_AUDIT.md, "S4:"), so the video is unchanged. The CLAIMS_AUDIT line numbers were stale after
   M9.3 added the use case; they were renumbered.
+- 2026-11-23 (AUDIT.1 session 4): the previous session asked the audit whether the video caption "a
+  low-priority one 12.9 ms" (AUDIT.2 median of priority 10 with propagation, recorded with unaligned CPU
+  hogs) needs a re-run of `tests/qnx/AUDIT.2.sh` with aligned hogs and a re-render. Decision: keep it, no
+  re-render. Reasons: the caption names its source (`evidence/AUDIT.2/output.txt`, cited in
+  release/BUILD_VIDEO.md) and quotes it exactly; this session's aligned M5.3 value (19231 us) lies inside
+  AUDIT.2's spread for that case (9788-20090 us); the claim the caption makes, that the high-priority read
+  is much faster than the low-priority one under the same load, holds and is stronger with aligned load
+  (4424 against 19231 us); and the AUDIT.2 figures quoted in README and DEVPOST (priority 30: 4244 against
+  20009 us) reproduced (4424 and 19301 us). Re-running AUDIT.2 would replace a reproduced dataset to move
+  one caption number that is already inside its stated spread.

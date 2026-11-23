@@ -1,0 +1,8 @@
+PASS: proto.c/proto.h: standard headers, byte-wise access only
+PASS: no module outside proto.c writes wire integers by hand (12 files)
+PASS: mutation 'QNX header' is caught
+PASS: mutation 'htonl' is caught
+PASS: mutation 'pointer cast' is caught
+PASS: mutation 'struct memcpy' is caught
+PASS: hand-made encoding in a module is caught
+test_wire_portable: 7 passed, 0 failed

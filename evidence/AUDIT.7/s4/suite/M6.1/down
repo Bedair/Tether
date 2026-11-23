@@ -1,0 +1,4 @@
+PEER             STATE          FOR_MS     RTT_US  LOSSES IN_FLIGHT  WAITING  LAST_ERROR
+qnxqemu-b        down              512          0       1         0        0  connect to 192.168.122.147:7755: Connection refused
+no reply from qnxqemu-b: Host is down after 1.20 ms (listing /net/qnxqemu-b). fix: check 'tether status qnxqemu-b'
+exit=1

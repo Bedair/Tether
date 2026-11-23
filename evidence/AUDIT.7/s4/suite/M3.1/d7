@@ -1,0 +1,1 @@
+open-read /net/qnxqemu-b/data/share/hello.txt: ok (18 bytes) in 4.6 ms

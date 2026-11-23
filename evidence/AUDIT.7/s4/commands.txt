@@ -1,0 +1,5 @@
+# cold: scripts/tether_up.sh stop; scripts/qemu_b.sh stop; tmux kill-session -t qnxqemu-b; tmux kill-session -t qnxqemu
+scripts/nodes_up.sh
+make verify-host
+make verify-qnx EVIDENCE_ROOT=evidence/AUDIT.7/s4/suite
+make docs-check

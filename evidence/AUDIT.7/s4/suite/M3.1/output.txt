@@ -1,0 +1,95 @@
+
+$ tests/qnx/M3.1.sh
+policy OK: /data/tether/etc/policy.yaml
+policy OK: /data/tether/etc/policy.yaml
+node_setup: OK
+== 1. start: A's proxy runs non-root with only PROCMGR_AID_PATHSPACE added
+2026-11-23T01:33:47.253Z tetherd-exporter[3166237] info: exporter listening on 0.0.0.0:7755, 7 export(s), 1 peer(s)
+2026-11-23T01:33:47.779Z tetherd[4198429] info: /net/qnxqemu-b: link up to qnxqemu-b (192.168.122.147:7755, TLS 1.3, generation 1) in 13 ms
+tetherd on A runs as uid 900
+PASS: tetherd on A runs as uid 900 (tether), not root
+     pid name                      uid
+ 4198429 tetherd                   900
+d?????????  ? ?    ?    ?                ? /net/qnxqemu-b
+2026-11-23T01:33:48.581Z tetherd[4358175] error: cannot attach /net/qnxqemu-b: Operation not permitted. fix: start tetherd with the path-space ability: sudo on -u tether -A nonroot,allow,pathspace tetherd ... (or as root)
+exit=1
+PASS: without the ability tetherd exits 1 and names the fix
+== 2. directory attach, synthetic folders, unchanged tools
+data
+dev
+demo_sensor
+null
+spike_demo
+spike_slow
+zero
+PASS: ls /net/qnxqemu-b shows only folders that lead to exports
+PASS: ls of /dev lists exported devices only (no ser1)
+PASS: cat of a file that exists only on B
+sha256 B=cb42ccb74f868156e1fc92d14a025ea044eaafe8c34f2e31cc746d98a453383a via A=cb42ccb74f868156e1fc92d14a025ea044eaafe8c34f2e31cc746d98a453383a
+PASS: dd of a 4 MiB file through /net matches B's sha256 (64 KiB reads)
+PASS: head -c 16 of /dev/zero
+PASS: lseek (dd skip=6)
+-rw-r--r--  1 root root 4194304 2026-11-23 01:33 /data/share/big.bin
+-rw-r--r--  1 root root      18 2026-11-23 01:33 /data/share/hello.txt
+crw-rw-rw-  1 root root  1,   0 2026-11-23 01:33 /dev/null
+crw-rw-rw-  1 root root  1,   6 2026-11-23 01:33 /dev/zero
+PASS: ls -l (combined open+stat) is identical to B's
+PASS: stat(path) via the combo callout (test -f/-d/-e)
+tether_a
+written-from-A
+PASS: write creates the file on B, owned by the mapped user tether_a
+echo: sent='across' got='ACROSS' ret_val=6
+PASS: devctl round trip (DIOTF) across nodes
+fstat: mode=20666 size=0 mtime=1795397629 uid=0
+PASS: fstat on an open remote device
+== 3. deadlines and unblocks (QEMU, not representative)
+open-read /net/qnxqemu-b/dev/spike_slow: ETIMEDOUT (Connection timed out) in 2013.8 ms
+PASS: held read (device takes 5 s) -> ETIMEDOUT at Tether's 2 s deadline (2013 ms)
+timeout-read 500 ms: n=-1 errno=4 (Interrupted function call) elapsed_ms=501.5
+PASS: client TimerTimeout(500 ms) on a held read -> EINTR (501 ms)
+signal-read 500 ms: n=-1 errno=4 (Interrupted function call) elapsed_ms=501.3
+PASS: client SIGALRM after 500 ms on a held read -> EINTR (501 ms)
+timeout-open: fd=-1 errno=260 (Connection timed out) elapsed_ms=2002.1
+PASS: client TimerTimeout on a held open (FIFO) cannot fire after path resolution: Tether answers ETIMEDOUT at 2 s (2002 ms)
+signal-open 500 ms: fd=-1 errno=4 (Interrupted function call) elapsed_ms=502.2
+PASS: client SIGALRM on a held open -> EINTR (502 ms)
+open-read /net/qnxqemu-b/data/share/fifo: ETIMEDOUT (Connection timed out) in 2000.6 ms
+PASS: held open (FIFO) -> ETIMEDOUT at the deadline (2000 ms)
+open-read /net/qnxqemu-b/data/share/hello.txt: ok (18 bytes) in 4.6 ms
+PASS: the proxy serves new requests after the timeouts
+== 4. 20 concurrent clients
+ok=20
+PASS: 20 concurrent cat clients all get the data
+== 5. no leaks; status and audit
+peer: qnxqemu-b
+address: 192.168.122.147:7755
+state: up
+state_for_ms: 25349
+remote_node: qnxqemu-b
+generation: 1
+rtt_us: last=1479 min=896 avg=1913 max=4577
+heartbeat: interval_ms=200 misses=3 pings=127 pongs=127 last_rx_ms_ago=25
+connects: 1
+connect_failures: 0
+link_losses: 0
+reconnect: backoff_ms=0 next_try_in_ms=0
+last_outage_ms: 0
+requests: 224
+timeouts: 3
+unblocks: 3
+remote_errors: 16
+stale_handles: 0
+reopens: 0
+in_flight: 0
+open_handles: 0
+window: max_inflight=64 sent=0 waiting=0 waited_total=0
+last_error: -
+PASS: no request left in flight on A
+PASS: no open handle (OCB) left on A
+PASS: link stayed up the whole time
+2026-11-23T01:34:09.325Z peer=qnxqemu-a op=pread path=/data/share/hello.txt result=ok dur_us=182
+2026-11-23T01:34:09.329Z peer=qnxqemu-a op=pread path=/data/share/hello.txt result=ok dur_us=225
+2026-11-23T01:34:09.330Z peer=qnxqemu-a op=close path=/data/share/hello.txt result=ok dur_us=0
+PASS: B's audit log records the opens
+== result: 0 failure(s)
+[exit 0]

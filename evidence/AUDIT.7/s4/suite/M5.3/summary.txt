@@ -1,0 +1,14 @@
+idle-p10: rtt n=200 prio=10 p50=5402 p90=6785 p99=8419 max=8698 errors=0
+idle-p30: rtt n=200 prio=30 p50=5284 p90=6414 p99=8195 max=8373 errors=0
+after-load-r1-p10: rtt n=200 prio=10 p50=19627 p90=40118 p99=43826 max=44546 errors=0
+after-load-r1-p30: rtt n=200 prio=30 p50=4498 p90=5985 p99=7795 max=9386 errors=0
+after-load-r2-p10: rtt n=200 prio=10 p50=19542 p90=22655 p99=42421 max=45128 errors=0
+after-load-r2-p30: rtt n=200 prio=30 p50=4651 p90=6114 p99=7084 max=7312 errors=0
+after-load-r3-p10: rtt n=200 prio=10 p50=19612 p90=40793 p99=43391 max=44700 errors=0
+after-load-r3-p30: rtt n=200 prio=30 p50=4545 p90=6025 p99=7117 max=7439 errors=0
+before-load-r1-p10: rtt n=200 prio=10 p50=20010 p90=41145 p99=45233 max=45398 errors=0
+before-load-r1-p30: rtt n=200 prio=30 p50=19805 p90=41262 p99=44041 max=44824 errors=0
+before-load-r2-p10: rtt n=200 prio=10 p50=19674 p90=41168 p99=43568 max=44764 errors=0
+before-load-r2-p30: rtt n=200 prio=30 p50=19699 p90=41109 p99=44064 max=45588 errors=0
+before-load-r3-p10: rtt n=200 prio=10 p50=19941 p90=41078 p99=44389 max=44423 errors=0
+before-load-r3-p30: rtt n=200 prio=30 p50=19596 p90=41025 p99=43055 max=46852 errors=0

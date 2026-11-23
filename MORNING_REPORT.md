@@ -1,44 +1,49 @@
-# Morning report (work session, 2026-11-22 late evening)
+# Morning report (audit session 4, 2026-11-23, 01:28-02:50)
 
-The review of iteration 1 failed only on M5.3 (unstable priority test). This session fixed it. Every
-non-human, non-audit task in docs/PLAN.md is now ticked or skipped with a reason. Nothing was pushed.
+A fresh audit session ran the re-opened final audit after M9. All four open items passed. `DONE` is
+created; it counts only if the independent review that follows says PASS. Nothing was pushed.
 
 ## Done and verified this session
-- **[REVIEW] M5.3 priority test** (qnx-verified, `evidence/M5.3/`, 4/4; `reruns.txt`, `regress-summary.txt`).
-  - Cause: the two CPU hogs on B started with a random relative phase. When their 5 ms idle windows
-    overlapped, the rounds without propagation gave about 19-20 ms; when they did not, about 7 ms. That is
-    why a single run sometimes failed the 2x check.
-  - Repeating the rounds alone did not fix it. With 3 rounds and the median, 2 of 3 runs still failed.
-  - Fix: `tests/qnx/target/hog.py ... aligned` starts every busy cycle on B's monotonic clock, so both CPUs
-    are idle in the same window. M5.3 now measures each loaded mode in 3 rounds and checks the median.
-    The thresholds are unchanged.
-  - Result: 5 of 5 runs pass. Every round without propagation was 19.2-19.5 ms, with propagation
-    4.4-4.9 ms, idle 5.2-5.5 ms (QEMU, not representative).
-  - Full `make verify-qnx` 22/22 tests (logs/m53full), `make verify-host` OK, `make docs-check` OK.
-  - The decision and the rejected alternative (a lower margin) are in docs/DECISIONS.md. EVIDENCE_MAP
-    row 25 and BENCHMARKS are updated.
-  - M5.3 is ticked in M5. The `[REVIEW]` line is left for the reviewer to tick, as PLAN.md says.
+- **AUDIT.1 claims after M9** (qnx-verified, `evidence/AUDIT.1/session4/`).
+  - Both VMs were powered off. The README quickstart in `scripts/clean_checkout.sh` booted them. Clean
+    checkout had 0 failures and the quickstart took 67 s.
+  - Full suite 22/22. `make bench`: cuts detected in 562.2-591.0 ms, recovery in 297.4-325.0 ms.
+  - Read-ahead before/after, 5+5 runs: 4 KiB reads 2.4 -> 41.7 MiB/s, 64 KiB reads 20.7 -> 42.3 MiB/s.
+  - libFuzzer ran 30 min per decoder: 0 crashes.
+  - Corrected: the 64 KiB read-ahead figure was outside the first set's spread (higher), so README and
+    DEVPOST now quote both sets (41.7-41.9 and 41.1-42.3 MiB/s). The README cut count now says eight
+    recorded runs. BENCHMARKS has this run.
+  - docs/CLAIMS_AUDIT.md has new rows for the M9.2 and M9.3 claims, "S4:" values and renewed line numbers.
+  - Decided: the video caption "low priority 12.9 ms" stays, and the video is not re-rendered. The value
+    is inside the AUDIT.2 spread and the comparison holds. Reasons are in docs/DECISIONS.md, 2026-11-23.
+- **AUDIT.5 judge review** (host, `docs/JUDGE_REVIEW.md`, `evidence/AUDIT.5/`).
+  - Scores: Tech 8, Design 8, Impact 6, Innovation 7, QNX bonus 8, codelab 8.
+  - Weakest points:
+    - no real hardware or aarch64 node
+    - device operations cost one round trip each (about 1.3-1.4 ms on QEMU)
+    - figures quoted from a single set drift as more runs are recorded
+- **AUDIT.6 video** (host, `evidence/AUDIT.6/result.md`).
+  - No caption or shown claim changed, so the video was not re-rendered.
+  - Committed MP4: 2:46, 1920x1080, 2.7 MB.
+- **AUDIT.7 final** (qnx-verified, `evidence/AUDIT.7/s4/summary.md`). After a second cold boot, in one
+  sitting (02:30-02:47): `make verify-host` OK, `make verify-qnx` 22 tests and 354 checks with 0 failed,
+  `make docs-check` OK.
 
 ## Host-verified only
-- None new this session.
+- AUDIT.5 and AUDIT.6 (documents and the video file).
 
 ## Blocked / needs the human
-- **M9.1 aarch64 QEMU node** (BLOCKERS.md, `evidence/M9.1/`): the needed package
-  `com.qnx.qnx800.target.driver.virtio.startup` requires a myQNX login to install.
-- [HUMAN] Watch the video, review the claims, upload to YouTube, make the repo public on 13 Dec, submit
-  on Devpost on 14 Dec. Pick the category and check the employment contract.
+- **M9.1 aarch64 QEMU node** (BLOCKERS.md): needs a myQNX login to install the virtio startup package.
+- [HUMAN] Watch the video and review the claims. Upload the video to YouTube. Make the repo public on
+  13 Dec and submit on Devpost on 14 Dec. Choose the category and check the employment contract.
 
 ## Next three tasks
-1. Independent review of this fix (re-run M5.3 and `make verify-qnx`).
-2. Audit sessions: AUDIT.1 (claims), AUDIT.5 (judge review), AUDIT.6 (video), AUDIT.7 (cold boot, all suites).
-3. For the audit: `evidence/AUDIT.2/` was recorded with unaligned hogs.
-   - Its priority-30 medians match the aligned runs.
-   - Its priority-10-with-propagation median (12944 us, spread 9788-20090) depends on the hogs' phase.
-     With aligned hogs it is about 19.3 ms.
-   - The video caption's "low priority 12.9 ms" quotes that figure. AUDIT.1 or AUDIT.2 should decide
-     whether to re-run `tests/qnx/AUDIT.2.sh` with `aligned` and update the caption, README and DEVPOST.
-     I left this alone because it is in the Final audit section.
+1. Independent review of this session: re-run `make verify-qnx`, and check the read-ahead correction
+   against `evidence/AUDIT.1/session4/readahead/stats.txt`.
+2. After a PASS, `overnight.sh` pushes. Then the human steps above.
+3. Optional, if the human gets a myQNX login: re-open M9.1. The command is in `evidence/M9.1/commands.txt`.
 
 ## Deadline risks
-- Low. The only change this session is test code (hog.py, M5.3.sh). No product code changed.
-- The AUDIT.2 low-priority figure in the video caption may need a re-run and a re-render (item 3 above).
+- Low. This session changed documentation only, not code or tests.
+- Small note: the AUDIT.5 commit also contains the AUDIT.6 tick in PLAN.md. AUDIT.6's evidence follows in
+  the next commit.

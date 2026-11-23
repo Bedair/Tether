@@ -1,0 +1,214 @@
+
+$ scripts/nodes_up.sh
+[2026-11-23 02:30:49] nodes_up: a: no tmux session qnxqemu, starting it
+[2026-11-23 02:31:13] nodes_up: a: up at 192.168.122.146
+[2026-11-23 02:31:13] nodes_up: b: no tmux session qnxqemu-b, starting it
+[2026-11-23 02:31:33] nodes_up: b: up at 192.168.122.147
+[2026-11-23 02:31:34] nodes_up: clock-rate: 192.168.122.146 boot calibration 2900.8 MHz, host TSC 2894.6 MHz: about 0.998 of real time
+[2026-11-23 02:31:34] nodes_up: clock-rate: 192.168.122.147 boot calibration 2835.7 MHz, host TSC 2894.6 MHz: about 1.021 of real time
+[2026-11-23 02:31:34] nodes_up: clock-rate: FAIL the nodes' boot calibrations differ by 2.30 % (limit 1 %): cross-node timings are wrong; reboot 192.168.122.147 (further from the host TSC)
+[2026-11-23 02:31:34] nodes_up: b: rebooting for a correct clock calibration (try 1 of 4)
+[2026-11-23 02:31:37] nodes_up: b: no tmux session qnxqemu-b, starting it
+[2026-11-23 02:31:57] nodes_up: b: up at 192.168.122.147
+[2026-11-23 02:31:58] nodes_up: clock-rate: 192.168.122.146 boot calibration 2900.8 MHz, host TSC 2894.6 MHz: about 0.998 of real time
+[2026-11-23 02:31:58] nodes_up: clock-rate: 192.168.122.147 boot calibration 2920.1 MHz, host TSC 2894.6 MHz: about 0.991 of real time
+[2026-11-23 02:31:58] nodes_up: clock-rate: OK the nodes' boot calibrations agree within 0.66 % (limit 1 %)
+[2026-11-23 02:31:58] nodes_up: a: qnxqemu 01:31:58 (host 01:31:58)
+[2026-11-23 02:31:58] nodes_up: b: qnxqemu-b 01:31:58 (host 01:31:58)
+[exit 0]
+
+$ make verify-host
+verify-host: == lint: shellcheck
+verify-host: shellcheck OK (75 files)
+verify-host: == lint: no TODO/FIXME markers
+verify-host: no markers
+verify-host: == PROGRESS.md times match git (never typed)
+progress-times: OK
+verify-host: == unit tests
+unit: build/host/test_net_link
+link: 9 pings, rtt last 412 us, min 199, max 3090
+link: silent peer detected after 151 ms (limit 150 ms + 1 tick)
+link: unknown client refused: peer certificate refused: its fingerprint is not pinned in the policy. fix: compare cert_fingerprint with 'tether fingerprint' on the peer
+link: wrong server pin refused: peer certificate refused: its fingerprint is not pinned in the policy. fix: compare cert_fingerprint with 'tether fingerprint' on the peer
+test_net_link: 229 checks, 0 failed
+unit: build/host/test_policy
+test_policy: 31 invalid fixtures checked
+test_policy: 151 checks, 0 failed
+unit: build/host/test_proto
+test_proto: 366 checks, 0 failed
+unit: build/host/test_wire_layout
+wire layout: sizeof(void *)=8 sizeof(long)=8 alignof(uint64_t)=8 sizeof(struct tp_stat)=104
+test_wire_layout: 485 checks, 0 failed
+unit: 4 test program(s) passed
+verify-host: == host script tests
+PASS: default prints the last 20 records, newest last
+PASS: --tail 3 prints exactly the last three
+PASS: --denied prints only the 30 denials
+PASS: --peer filters by the authenticated peer name
+PASS: --tail 0 is a usage error (exit 2)
+PASS: an unknown option is a usage error (exit 2)
+PASS: a 1117788-byte file: last 500 whole records only
+PASS: --follow prints appended records and continues after truncation
+PASS: no audit.file: exit 1 with a fix
+PASS: unreadable file: exit 1 with a fix
+audit-cli: 0 failure(s)
+verify-host: tests/host/test_audit_cli.sh OK
+verify-host: tests/host/test_check_disk.sh OK
+check-policy: 4 valid, 31 invalid fixtures, 0 failure(s)
+verify-host: tests/host/test_check_policy.sh OK
+PASS: a matching doc and transcript pass (codelab: OK (1 excerpts match their files; 1 run blocks match the passing run of test))
+PASS: an edited excerpt is caught
+PASS: an excerpt that is only part of a line is caught
+PASS: an excerpt of a missing file is caught
+PASS: a command changed since the run is caught
+PASS: an expected output changed since the run is caught
+PASS: a run that did not pass is caught
+PASS: a run block added since the run is caught
+PASS: an output block without a run block is caught
+PASS: an unclosed block is caught
+PASS: a missing transcript is caught
+== codelab checker: 11 passed, 0 failed
+verify-host: tests/host/test_codelab.sh OK
+PASS: docs/DEMO_SCRIPT.md passes (demo-script-check: OK (every listed command is in the recorded run))
+PASS: a correct script passes
+PASS: a command that was never run is caught
+PASS: a scene without a demo/ script is caught
+PASS: a terminal scene without a commands section is caught
+PASS: a timeline over 3:00 is caught
+PASS: a timeline of 2:55 is caught
+PASS: a gap in the timeline is caught
+PASS: a scene without commands is caught
+demo-script-check: 9 passed, 0 failed
+verify-host: tests/host/test_demo_script.sh OK
+PASS: docs/DEVPOST.md passes (devpost-check: OK (596 words))
+PASS: a correct document passes
+PASS: a URL missing from docs/SOURCES.md is caught
+PASS: a number the evidence file does not contain is caught
+PASS: a measured number without an evidence file is caught
+PASS: an evidence file that does not exist is caught
+PASS: a document over 600 words is caught
+devpost-check: 7 passed, 0 failed
+verify-host: tests/host/test_devpost.sh OK
+PASS: docs/EVIDENCE_MAP.md passes (evidence-map: OK (32 rows))
+PASS: a correct row passes
+PASS: a function the file does not define is caught
+PASS: a missing code file is caught
+PASS: a missing test is caught
+PASS: a test paired with another test's evidence is caught
+PASS: an invented excerpt is caught
+PASS: a host-only evidence folder is caught
+PASS: a row without a function is caught
+PASS: a row with a missing cell is caught
+PASS: an excerpt outside the named section is caught
+PASS: a section that does not exist is caught
+PASS: a range mark (§2-3) matches the section headed '== 2-3.'
+PASS: §3 matches the section headed '== 2-3.'
+PASS: an empty map is caught
+test_evidence_map: 15 passed, 0 failed
+verify-host: tests/host/test_evidence_map.sh OK
+PASS: voice clips (voice: 0 clip(s) generated, 29 unchanged, 137.3 s of speech -> build/video/voice)
+PASS: renders (render: 1660 frames at 10 fps = 166.0 s, 29 captions, voice on -> ../../../../tmp/tmp.kp3HAIF5ph/v.mp4; captions -> ../../../../tmp/tmp.kp3HAIF5ph/c.srt)
+PASS: duration 00:02:46.00 (the timeline)
+PASS: under 2:55
+PASS: H.264 1920x1080
+PASS: AAC voice track
+PASS: one caption per spoken sentence (29)
+PASS: the last caption ends with the timeline
+PASS: the voice is audible (mean volume -19.1 dB)
+PASS: the end card fills the whole frame (edge colour difference 3)
+PASS: a recording longer than its slot is refused
+PASS: speech longer than its slot is refused
+PASS: an unknown scene is refused
+render-video: 13 passed, 0 failed
+verify-host: tests/host/test_render_video.sh OK
+PASS: README quotes the use-case policies (usecase-check: OK (2 policies quoted verbatim))
+PASS: a changed value in a quoted policy is caught
+PASS: a missing file and an unquoted policy are caught
+PASS: tether check-policy config/usecase/compute-board.yaml
+PASS: tether check-policy config/usecase/sensor-board.yaml
+usecase-check: 5 passed, 0 failed
+verify-host: tests/host/test_usecase.sh OK
+verify-host: tests/host/test_verify_qnx_evidence_root.sh OK
+PASS: proto.c/proto.h: standard headers, byte-wise access only
+PASS: no module outside proto.c writes wire integers by hand (12 files)
+PASS: mutation 'QNX header' is caught
+PASS: mutation 'htonl' is caught
+PASS: mutation 'pointer cast' is caught
+PASS: mutation 'struct memcpy' is caught
+PASS: hand-made encoding in a module is caught
+test_wire_portable: 7 passed, 0 failed
+verify-host: tests/host/test_wire_portable.sh OK
+verify-host: 11 host script test(s) run
+verify-host: == fuzz smoke
+replay: 661 input(s), no crash
+verify-host: fuzz_policy corpus replay OK
+replay: 264 input(s), no crash
+verify-host: fuzz_proto corpus replay OK
+verify-host: fuzz_policy 20s libFuzzer OK (Done 372161 runs)
+verify-host: fuzz_proto 20s libFuzzer OK (Done 11251887 runs)
+verify-host: OK
+[exit 0]
+
+$ make verify-qnx EVIDENCE_ROOT=evidence/AUDIT.7/s4/suite
+clock-rate: 192.168.122.146 boot calibration 2900.8 MHz, host TSC 2894.6 MHz: about 0.998 of real time
+clock-rate: 192.168.122.147 boot calibration 2920.1 MHz, host TSC 2894.6 MHz: about 0.991 of real time
+clock-rate: OK the nodes' boot calibrations agree within 0.66 % (limit 1 %)
+verify-qnx: building
+build: x86_64 -> build/x86_64/bin: tether tetherd demo-sensor demo-client evil-peer fifo-busy notify-probe tether-bench test-wire-layout tether-secpol.bin
+deploy: 192.168.122.146 done
+deploy: 192.168.122.147 done
+verify-qnx: running M1.3 (evidence: evidence/AUDIT.7/s4/suite/M1.3)
+verify-qnx: M1.3: 26 passed, 0 failed, exit 0
+verify-qnx: running M2.3 (evidence: evidence/AUDIT.7/s4/suite/M2.3)
+verify-qnx: M2.3: 33 passed, 0 failed, exit 0
+verify-qnx: running M3.1 (evidence: evidence/AUDIT.7/s4/suite/M3.1)
+verify-qnx: M3.1: 25 passed, 0 failed, exit 0
+verify-qnx: running M3.2 (evidence: evidence/AUDIT.7/s4/suite/M3.2)
+verify-qnx: M3.2: 23 passed, 0 failed, exit 0
+verify-qnx: running M3.3 (evidence: evidence/AUDIT.7/s4/suite/M3.3)
+verify-qnx: M3.3: 7 passed, 0 failed, exit 0
+verify-qnx: running M3.4 (evidence: evidence/AUDIT.7/s4/suite/M3.4)
+verify-qnx: M3.4: 15 passed, 0 failed, exit 0
+verify-qnx: running M3.5 (evidence: evidence/AUDIT.7/s4/suite/M3.5)
+verify-qnx: M3.5: 7 passed, 0 failed, exit 0
+verify-qnx: running M4.1 (evidence: evidence/AUDIT.7/s4/suite/M4.1)
+verify-qnx: M4.1: 16 passed, 0 failed, exit 0
+verify-qnx: running M4.2 (evidence: evidence/AUDIT.7/s4/suite/M4.2)
+verify-qnx: M4.2: 27 passed, 0 failed, exit 0
+verify-qnx: running M4.3 (evidence: evidence/AUDIT.7/s4/suite/M4.3)
+verify-qnx: M4.3: 16 passed, 0 failed, exit 0
+verify-qnx: running M4.4 (evidence: evidence/AUDIT.7/s4/suite/M4.4)
+verify-qnx: M4.4: 6 passed, 0 failed, exit 0
+verify-qnx: running M5.1 (evidence: evidence/AUDIT.7/s4/suite/M5.1)
+verify-qnx: M5.1: 11 passed, 0 failed, exit 0
+verify-qnx: running M5.2 (evidence: evidence/AUDIT.7/s4/suite/M5.2)
+verify-qnx: M5.2: 24 passed, 0 failed, exit 0
+verify-qnx: running M5.3 (evidence: evidence/AUDIT.7/s4/suite/M5.3)
+verify-qnx: M5.3: 4 passed, 0 failed, exit 0
+verify-qnx: running M5.4 (evidence: evidence/AUDIT.7/s4/suite/M5.4)
+verify-qnx: M5.4: 5 passed, 0 failed, exit 0
+verify-qnx: running M6.1 (evidence: evidence/AUDIT.7/s4/suite/M6.1)
+verify-qnx: M6.1: 13 passed, 0 failed, exit 0
+verify-qnx: running M7.1 (evidence: evidence/AUDIT.7/s4/suite/M7.1)
+verify-qnx: M7.1: 14 passed, 0 failed, exit 0
+verify-qnx: running M7.2 (evidence: evidence/AUDIT.7/s4/suite/M7.2)
+verify-qnx: M7.2: 21 passed, 0 failed, exit 0
+verify-qnx: running M7.3 (evidence: evidence/AUDIT.7/s4/suite/M7.3)
+verify-qnx: M7.3: 22 passed, 0 failed, exit 0
+verify-qnx: running M8.1 (evidence: evidence/AUDIT.7/s4/suite/M8.1)
+verify-qnx: M8.1: 4 passed, 0 failed, exit 0
+verify-qnx: running M8.3 (evidence: evidence/AUDIT.7/s4/suite/M8.3)
+verify-qnx: M8.3: 13 passed, 0 failed, exit 0
+verify-qnx: running M9.2 (evidence: evidence/AUDIT.7/s4/suite/M9.2)
+verify-qnx: M9.2: 22 passed, 0 failed, exit 0
+verify-qnx: OK (22 test(s)); summary in evidence/AUDIT.7/s4/suite/verify-qnx-summary.txt
+[exit 0]
+
+$ make docs-check
+codelab: OK (10 excerpts match their files; 10 run blocks match the passing run of 2026-11-22T10:47:07+01:00)
+evidence-map: OK (32 rows)
+devpost-check: OK (596 words)
+demo-script-check: OK (every listed command is in the recorded run)
+usecase-check: OK (2 policies quoted verbatim)
+docs-check: OK
+[exit 0]

@@ -1,0 +1,38 @@
+
+$ tests/qnx/M1.3.sh
+== nodes: A=192.168.122.146 B=192.168.122.147
+QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+PASS: ta runs QNX 8.0.0
+QNX qnxqemu-b 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+PASS: tb runs QNX 8.0.0
+== deployed binaries equal the host build (sha256)
+PASS: ability_probe is an x86-64 ELF built by qcc
+PASS: ta: spike/ability_probe sha256 matches (22ef7ef0e6ec)
+PASS: tb: spike/ability_probe sha256 matches (22ef7ef0e6ec)
+PASS: demo_client is an x86-64 ELF built by qcc
+PASS: ta: spike/demo_client sha256 matches (3d70b57823da)
+PASS: tb: spike/demo_client sha256 matches (3d70b57823da)
+PASS: demo_dev is an x86-64 ELF built by qcc
+PASS: ta: spike/demo_dev sha256 matches (426313d96836)
+PASS: tb: spike/demo_dev sha256 matches (426313d96836)
+PASS: exporter is an x86-64 ELF built by qcc
+PASS: ta: spike/exporter sha256 matches (4ff1e25a4591)
+PASS: tb: spike/exporter sha256 matches (4ff1e25a4591)
+PASS: proxy is an x86-64 ELF built by qcc
+PASS: ta: spike/proxy sha256 matches (5ec5c3166e29)
+PASS: tb: spike/proxy sha256 matches (5ec5c3166e29)
+PASS: readdir_probe is an x86-64 ELF built by qcc
+PASS: ta: spike/readdir_probe sha256 matches (7778f62ed6e2)
+PASS: tb: spike/readdir_probe sha256 matches (7778f62ed6e2)
+PASS: tls_probe is an x86-64 ELF built by qcc
+PASS: ta: spike/tls_probe sha256 matches (1f5fe00116af)
+PASS: tb: spike/tls_probe sha256 matches (1f5fe00116af)
+== the build runs on QNX: remote read across nodes with the M0 spike
+[exporter] listening on port 7755, workers run as uid 1000
+[proxy 159707] attached /net/b (backend tcp, deadline 2000 ms, uid 1000)
+verify-qnx on qnxqemu-b
+PASS: node A reads a file that exists only on node B
+PASS: head -c 4096 /net/b/dev/zero returns 4096 bytes
+PASS: cleanup: /net/b detached after the proxy stops
+== result: 0 failure(s)
+[exit 0]

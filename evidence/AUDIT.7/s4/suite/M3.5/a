@@ -1,0 +1,5 @@
+0: demo_sensor seq=3 temp_c=24.534 rate_hz=20 (6.47 ms)
+1: demo_sensor seq=4 temp_c=24.597 rate_hz=20 (5.39 ms)
+2: demo_sensor seq=5 temp_c=24.461 rate_hz=20 (6.18 ms)
+3: demo_sensor seq=6 temp_c=24.535 rate_hz=20 (6.33 ms)
+4: demo_sensor seq=7 temp_c=24.543 rate_hz=20 (4.81 ms)

@@ -1,0 +1,51 @@
+
+$ tests/qnx/M9.2.sh
+node_setup: OK
+2026-11-23T01:46:26.629Z tetherd-exporter[37298205] info: exporter listening on 0.0.0.0:7755, 7 export(s), 1 peer(s)
+2026-11-23T01:46:32.173Z tetherd[34418717] info: /net/qnxqemu-b: link up to qnxqemu-b (192.168.122.147:7755, TLS 1.3, generation 1) in 12 ms
+A /net: seq bs=100 bytes=4194304 short_reads_before_end=0 sha256=2f8251ad08906bce9750a0918bc60e13534687459293112d97a3e8fe5926fd9c
+PASS: sequential reads of 4 MiB, bs=100: B's bytes, no short read before the end
+A /net: seq bs=4096 bytes=4194304 short_reads_before_end=0 sha256=2f8251ad08906bce9750a0918bc60e13534687459293112d97a3e8fe5926fd9c
+PASS: sequential reads of 4 MiB, bs=4096: B's bytes, no short read before the end
+A /net: seq bs=5000 bytes=4194304 short_reads_before_end=0 sha256=2f8251ad08906bce9750a0918bc60e13534687459293112d97a3e8fe5926fd9c
+PASS: sequential reads of 4 MiB, bs=5000: B's bytes, no short read before the end
+A /net: seq bs=65536 bytes=4194304 short_reads_before_end=0 sha256=2f8251ad08906bce9750a0918bc60e13534687459293112d97a3e8fe5926fd9c
+PASS: sequential reads of 4 MiB, bs=65536: B's bytes, no short read before the end
+A /net: seq bs=100000 bytes=4194304 short_reads_before_end=63 sha256=2f8251ad08906bce9750a0918bc60e13534687459293112d97a3e8fe5926fd9c
+PASS: sequential reads, bs=100000 (over 64 KiB per read: short reads allowed, LIMITATIONS.md): B's bytes
+A /net: seq bs=1048576 bytes=4194304 short_reads_before_end=63 sha256=2f8251ad08906bce9750a0918bc60e13534687459293112d97a3e8fe5926fd9c
+PASS: sequential reads, bs=1048576 (over 64 KiB per read: short reads allowed, LIMITATIONS.md): B's bytes
+B local: ranges seed=1 n=300 sha256=2d183fec3946e42ebb776e643cb697a9e79d21c4a2d36a95c9e5b543c267af0b
+A /net:  ranges seed=1 n=300 sha256=2d183fec3946e42ebb776e643cb697a9e79d21c4a2d36a95c9e5b543c267af0b
+PASS: 300 random lseek+read steps (seed 1) give the same positions and bytes as on B
+B local: ranges seed=2 n=300 sha256=09cc9aaee82367c54abff8c21adf772c534267c811ac9f2bdd6c030f79041e1a
+A /net:  ranges seed=2 n=300 sha256=09cc9aaee82367c54abff8c21adf772c534267c811ac9f2bdd6c030f79041e1a
+PASS: 300 random lseek+read steps (seed 2) give the same positions and bytes as on B
+B local: ranges seed=3 n=300 sha256=01976b97b2a3acfe491ac8147a47d1213619323983d9db88a949817883deef1a
+A /net:  ranges seed=3 n=300 sha256=01976b97b2a3acfe491ac8147a47d1213619323983d9db88a949817883deef1a
+PASS: 300 random lseek+read steps (seed 3) give the same positions and bytes as on B
+PASS: wc -c (stat and reads) unchanged
+B audit for one 4 MiB read in 4 KiB blocks (1024 reads): pread=70 read=0
+PASS: 1024 reads of 4 KiB need 60-80 requests of 64 KiB (read-ahead), no plain read
+A: device opens=20 seqs=1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20 consecutive=yes bytes_after_first_read=0
+PASS: 20 opens of the demo sensor get 20 consecutive readings, then end of file (none taken ahead)
+demo sensor's own read counter on B: 0 -> 20
+PASS: the device itself produced exactly 20 readings for 20 client reads
+B audit: read=40 pread=0
+PASS: B served exactly the 40 client reads (20 readings + 20 end-of-file) and no PREAD
+PASS: /dev/zero: 100 reads -> 100 device reads on B, no PREAD (got 100, 0)
+grow before=200000
+grow after=7000
+PASS: a file that grows after its end was read: the same handle reads the 7000 new bytes
+PASS: the reader holds a read-ahead handle on B's file
+A: read after wait: ENOTCONN
+PASS: a read-ahead handle on a stateful export fails with ENOTCONN after B's restart
+PASS: nothing in flight on A afterwards
+2026-11-23T01:46:53.824Z tetherd-exporter[38289437] info: exporter listening on 0.0.0.0:7755, 7 export(s), 1 peer(s)
+2026-11-23T01:46:59.562Z tetherd[35217437] info: /net/qnxqemu-b: link up to qnxqemu-b (192.168.122.147:7755, TLS 1.3, generation 1) in 10 ms
+A /net (-R): seq bs=4096 bytes=4194304 short_reads_before_end=0 sha256=2f8251ad08906bce9750a0918bc60e13534687459293112d97a3e8fe5926fd9c
+PASS: tetherd -R: same bytes
+PASS: tetherd -R: no PREAD, one plain read per client read
+PASS: tetherd -R: the random lseek+read steps (seed 1) also match B (control)
+== result: 0 failure(s)
+[exit 0]
