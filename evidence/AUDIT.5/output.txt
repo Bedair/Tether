@@ -1,16 +1,25 @@
 
-$ make docs-check 2>&1 | tail -5; grep -c "^| " docs/JUDGE_REVIEW.md; grep -n "^## " docs/JUDGE_REVIEW.md; for p in $(grep -o "evidence/[A-Za-z0-9._/-]*" docs/JUDGE_REVIEW.md | sort -u); do test -e "$p" && echo "exists $p" || echo "MISSING $p"; done
+$ make docs-check 2>&1 | tail -6; grep -n "^## " docs/JUDGE_REVIEW.md; for p in $(grep -o "evidence/[A-Za-z0-9._/-]*" docs/JUDGE_REVIEW.md | sort -u); do test -e "$p" && echo "exists $p" || echo "MISSING $p"; done; grep -E "M9.2|M8.1" evidence/AUDIT.1/session4/suite/verify-qnx-summary.txt; grep -E "op=(read64|read4k|write64|devctl|stat) " evidence/AUDIT.1/session4/bench/summary.txt | grep remote
 codelab: OK (10 excerpts match their files; 10 run blocks match the passing run of 2026-11-22T10:47:07+01:00)
 evidence-map: OK (32 rows)
 devpost-check: OK (596 words)
 demo-script-check: OK (every listed command is in the recorded run)
+usecase-check: OK (2 policies quoted verbatim)
 docs-check: OK
-7
-9:## Scores
-20:## The three weakest points
-36:## Fixed before freeze (this audit)
-45:## Recorded, not fixed
-exists evidence/AUDIT.1/session3/
-exists evidence/AUDIT.1/session3/suite/
-exists evidence/AUDIT.1/suite/
+10:## Scores
+24:## The three weakest points
+39:## Fixed before freeze (this audit)
+46:## Recorded, not fixed
+exists evidence/AUDIT.1/session4/
+exists evidence/AUDIT.1/session4/bench/summary.txt
+exists evidence/AUDIT.1/session4/readahead/
+exists evidence/AUDIT.1/session4/suite/
+exists evidence/M9.2-bench/
+M8.1: 4 passed, 0 failed, exit 0
+M9.2: 22 passed, 0 failed, exit 0
+remote A->B lat op=read64 n=1000 p50=1361 p99=3352 p99.9=3660 max=3660 errors=0
+remote A->B lat op=read4k n=1000 p50=1409 p99=3227 p99.9=3754 max=3754 errors=0
+remote A->B lat op=write64 n=1000 p50=1283 p99=3286 p99.9=3914 max=3914 errors=0
+remote A->B lat op=stat n=1000 p50=1420 p99=3346 p99.9=3689 max=3689 errors=0
+remote A->B lat op=devctl n=1000 p50=1323 p99=3189 p99.9=3736 max=3736 errors=0
 [exit 0]

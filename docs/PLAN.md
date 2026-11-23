@@ -38,10 +38,10 @@ reproduce are corrected or removed everywhere they appear. `DONE` counts only af
       reword the claim to what is shown.
 - [x] [QNX] AUDIT.4 Remote select/ionotify (M7.3): confirm the tests exist, cover what the docs claim, and pass in
       a full run; otherwise mark the feature "experimental" in all docs or remove it.
-- [ ] [HOST] AUDIT.5 Judge-style review in `docs/JUDGE_REVIEW.md`: score 1-10 with reasons against the four
+- [x] [HOST] AUDIT.5 Judge-style review in `docs/JUDGE_REVIEW.md`: score 1-10 with reasons against the four
       judging criteria and the QNX-specific-technologies bonus in docs/CONTEST_CHECKLIST.md (and the codelab
       bonus); list the three weakest points; fix what can be fixed before freeze and record the rest.
-- [ ] [HOST] AUDIT.6 Video: re-render `release/tether-demo.mp4` if any caption or shown claim changed; commit it
+- [x] [HOST] AUDIT.6 Video: re-render `release/tether-demo.mp4` if any caption or shown claim changed; commit it
       if under 5 MB (the pre-push gate enforces the limit); check duration and resolution with ffprobe.
 - [ ] [QNX] AUDIT.7 Final: cold boot of both nodes, then `make verify-host`, `make verify-qnx`, `make docs-check`
       all pass in one sitting; summary in evidence/AUDIT.7/.
