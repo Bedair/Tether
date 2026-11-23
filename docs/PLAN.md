@@ -25,7 +25,7 @@ every other non-human task is ticked. Requested by the human on 2026-11-22. Each
 `evidence/AUDIT.<n>/` (commands.txt, output.txt, target uname -a, date from `date`). Claims that do not
 reproduce are corrected or removed everywhere they appear. `DONE` counts only after a review PASS.
 
-- [ ] [QNX] AUDIT.1 Claims: list every factual or numeric claim in README.md, docs/DEVPOST.md, docs/DEMO_SCRIPT.md,
+- [x] [QNX] AUDIT.1 Claims: list every factual or numeric claim in README.md, docs/DEVPOST.md, docs/DEMO_SCRIPT.md,
       docs/CODELAB.md and release/captions.srt in `docs/CLAIMS_AUDIT.md` (claim, file:line, the test or benchmark
       it depends on, evidence path, reproduced value, status). Boot both nodes cold first (both VMs stopped, then
       `scripts/nodes_up.sh`; see `scripts/clean_checkout.sh` for the cold method), then re-run every such test

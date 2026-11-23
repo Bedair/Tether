@@ -1,0 +1,42 @@
+
+$ tests/qnx/M7.1.sh
+== 1. clean aarch64 build with qcc (-Werror)
+build: aarch64 -> build/aarch64/bin: tether tetherd demo-sensor demo-client evil-peer fifo-busy notify-probe tether-bench test-wire-layout tether-secpol.bin
+compiler diagnostics (warning:/error:): 0
+PASS: make build ARCH=aarch64 succeeds with -Wall -Wextra -Werror and prints no warning
+bin/demo-client: ELF 64-bit LSB pie executable, ARM aarch64, interpreter /usr/lib/ldqnx-64.so.2
+bin/demo-sensor: ELF 64-bit LSB pie executable, ARM aarch64, interpreter /usr/lib/ldqnx-64.so.2
+bin/tether: ELF 64-bit LSB pie executable, ARM aarch64, interpreter /usr/lib/ldqnx-64.so.2
+bin/tetherd: ELF 64-bit LSB pie executable, ARM aarch64, interpreter /usr/lib/ldqnx-64.so.2
+tests/evil-peer: ELF 64-bit LSB pie executable, ARM aarch64, interpreter /usr/lib/ldqnx-64.so.2
+tests/fifo-busy: ELF 64-bit LSB pie executable, ARM aarch64, interpreter /usr/lib/ldqnx-64.so.2
+tests/notify-probe: ELF 64-bit LSB pie executable, ARM aarch64, interpreter /usr/lib/ldqnx-64.so.2
+tests/test-wire-layout: ELF 64-bit LSB pie executable, ARM aarch64, interpreter /usr/lib/ldqnx-64.so.2
+tests/tether-bench: ELF 64-bit LSB pie executable, ARM aarch64, interpreter /usr/lib/ldqnx-64.so.2
+PASS: all 9 aarch64 binaries are AArch64 ELF executables for QNX (ldqnx-64.so.2)
+PASS: tether, tetherd, demo-sensor and demo-client are among them
+== 2. wire-format layout test: host, then QNX x86_64 on both nodes
+host: wire layout: sizeof(void *)=8 sizeof(long)=8 alignof(uint64_t)=8 sizeof(struct tp_stat)=104
+test_wire_layout: 485 checks, 0 failed
+PASS: host (gcc, ASan + UBSan): 485 checks, 0 failed
+ELF 64-bit LSB pie executable, x86-64
+node a: wire layout: sizeof(void *)=8 sizeof(long)=8 alignof(uint64_t)=8 sizeof(struct tp_stat)=104
+test_wire_layout: 485 checks, 0 failed
+exit=0
+PASS: node a (QNX 8.0, qcc x86_64): the same 485 checks pass
+node b: wire layout: sizeof(void *)=8 sizeof(long)=8 alignof(uint64_t)=8 sizeof(struct tp_stat)=104
+test_wire_layout: 485 checks, 0 failed
+exit=0
+PASS: node b (QNX 8.0, qcc x86_64): the same 485 checks pass
+== 3. static check: every wire byte goes through the byte-wise codec
+PASS: proto.c/proto.h: standard headers, byte-wise access only
+PASS: no module outside proto.c writes wire integers by hand (12 files)
+PASS: mutation 'QNX header' is caught
+PASS: mutation 'htonl' is caught
+PASS: mutation 'pointer cast' is caught
+PASS: mutation 'struct memcpy' is caught
+PASS: hand-made encoding in a module is caught
+test_wire_portable: 7 passed, 0 failed
+PASS: tests/host/test_wire_portable.sh passes
+== result: 0 failure(s)
+[exit 0]

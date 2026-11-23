@@ -48,8 +48,8 @@ In three benchmark runs of 10 silent link cuts, a cut was detected in 479.9-606.
 after the link returned succeeded within 345.5 ms (`evidence/M5.4/bench/summary.txt`,
 `evidence/AUDIT.1/bench/summary.txt`, `evidence/AUDIT.1/session3/bench/summary.txt`).
 
-Read-ahead raised remote file reads in 4 KiB blocks from 2.4 to 41.9 MiB/s (medians of 5 alternated runs,
-`evidence/M9.2-bench/stats.txt`).
+Read-ahead raised remote file reads in 4 KiB blocks from 2.4 to 41.7-41.9 MiB/s (medians of two sets of 5
+alternated runs, `evidence/M9.2-bench/stats.txt`, `evidence/AUDIT.1/session4/readahead/stats.txt`).
 
 ## Challenges
 

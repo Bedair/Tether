@@ -1,0 +1,6 @@
+QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+CPU:X86_64 Release:8.0.0  FreeMem:3831MB/4095MB BootTime:Nov 23 00:31:54 UTC 2026
+bash: line 1: date: command not found
+QNX qnxqemu-b 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+CPU:X86_64 Release:8.0.0  FreeMem:1812MB/2047MB BootTime:Nov 23 00:32:15 UTC 2026
+bash: line 1: date: command not found

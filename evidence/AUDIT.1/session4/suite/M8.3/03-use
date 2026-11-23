@@ -1,0 +1,10 @@
+node-a$ ls /net/qnxqemu-b/dev
+demo_sensor
+null
+zero
+
+node-a$ demo-client /net/qnxqemu-b/dev/demo_sensor read
+demo_sensor seq=1 temp_c=23.133 rate_hz=10
+
+node-a$ cat /net/qnxqemu-b/data/share/hello.txt
+hello from node B

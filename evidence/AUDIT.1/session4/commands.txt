@@ -1,0 +1,5 @@
+# cold boot: scripts/tether_up.sh stop; scripts/qemu_b.sh stop; tmux kill-session -t qnxqemu-b; tmux kill-session -t qnxqemu (no qemu running)
+scripts/clean_checkout.sh evidence/AUDIT.1/session4/quickstart-cold
+make verify-qnx EVIDENCE_ROOT=evidence/AUDIT.1/session4/suite
+make bench BENCH_OUT=evidence/AUDIT.1/session4/bench
+RUNS=5 scripts/bench_readahead.sh evidence/AUDIT.1/session4/readahead

@@ -1,0 +1,2 @@
+fuzz_policy exit 0
+fuzz_proto exit 0

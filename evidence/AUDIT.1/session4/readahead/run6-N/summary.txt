@@ -1,0 +1,22 @@
+remote A->B lat op=open n=1000 p50=3368 p99=5519 p99.9=25168 max=25168 errors=0
+local  on B lat op=open n=1000 p50=27 p99=133 p99.9=175 max=175 errors=0
+remote A->B lat op=read64 n=1000 p50=1326 p99=3214 p99.9=3778 max=3778 errors=0
+local  on B lat op=read64 n=1000 p50=1 p99=37 p99.9=123 max=123 errors=0
+remote A->B lat op=read4k n=1000 p50=1489 p99=3373 p99.9=3975 max=3975 errors=0
+local  on B lat op=read4k n=1000 p50=2 p99=41 p99.9=81 max=81 errors=0
+remote A->B lat op=write64 n=1000 p50=1394 p99=3242 p99.9=3605 max=3605 errors=0
+local  on B lat op=write64 n=1000 p50=1 p99=27 p99.9=68 max=68 errors=0
+remote A->B lat op=lseek n=1000 p50=1413 p99=3333 p99.9=3766 max=3766 errors=0
+local  on B lat op=lseek n=1000 p50=3 p99=38 p99.9=90 max=90 errors=0
+remote A->B lat op=stat n=1000 p50=1578 p99=3453 p99.9=4250 max=4250 errors=0
+local  on B lat op=stat n=1000 p50=24 p99=93 p99.9=159 max=159 errors=0
+remote A->B lat op=readdir n=1000 p50=8280 p99=10822 p99.9=17870 max=17870 errors=0
+local  on B lat op=readdir n=1000 p50=111 p99=254 p99.9=328 max=328 errors=0
+remote A->B lat op=devctl n=1000 p50=1381 p99=3189 p99.9=3494 max=3494 errors=0
+local  on B lat op=devctl n=1000 p50=2 p99=33 p99.9=120 max=120 errors=0
+remote A->B thru bs=4096 mib=64 seconds=26.280 mib_per_s=2.4 errors=0
+local  on B thru bs=4096 mib=64 seconds=0.268 mib_per_s=239.1 errors=0
+remote A->B thru bs=16384 mib=64 seconds=8.559 mib_per_s=7.5 errors=0
+local  on B thru bs=16384 mib=64 seconds=0.089 mib_per_s=715.1 errors=0
+remote A->B thru bs=65536 mib=64 seconds=3.096 mib_per_s=20.7 errors=0
+local  on B thru bs=65536 mib=64 seconds=0.033 mib_per_s=1946.3 errors=0

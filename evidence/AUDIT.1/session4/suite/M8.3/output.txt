@@ -1,0 +1,91 @@
+
+$ tests/qnx/M8.3.sh
+demo setup: OK (B exports demo/policy-b.yaml.in, A's link to B is up)
+node-a$ uname -a
+QNX qnxqemu 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+
+node-b$ uname -a
+QNX qnxqemu-b 8.0.0 2026/06/05-16:26:03EDT x86pc x86_64
+PASS: 01-nodes: uname shows QNX 8.0.0 on both nodes
+node-b$ ./show-export /dev/demo_sensor
+  - path: /dev/demo_sensor
+    ops: [open, read, devctl, stat]
+    devctl_allow: [DCMD_DEMO_GET_STATS, DCMD_DEMO_SET_RATE, DCMD_DEMO_RESET]
+    peers: [qnxqemu-a]
+    timeout_ms: 1000
+    reopen: stateless
+    priority: [10, 40]
+
+node-a$ tether status
+PEER             STATE          FOR_MS     RTT_US  LOSSES IN_FLIGHT  WAITING  LAST_ERROR
+qnxqemu-b        up               1631       1422       1         0        0  -
+
+node-a$ tether ls qnxqemu-b
+exports of qnxqemu-b that this node may use (operations: see qnxqemu-b's policy):
+  /dev/demo_sensor                 char device  mode 0666 uid 0
+  /dev/zero                        char device  mode 0666 uid 0
+  /dev/null                        char device  mode 0666 uid 0
+  /data/share                      directory    mode 0777 uid 0
+PASS: 02-export: B's export entry and A's status with B up
+PASS: 02-export: tether ls shows the demo exports and no test device
+node-a$ ls /net/qnxqemu-b/dev
+demo_sensor
+null
+zero
+
+node-a$ demo-client /net/qnxqemu-b/dev/demo_sensor read
+demo_sensor seq=1 temp_c=23.133 rate_hz=10
+
+node-a$ cat /net/qnxqemu-b/data/share/hello.txt
+hello from node B
+PASS: 03-use: ls (no test devices), the demo client and cat work over /net
+node-a$ demo-client /net/qnxqemu-b/dev/demo_sensor calibrate 5
+calibrate: Permission denied (errno 13)
+(exit status 1)
+
+node-a$ cat /net/qnxqemu-b/etc/passwd
+cat: /net/qnxqemu-b/etc/passwd: Permission denied
+(exit status 1)
+
+node-a$ ./rogue-peer
+new key and certificate, name qnxqemu-a, sha256:b680338cdf5c86f0...
+result: HELLO as 'evil-peer' -> connection closed by the server
+
+node-b$ ./denials 3
+00:45:55  qnxqemu-a  devctl  /dev/demo_sensor  DENIED
+          devctl 0x80040564 not in devctl_allow
+00:45:55  qnxqemu-a  open  /etc/passwd  DENIED
+          not exported to this peer
+00:45:55  192.168.122.146:20144  connect  DENIED
+          peer certificate refused: its fingerprint is not pinned in the policy
+PASS: 04-deny: the CALIBRATE devctl is refused
+PASS: 04-deny: the unexported path is refused
+PASS: 04-deny: a certificate that is not pinned is refused
+PASS: 04-deny: B's audit log shows all three denials
+node-a$ ./cut-link
+cut:      every packet from B dropped for 3 s
+detected: link down after 490.9 ms: no heartbeat for 602 ms (3 missed)
+request:  read during the cut -> EHOSTDOWN after 503.8 ms
+restored: first read ok after 226.2 ms
+
+node-a$ grep -E '^(state|link_losses|last_outage_ms):' /net/qnxqemu-b/.status
+state: up
+link_losses: 2
+last_outage_ms: 2735
+PASS: 05-cut: detection, an explicit error during the cut, recovery
+PASS: 05-cut: .status says up again
+node-b$ ./restart-tetherd
+killed:   tetherd (pids 37330973 37601296) with SIGKILL; left running: 0
+started:  tetherd (pid 37761053) as uid 900
+
+node-a$ tether status
+PEER             STATE          FOR_MS     RTT_US  LOSSES IN_FLIGHT  WAITING  LAST_ERROR
+qnxqemu-b        up                825       1777       3         0        0  -
+
+node-a$ cat /net/qnxqemu-b/data/share/hello.txt
+hello from node B
+PASS: 06-restart: B's tetherd killed with SIGKILL and started again as uid 900
+PASS: 06-restart: A is up again and serves
+PASS: every command and output line fits 88 columns (no wrap in the video)
+== result: 0 failure(s)
+[exit 0]

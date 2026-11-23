@@ -1,0 +1,35 @@
+
+$ tests/qnx/M5.4.sh
+make[1]: Entering directory '/home/bedair/workspace/Tether'
+remote A->B lat op=open n=1000 p50=3221 p99=5241 p99.9=6988 max=6988 errors=0
+local  on B lat op=open n=1000 p50=27 p99=119 p99.9=169 max=169 errors=0
+remote A->B lat op=read64 n=1000 p50=1296 p99=3189 p99.9=3519 max=3519 errors=0
+local  on B lat op=read64 n=1000 p50=2 p99=31 p99.9=115 max=115 errors=0
+remote A->B lat op=read4k n=1000 p50=1468 p99=3238 p99.9=3715 max=3715 errors=0
+local  on B lat op=read4k n=1000 p50=2 p99=39 p99.9=123 max=123 errors=0
+remote A->B lat op=write64 n=1000 p50=1426 p99=3324 p99.9=3761 max=3761 errors=0
+local  on B lat op=write64 n=1000 p50=1 p99=46 p99.9=122 max=122 errors=0
+remote A->B lat op=lseek n=1000 p50=2 p99=100 p99.9=190 max=190 errors=0
+local  on B lat op=lseek n=1000 p50=3 p99=44 p99.9=97 max=97 errors=0
+remote A->B lat op=stat n=1000 p50=1471 p99=3303 p99.9=3803 max=3803 errors=0
+local  on B lat op=stat n=1000 p50=24 p99=90 p99.9=150 max=150 errors=0
+remote A->B lat op=readdir n=1000 p50=8077 p99=10486 p99.9=21210 max=21210 errors=0
+local  on B lat op=readdir n=1000 p50=113 p99=260 p99.9=344 max=344 errors=0
+remote A->B lat op=devctl n=1000 p50=1374 p99=3303 p99.9=3624 max=3624 errors=0
+local  on B lat op=devctl n=1000 p50=2 p99=41 p99.9=117 max=117 errors=0
+remote A->B thru bs=4096 mib=64 seconds=1.523 mib_per_s=42.0 errors=0
+local  on B thru bs=4096 mib=64 seconds=0.264 mib_per_s=242.6 errors=0
+remote A->B thru bs=16384 mib=64 seconds=1.525 mib_per_s=42.0 errors=0
+local  on B thru bs=16384 mib=64 seconds=0.087 mib_per_s=737.7 errors=0
+remote A->B thru bs=65536 mib=64 seconds=1.542 mib_per_s=41.5 errors=0
+local  on B thru bs=65536 mib=64 seconds=0.031 mib_per_s=2032.7 errors=0
+link cut (silent, pf on A): summary runs=10 detect_ms min=556.3 max=569.2 mean=565.3 recover_ms min=283.8 max=313.5 mean=299.5
+bench: results in /home/bedair/workspace/Tether/evidence/AUDIT.1/session4/suite/M5.4/bench (QEMU, not representative); 0 failed case(s)
+make[1]: Leaving directory '/home/bedair/workspace/Tether'
+PASS: make bench completed with 0 failed cases
+PASS: 8 operations measured over /net and locally, no errors
+PASS: 16 raw sample files with 1000 samples each
+PASS: throughput at 4, 16 and 64 KiB reads
+PASS: 10 link cuts with detection and recovery times
+== result: 0 failure(s)
+[exit 0]

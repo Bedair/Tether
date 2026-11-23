@@ -525,3 +525,13 @@ Format: date, decision, reason, alternatives considered.
   Consequence for the committed AUDIT.2 data (unaligned hogs): its priority-30 results are inside the
   aligned values, but its priority-10-with-propagation median (12944 us, spread 9788-20090) depends on the
   hogs' phase; `tests/qnx/AUDIT.2.sh` was left unchanged (Final audit section, audit sessions only).
+- 2026-11-23 (AUDIT.1 session 4, after M9): the read-ahead throughput claim was re-measured after a cold
+  boot with the same script and order (`scripts/bench_readahead.sh`, 5+5 alternated runs,
+  `evidence/AUDIT.1/session4/readahead/stats.txt`). 4 KiB reads: 2.4 -> 41.7 MiB/s (spread 40.8-42.3,
+  overlapping the first set's 40.7-42.1). 64 KiB reads with read-ahead: median 42.3, spread 41.5-42.3, which
+  does not overlap the first set's 40.6-41.4. Under the audit rule (a single set's figure is reproduced only
+  when the ranges overlap) the README and DEVPOST now quote both sets: "2.4 to 41.7-41.9 MiB/s" and
+  "20.2-20.7 to 41.1-42.3 MiB/s", citing both evidence folders; BENCHMARKS has the second set. No test or
+  threshold changed. Every other claim of README, DEVPOST, DEMO_SCRIPT, CODELAB and the captions reproduced
+  (docs/CLAIMS_AUDIT.md, "S4:"), so the video is unchanged. The CLAIMS_AUDIT line numbers were stale after
+  M9.3 added the use case; they were renumbered.

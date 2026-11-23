@@ -1,0 +1,50 @@
+
+$ tests/qnx/M4.4.sh
+node_setup: OK
+== 1. start both nodes and use the link while B captures
+2026-11-23T00:38:17.669Z tetherd-exporter[17702943] info: exporter listening on 0.0.0.0:7755, 7 export(s), 1 peer(s)
+2026-11-23T00:38:18.595Z tetherd[16375837] info: /net/qnxqemu-b: link up to qnxqemu-b (192.168.122.147:7755, TLS 1.3, generation 1) in 13 ms
+hello from node B
+demo_sensor
+null
+spike_demo
+spike_slow
+zero
+4194304 bytes (4.0 M) copied, 0.109 s, 37 M/s
+== 2. sockets of tetherd (sockstat)
+USER     COMMAND    PID   FD  PROTO  LOCAL ADDRESS         FOREIGN ADDRESS      
+49       mdnsd      372760 5  udp4   *:41891               *:*
+49       mdnsd      372760 8  udp4   *:5353                *:*
+root     sockstat   16494620 3  udp4 *:*                   *:*
+root     dhcpcd     135186 10 udp4   *:*                   *:*
+root     dhcpcd     135186 12 udp4   *:68                  *:*
+USER     COMMAND    PID   FD  PROTO  LOCAL ADDRESS         FOREIGN ADDRESS      
+49       mdnsd      372760 8  udp4   *:5353                *:*
+49       mdnsd      372760 5  udp4   *:17625               *:*
+root     dhcpcd     135186 10 udp4   *:*                   *:*
+root     dhcpcd     135186 12 udp4   *:68                  *:*
+root     sockstat   17743908 3  udp4 *:*                   *:*
+PASS: the UDP socket lists of both nodes (mdnsd, dhcpcd) contain no tetherd socket
+USER     COMMAND    PID   FD  PROTO  LOCAL ADDRESS         FOREIGN ADDRESS      
+tether   tetherd    16375837 4  tcp4 192.168.122.146:14936 192.168.122.147:7755
+USER     COMMAND    PID   FD  PROTO  LOCAL ADDRESS         FOREIGN ADDRESS      
+tether_a tetherd    17723408 6  tcp4 192.168.122.147:7755  192.168.122.146:14936
+tether   tetherd    17702943 5  tcp4 *:7755                *:*
+PASS: A's tetherd has exactly one socket: TCP to B's configured address 192.168.122.147:7755
+PASS: B's tetherd listens on TCP 7755 and its only connection is from A
+== 3. packet capture on B (tcpdump on vtnet0, 12 s, SSH excluded)
+tcpdump: listening on vtnet0, link-type EN10MB (Ethernet), snapshot length 262144 bytes
+887 packets captured
+1067 packets received by filter
+0 packets dropped by kernel
+packets: all=882 tether(tcp 7755)=862 tether-broadcast/multicast=0 tether-not-between-A-and-B=0 udp-7755=0
+PASS: the capture saw the Tether traffic (862 packets on TCP 7755)
+PASS: none of them is broadcast or multicast, none is UDP
+PASS: every Tether packet is between A and B
+Broadcast and multicast packets in the same window (from other system services, by port):
+      9 IP6 fe80::5054:ff:fecf:bfee.5353 > ff02::fb.5353:
+      9 IP 192.168.122.147.5353 > 224.0.0.251.5353:
+      5 STP 802.1d, Config, Flags
+      2 IP6 fe80::5054:ff:fecf:bfee > ff02::16:
+== result: 0 failure(s)
+[exit 0]

@@ -1,0 +1,2 @@
+2026-11-23T00:43:40.692Z peer=qnxqemu-a op=stat path=/dev result=ok dur_us=560
+2026-11-23T00:43:40.894Z peer=qnxqemu-a op=stat path=/dev result=ok dur_us=224

@@ -60,6 +60,12 @@ position of such a file is kept on A, so lseek no longer crosses the network. De
 (`/dev/zero` and the other device cases are unchanged within the run-to-run spread); `tests/qnx/M9.2.sh`
 checks that a device returns exactly the readings it produced.
 
+Audit re-run of the same comparison (AUDIT.1 session 4, 2026-11-23, after a cold boot of both nodes; same
+script, `evidence/AUDIT.1/session4/readahead/stats.txt`): 4 KiB reads 2.4 (2.4-2.5) off against 41.7
+(40.8-42.3) on, 16 KiB 7.5 (7.4-7.6) against 41.9 (41.8-42.4), 64 KiB 20.7 (20.3-20.9) against 42.3
+(41.5-42.3) MiB/s; lseek p50 1355 against 2 us; device and other latencies unchanged within the spread.
+The 64 KiB read-ahead figure is above the first set's spread, so the docs quote both sets (41.1-42.3).
+
 ## Failure detection and recovery (10 silent link cuts, `cut-runs.txt`)
 
 Heartbeat 200 ms, down after 3 missed. The cut drops every packet from B on A with pf
@@ -95,3 +101,11 @@ benchmark runs. Latencies vary by about 30 % between boots of the QEMU nodes (QE
 `scripts/check_clock_rate.py`, `evidence/AUDIT.1/clock-rate.txt`). All times here are guest times, a few
 per cent smaller than wall-clock time. The two nodes agreed within 0.3 %, which is what the cross-node
 numbers depend on. Earlier runs did not record the calibration.
+
+Third audit re-run (AUDIT.1 session 4, fresh session, 2026-11-23, cold boot, the build with read-ahead;
+`evidence/AUDIT.1/session4/bench/`; guest clocks 0.98 of real time, the nodes within 0.19 %): read 64 B
+p50 1361 us, open + close 3370 us, readdir 8029 us, devctl 1323 us, lseek 2 us (kept on A since M9.2);
+remote file reads 42.5, 42.1 and 42.0 MiB/s with 4, 16 and 64 KiB reads (read-ahead). Link cuts: verdict
+562.2-591.0 ms, first successful request 297.4-325.0 ms; the suite's M5.1 on the same boot: 520.9-573.3 ms
+and 254.4-305.3 ms. Across eight recorded runs of 10 cuts the verdict took 479.9-624.2 ms and recovery
+176.1-397.9 ms, inside the 700 ms and 1 s limits (QEMU, not representative).

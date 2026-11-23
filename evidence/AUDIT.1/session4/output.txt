@@ -1,0 +1,268 @@
+
+$ scripts/clean_checkout.sh evidence/AUDIT.1/session4/quickstart-cold
+== 0. fresh clone of HEAD 49de539
+PASS: the clone is clean (3054 tracked files)
+== 1. licence
+PASS: LICENSE is the Apache License 2.0
+PASS: NOTICE exists
+PASS: every C, header, shell and Python file has SPDX-License-Identifier: Apache-2.0
+PASS: no file names another licence
+== 2. secrets and SDK files (whole history)
+prepush: OK (HEAD)
+PASS: scripts/prepush_check.sh --range HEAD: no keys, SDK or licence files, ELF or big files; make verify-host passes in the clone
+== 3. personal data
+PASS: no e-mail addresses besides noreply and placeholders
+PASS: every commit author and committer uses a noreply address
+== 4. README quickstart, as written
+PASS: README has the host block and the node A block
+host$ scripts/nodes_up.sh
+[2026-11-23 01:32:38] nodes_up: a: qnxqemu 00:32:37 (host 00:32:38)
+[2026-11-23 01:32:38] nodes_up: b: qnxqemu-b 00:32:37 (host 00:32:38)
+PASS: README step: scripts/nodes_up.sh
+host$ make doctor
+        192.168.122.147 boot calibration 2954.6 MHz, host TSC 2894.6 MHz: about 0.980 of real time
+doctor: all checks passed
+PASS: README step: make doctor
+host$ make build
+secpolcompile -m -o build/x86_64/etc/tether-secpol.bin config/secpol/tether.pol
+build: x86_64 -> build/x86_64/bin: tether tetherd demo-sensor demo-client evil-peer fifo-busy notify-probe tether-bench test-wire-layout tether-secpol.bin
+PASS: README step: make build
+host$ scripts/deploy.sh
+deploy: 192.168.122.146 done
+deploy: 192.168.122.147 done
+PASS: README step: scripts/deploy.sh
+host$ scripts/node_setup.sh
+policy OK: /data/tether/etc/policy.yaml
+node_setup: OK
+PASS: README step: scripts/node_setup.sh
+host$ scripts/tether_up.sh start
+2026-11-23T00:32:58.046Z tetherd[2129949] info: /net/qnxqemu-b: link up to qnxqemu-b (192.168.122.147:7755, TLS 1.3, generation 1) in 16 ms
+tether_up: link A -> B is up: try  ssh qnxuser@192.168.122.146 cat /net/qnxqemu-b/data/share/hello.txt
+PASS: README step: scripts/tether_up.sh start
+PASS: the host block ends with the ssh command to node A
+node-a$ cat /net/qnxqemu-b/data/share/hello.txt
+hello from node B
+node-a$ /data/tether/bin/tether status
+PEER             STATE          FOR_MS     RTT_US  LOSSES IN_FLIGHT  WAITING  LAST_ERROR
+qnxqemu-b        up                674       2858       0         0        0  -
+node-a$ /data/tether/bin/tether ls qnxqemu-b
+exports of qnxqemu-b that this node may use (operations: see qnxqemu-b's policy):
+  /dev/zero                        char device  mode 0666 uid 0
+  /dev/null                        char device  mode 0666 uid 0
+  /dev/demo_sensor                 char device  mode 0666 uid 0
+  /dev/spike_demo                  char device  mode 0666 uid 0
+  /dev/spike_slow                  char device  mode 0666 uid 0
+  /data/share                      directory    mode 0777 uid 0
+  /data/tether/secret.txt          file         mode 0600 uid 0
+node-a$ /data/tether/bin/demo-client /net/qnxqemu-b/dev/demo_sensor read
+demo_sensor seq=1 temp_c=21.703 rate_hz=10
+node-a$ /data/tether/bin/demo-client /net/qnxqemu-b/dev/demo_sensor calibrate 5
+calibrate: Permission denied (errno 13)
+quickstart time from the fresh clone, README steps only (VM boot included if a VM was off; one-time setup not included): 67 s
+PASS: node A reads a file that exists only on B
+PASS: tether status shows B up
+PASS: tether ls lists B's exports
+PASS: the demo client reads B's sensor
+PASS: CALIBRATE is refused by B's policy, as the README says
+PASS: quickstart under 15 minutes (67 s)
+== result: 0 failure(s)
+[exit 0]
+
+$ make verify-qnx EVIDENCE_ROOT=evidence/AUDIT.1/session4/suite
+clock-rate: 192.168.122.146 boot calibration 2948.8 MHz, host TSC 2894.6 MHz: about 0.982 of real time
+clock-rate: 192.168.122.147 boot calibration 2954.6 MHz, host TSC 2894.6 MHz: about 0.980 of real time
+clock-rate: OK the nodes' boot calibrations agree within 0.19 % (limit 1 %)
+verify-qnx: building
+build: x86_64 -> build/x86_64/bin: tether tetherd demo-sensor demo-client evil-peer fifo-busy notify-probe tether-bench test-wire-layout tether-secpol.bin
+deploy: 192.168.122.146 done
+deploy: 192.168.122.147 done
+verify-qnx: running M1.3 (evidence: evidence/AUDIT.1/session4/suite/M1.3)
+verify-qnx: M1.3: 26 passed, 0 failed, exit 0
+verify-qnx: running M2.3 (evidence: evidence/AUDIT.1/session4/suite/M2.3)
+verify-qnx: M2.3: 33 passed, 0 failed, exit 0
+verify-qnx: running M3.1 (evidence: evidence/AUDIT.1/session4/suite/M3.1)
+verify-qnx: M3.1: 25 passed, 0 failed, exit 0
+verify-qnx: running M3.2 (evidence: evidence/AUDIT.1/session4/suite/M3.2)
+verify-qnx: M3.2: 23 passed, 0 failed, exit 0
+verify-qnx: running M3.3 (evidence: evidence/AUDIT.1/session4/suite/M3.3)
+verify-qnx: M3.3: 7 passed, 0 failed, exit 0
+verify-qnx: running M3.4 (evidence: evidence/AUDIT.1/session4/suite/M3.4)
+verify-qnx: M3.4: 15 passed, 0 failed, exit 0
+verify-qnx: running M3.5 (evidence: evidence/AUDIT.1/session4/suite/M3.5)
+verify-qnx: M3.5: 7 passed, 0 failed, exit 0
+verify-qnx: running M4.1 (evidence: evidence/AUDIT.1/session4/suite/M4.1)
+verify-qnx: M4.1: 16 passed, 0 failed, exit 0
+verify-qnx: running M4.2 (evidence: evidence/AUDIT.1/session4/suite/M4.2)
+verify-qnx: M4.2: 27 passed, 0 failed, exit 0
+verify-qnx: running M4.3 (evidence: evidence/AUDIT.1/session4/suite/M4.3)
+verify-qnx: M4.3: 16 passed, 0 failed, exit 0
+verify-qnx: running M4.4 (evidence: evidence/AUDIT.1/session4/suite/M4.4)
+verify-qnx: M4.4: 6 passed, 0 failed, exit 0
+verify-qnx: running M5.1 (evidence: evidence/AUDIT.1/session4/suite/M5.1)
+verify-qnx: M5.1: 11 passed, 0 failed, exit 0
+verify-qnx: running M5.2 (evidence: evidence/AUDIT.1/session4/suite/M5.2)
+verify-qnx: M5.2: 24 passed, 0 failed, exit 0
+verify-qnx: running M5.3 (evidence: evidence/AUDIT.1/session4/suite/M5.3)
+verify-qnx: M5.3: 4 passed, 0 failed, exit 0
+verify-qnx: running M5.4 (evidence: evidence/AUDIT.1/session4/suite/M5.4)
+verify-qnx: M5.4: 5 passed, 0 failed, exit 0
+verify-qnx: running M6.1 (evidence: evidence/AUDIT.1/session4/suite/M6.1)
+verify-qnx: M6.1: 13 passed, 0 failed, exit 0
+verify-qnx: running M7.1 (evidence: evidence/AUDIT.1/session4/suite/M7.1)
+verify-qnx: M7.1: 14 passed, 0 failed, exit 0
+verify-qnx: running M7.2 (evidence: evidence/AUDIT.1/session4/suite/M7.2)
+verify-qnx: M7.2: 21 passed, 0 failed, exit 0
+verify-qnx: running M7.3 (evidence: evidence/AUDIT.1/session4/suite/M7.3)
+verify-qnx: M7.3: 22 passed, 0 failed, exit 0
+verify-qnx: running M8.1 (evidence: evidence/AUDIT.1/session4/suite/M8.1)
+verify-qnx: M8.1: 4 passed, 0 failed, exit 0
+verify-qnx: running M8.3 (evidence: evidence/AUDIT.1/session4/suite/M8.3)
+verify-qnx: M8.3: 13 passed, 0 failed, exit 0
+verify-qnx: running M9.2 (evidence: evidence/AUDIT.1/session4/suite/M9.2)
+verify-qnx: M9.2: 22 passed, 0 failed, exit 0
+verify-qnx: OK (22 test(s)); summary in evidence/AUDIT.1/session4/suite/verify-qnx-summary.txt
+[exit 0]
+
+$ make bench BENCH_OUT=evidence/AUDIT.1/session4/bench
+remote A->B lat op=open n=1000 p50=3370 p99=5528 p99.9=6543 max=6543 errors=0
+local  on B lat op=open n=1000 p50=24 p99=124 p99.9=172 max=172 errors=0
+remote A->B lat op=read64 n=1000 p50=1361 p99=3352 p99.9=3660 max=3660 errors=0
+local  on B lat op=read64 n=1000 p50=1 p99=40 p99.9=82 max=82 errors=0
+remote A->B lat op=read4k n=1000 p50=1409 p99=3227 p99.9=3754 max=3754 errors=0
+local  on B lat op=read4k n=1000 p50=2 p99=29 p99.9=70 max=70 errors=0
+remote A->B lat op=write64 n=1000 p50=1283 p99=3286 p99.9=3914 max=3914 errors=0
+local  on B lat op=write64 n=1000 p50=1 p99=28 p99.9=89 max=89 errors=0
+remote A->B lat op=lseek n=1000 p50=2 p99=101 p99.9=206 max=206 errors=0
+local  on B lat op=lseek n=1000 p50=3 p99=51 p99.9=167 max=167 errors=0
+remote A->B lat op=stat n=1000 p50=1420 p99=3346 p99.9=3689 max=3689 errors=0
+local  on B lat op=stat n=1000 p50=24 p99=104 p99.9=176 max=176 errors=0
+remote A->B lat op=readdir n=1000 p50=8029 p99=10187 p99.9=18408 max=18408 errors=0
+local  on B lat op=readdir n=1000 p50=100 p99=229 p99.9=272 max=272 errors=0
+remote A->B lat op=devctl n=1000 p50=1323 p99=3189 p99.9=3736 max=3736 errors=0
+local  on B lat op=devctl n=1000 p50=2 p99=32 p99.9=133 max=133 errors=0
+remote A->B thru bs=4096 mib=64 seconds=1.507 mib_per_s=42.5 errors=0
+local  on B thru bs=4096 mib=64 seconds=0.267 mib_per_s=239.5 errors=0
+remote A->B thru bs=16384 mib=64 seconds=1.522 mib_per_s=42.1 errors=0
+local  on B thru bs=16384 mib=64 seconds=0.085 mib_per_s=749.1 errors=0
+remote A->B thru bs=65536 mib=64 seconds=1.526 mib_per_s=42.0 errors=0
+local  on B thru bs=65536 mib=64 seconds=0.033 mib_per_s=1962.4 errors=0
+link cut (silent, pf on A): summary runs=10 detect_ms min=562.2 max=591.0 mean=570.7 recover_ms min=297.4 max=325.0 mean=305.4
+bench: results in /home/bedair/workspace/Tether/evidence/AUDIT.1/session4/bench (QEMU, not representative); 0 failed case(s)
+[exit 0]
+
+$ RUNS=5 scripts/bench_readahead.sh evidence/AUDIT.1/session4/readahead
+-- run 1 mode P (2026-11-23 01:48:53)
+remote A->B lat op=open n=1000 p50=3373 p99=5502 p99.9=45824 max=45824 errors=0
+remote A->B lat op=read64 n=1000 p50=1411 p99=3304 p99.9=4007 max=4007 errors=0
+remote A->B lat op=read4k n=1000 p50=1394 p99=3298 p99.9=4092 max=4092 errors=0
+remote A->B lat op=lseek n=1000 p50=2 p99=105 p99.9=236 max=236 errors=0
+remote A->B thru bs=4096 mib=64 seconds=1.542 mib_per_s=41.5 errors=0
+remote A->B thru bs=16384 mib=64 seconds=1.526 mib_per_s=41.9 errors=0
+remote A->B thru bs=65536 mib=64 seconds=1.512 mib_per_s=42.3 errors=0
+bench: results in /home/bedair/workspace/Tether/evidence/AUDIT.1/session4/readahead/run1-P (QEMU, not representative); 0 failed case(s)
+-- run 2 mode N (2026-11-23 01:49:40)
+remote A->B lat op=open n=1000 p50=3438 p99=5382 p99.9=7353 max=7353 errors=0
+remote A->B lat op=read64 n=1000 p50=1389 p99=3248 p99.9=3588 max=3588 errors=0
+remote A->B lat op=read4k n=1000 p50=1483 p99=3323 p99.9=3796 max=3796 errors=0
+remote A->B lat op=lseek n=1000 p50=1345 p99=3232 p99.9=3919 max=3919 errors=0
+remote A->B thru bs=4096 mib=64 seconds=26.716 mib_per_s=2.4 errors=0
+remote A->B thru bs=16384 mib=64 seconds=8.648 mib_per_s=7.4 errors=0
+remote A->B thru bs=65536 mib=64 seconds=3.110 mib_per_s=20.6 errors=0
+bench: results in /home/bedair/workspace/Tether/evidence/AUDIT.1/session4/readahead/run2-N (QEMU, not representative); 0 failed case(s)
+-- run 3 mode N (2026-11-23 01:51:03)
+remote A->B lat op=open n=1000 p50=3619 p99=5812 p99.9=8185 max=8185 errors=0
+remote A->B lat op=read64 n=1000 p50=1407 p99=3219 p99.9=4094 max=4094 errors=0
+remote A->B lat op=read4k n=1000 p50=1464 p99=3296 p99.9=3708 max=3708 errors=0
+remote A->B lat op=lseek n=1000 p50=1355 p99=3349 p99.9=4011 max=4011 errors=0
+remote A->B thru bs=4096 mib=64 seconds=26.628 mib_per_s=2.4 errors=0
+remote A->B thru bs=16384 mib=64 seconds=8.704 mib_per_s=7.4 errors=0
+remote A->B thru bs=65536 mib=64 seconds=3.153 mib_per_s=20.3 errors=0
+bench: results in /home/bedair/workspace/Tether/evidence/AUDIT.1/session4/readahead/run3-N (QEMU, not representative); 0 failed case(s)
+-- run 4 mode P (2026-11-23 01:52:26)
+remote A->B lat op=open n=1000 p50=3373 p99=5403 p99.9=8071 max=8071 errors=0
+remote A->B lat op=read64 n=1000 p50=1371 p99=3248 p99.9=3632 max=3632 errors=0
+remote A->B lat op=read4k n=1000 p50=1442 p99=3337 p99.9=3848 max=3848 errors=0
+remote A->B lat op=lseek n=1000 p50=2 p99=83 p99.9=145 max=145 errors=0
+remote A->B thru bs=4096 mib=64 seconds=1.536 mib_per_s=41.7 errors=0
+remote A->B thru bs=16384 mib=64 seconds=1.526 mib_per_s=42.0 errors=0
+remote A->B thru bs=65536 mib=64 seconds=1.515 mib_per_s=42.3 errors=0
+bench: results in /home/bedair/workspace/Tether/evidence/AUDIT.1/session4/readahead/run4-P (QEMU, not representative); 0 failed case(s)
+-- run 5 mode P (2026-11-23 01:53:14)
+remote A->B lat op=open n=1000 p50=3370 p99=5494 p99.9=6408 max=6408 errors=0
+remote A->B lat op=read64 n=1000 p50=1341 p99=3355 p99.9=3809 max=3809 errors=0
+remote A->B lat op=read4k n=1000 p50=1469 p99=3284 p99.9=3576 max=3576 errors=0
+remote A->B lat op=lseek n=1000 p50=2 p99=104 p99.9=244 max=244 errors=0
+remote A->B thru bs=4096 mib=64 seconds=1.528 mib_per_s=41.9 errors=0
+remote A->B thru bs=16384 mib=64 seconds=1.532 mib_per_s=41.8 errors=0
+remote A->B thru bs=65536 mib=64 seconds=1.532 mib_per_s=41.8 errors=0
+bench: results in /home/bedair/workspace/Tether/evidence/AUDIT.1/session4/readahead/run5-P (QEMU, not representative); 0 failed case(s)
+-- run 6 mode N (2026-11-23 01:54:01)
+remote A->B lat op=open n=1000 p50=3368 p99=5519 p99.9=25168 max=25168 errors=0
+remote A->B lat op=read64 n=1000 p50=1326 p99=3214 p99.9=3778 max=3778 errors=0
+remote A->B lat op=read4k n=1000 p50=1489 p99=3373 p99.9=3975 max=3975 errors=0
+remote A->B lat op=lseek n=1000 p50=1413 p99=3333 p99.9=3766 max=3766 errors=0
+remote A->B thru bs=4096 mib=64 seconds=26.280 mib_per_s=2.4 errors=0
+remote A->B thru bs=16384 mib=64 seconds=8.559 mib_per_s=7.5 errors=0
+remote A->B thru bs=65536 mib=64 seconds=3.096 mib_per_s=20.7 errors=0
+bench: results in /home/bedair/workspace/Tether/evidence/AUDIT.1/session4/readahead/run6-N (QEMU, not representative); 0 failed case(s)
+-- run 7 mode N (2026-11-23 01:55:24)
+remote A->B lat op=open n=1000 p50=3404 p99=5397 p99.9=44941 max=44941 errors=0
+remote A->B lat op=read64 n=1000 p50=1293 p99=3265 p99.9=3852 max=3852 errors=0
+remote A->B lat op=read4k n=1000 p50=1519 p99=3272 p99.9=3619 max=3619 errors=0
+remote A->B lat op=lseek n=1000 p50=1380 p99=3357 p99.9=3699 max=3699 errors=0
+remote A->B thru bs=4096 mib=64 seconds=25.975 mib_per_s=2.5 errors=0
+remote A->B thru bs=16384 mib=64 seconds=8.439 mib_per_s=7.6 errors=0
+remote A->B thru bs=65536 mib=64 seconds=3.092 mib_per_s=20.7 errors=0
+bench: results in /home/bedair/workspace/Tether/evidence/AUDIT.1/session4/readahead/run7-N (QEMU, not representative); 0 failed case(s)
+-- run 8 mode P (2026-11-23 01:56:46)
+remote A->B lat op=open n=1000 p50=3397 p99=5328 p99.9=29270 max=29270 errors=0
+remote A->B lat op=read64 n=1000 p50=1339 p99=3332 p99.9=4283 max=4283 errors=0
+remote A->B lat op=read4k n=1000 p50=1466 p99=3248 p99.9=3534 max=3534 errors=0
+remote A->B lat op=lseek n=1000 p50=2 p99=85 p99.9=190 max=190 errors=0
+remote A->B thru bs=4096 mib=64 seconds=1.512 mib_per_s=42.3 errors=0
+remote A->B thru bs=16384 mib=64 seconds=1.509 mib_per_s=42.4 errors=0
+remote A->B thru bs=65536 mib=64 seconds=1.512 mib_per_s=42.3 errors=0
+bench: results in /home/bedair/workspace/Tether/evidence/AUDIT.1/session4/readahead/run8-P (QEMU, not representative); 0 failed case(s)
+-- run 9 mode P (2026-11-23 01:57:33)
+remote A->B lat op=open n=1000 p50=3451 p99=5550 p99.9=6132 max=6132 errors=0
+remote A->B lat op=read64 n=1000 p50=1370 p99=3310 p99.9=3678 max=3678 errors=0
+remote A->B lat op=read4k n=1000 p50=1544 p99=3393 p99.9=4896 max=4896 errors=0
+remote A->B lat op=lseek n=1000 p50=2 p99=108 p99.9=137 max=137 errors=0
+remote A->B thru bs=4096 mib=64 seconds=1.568 mib_per_s=40.8 errors=0
+remote A->B thru bs=16384 mib=64 seconds=1.527 mib_per_s=41.9 errors=0
+remote A->B thru bs=65536 mib=64 seconds=1.541 mib_per_s=41.5 errors=0
+bench: results in /home/bedair/workspace/Tether/evidence/AUDIT.1/session4/readahead/run9-P (QEMU, not representative); 0 failed case(s)
+-- run 10 mode N (2026-11-23 01:58:20)
+remote A->B lat op=open n=1000 p50=3381 p99=5354 p99.9=29864 max=29864 errors=0
+remote A->B lat op=read64 n=1000 p50=1365 p99=3287 p99.9=3555 max=3555 errors=0
+remote A->B lat op=read4k n=1000 p50=1456 p99=3274 p99.9=3584 max=3584 errors=0
+remote A->B lat op=lseek n=1000 p50=1330 p99=3226 p99.9=3539 max=3539 errors=0
+remote A->B thru bs=4096 mib=64 seconds=26.104 mib_per_s=2.5 errors=0
+remote A->B thru bs=16384 mib=64 seconds=8.429 mib_per_s=7.6 errors=0
+remote A->B thru bs=65536 mib=64 seconds=3.067 mib_per_s=20.9 errors=0
+bench: results in /home/bedair/workspace/Tether/evidence/AUDIT.1/session4/readahead/run10-N (QEMU, not representative); 0 failed case(s)
+M9.2 read-ahead before/after; median and min-max over the runs; QEMU, not representative
+thru bs=16384 MiB/s    read-ahead off runs=5 median=7.5 min=7.4 max=7.6 values=7.6,7.4,7.4,7.5,7.6
+thru bs=16384 MiB/s    read-ahead on  runs=5 median=41.9 min=41.8 max=42.4 values=41.9,42,41.8,42.4,41.9
+thru bs=4096 MiB/s     read-ahead off runs=5 median=2.4 min=2.4 max=2.5 values=2.5,2.4,2.4,2.4,2.5
+thru bs=4096 MiB/s     read-ahead on  runs=5 median=41.7 min=40.8 max=42.3 values=41.5,41.7,41.9,42.3,40.8
+thru bs=65536 MiB/s    read-ahead off runs=5 median=20.7 min=20.3 max=20.9 values=20.9,20.6,20.3,20.7,20.7
+thru bs=65536 MiB/s    read-ahead on  runs=5 median=42.3 min=41.5 max=42.3 values=42.3,42.3,41.8,42.3,41.5
+lat devctl p50 us      read-ahead off runs=5 median=1381.0 min=1338.0 max=1387.0 values=1338,1371,1386,1381,1387
+lat devctl p50 us      read-ahead on  runs=5 median=1364.0 min=1292.0 max=1467.0 values=1292,1414,1364,1467,1333
+lat lseek p50 us       read-ahead off runs=5 median=1355.0 min=1330.0 max=1413.0 values=1330,1345,1355,1413,1380
+lat lseek p50 us       read-ahead on  runs=5 median=2.0 min=2.0 max=2.0 values=2,2,2,2,2
+lat open p50 us        read-ahead off runs=5 median=3404.0 min=3368.0 max=3619.0 values=3381,3438,3619,3368,3404
+lat open p50 us        read-ahead on  runs=5 median=3373.0 min=3370.0 max=3451.0 values=3373,3373,3370,3397,3451
+lat read4k p50 us      read-ahead off runs=5 median=1483.0 min=1456.0 max=1519.0 values=1456,1483,1464,1489,1519
+lat read4k p50 us      read-ahead on  runs=5 median=1466.0 min=1394.0 max=1544.0 values=1394,1442,1469,1466,1544
+lat read64 p50 us      read-ahead off runs=5 median=1365.0 min=1293.0 max=1407.0 values=1365,1389,1407,1326,1293
+lat read64 p50 us      read-ahead on  runs=5 median=1370.0 min=1339.0 max=1411.0 values=1411,1371,1341,1339,1370
+lat readdir p50 us     read-ahead off runs=5 median=8335.0 min=8280.0 max=8380.0 values=8287,8335,8380,8280,8343
+lat readdir p50 us     read-ahead on  runs=5 median=8428.0 min=8213.0 max=8531.0 values=8234,8428,8213,8522,8531
+lat stat p50 us        read-ahead off runs=5 median=1468.0 min=1440.0 max=1578.0 values=1440,1468,1540,1578,1467
+lat stat p50 us        read-ahead on  runs=5 median=1467.0 min=1421.0 max=1514.0 values=1422,1421,1467,1514,1512
+lat write64 p50 us     read-ahead off runs=5 median=1394.0 min=1313.0 max=1416.0 values=1397,1330,1313,1394,1416
+lat write64 p50 us     read-ahead on  runs=5 median=1369.0 min=1307.0 max=1398.0 values=1307,1387,1331,1369,1398
+bench-readahead: 0 failed run(s); results in evidence/AUDIT.1/session4/readahead
+[exit 0]

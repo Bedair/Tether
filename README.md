@@ -49,15 +49,15 @@ itself a resource manager can stand in for any of them without kernel changes.
   `TimerTimeout()` or a signal gives `EINTR`. An unreachable peer gives `EHOSTDOWN`, and a stale handle
   gives `ENOTCONN`. A `reopen: stateless` export reopens itself after a reconnect. Heartbeats detect a
   silent link cut in 479.9-624.2 ms, and the first request after the link returns succeeds within 397.9 ms
-  (60 silent cuts in six recorded runs; limits 700 ms and 1 s; [benchmarks](docs/BENCHMARKS.md)).
+  (80 silent cuts in eight recorded runs; limits 700 ms and 1 s; [benchmarks](docs/BENCHMARKS.md)).
 - **Priority across nodes.** The client thread's QNX priority travels with the request, and the exporter
   serves the request at that priority, clamped per export. With CPU load on the exporting node, a
   priority-30 remote read had a median p50 of 4.2 ms (runs 4.2-4.4) with propagation and 20.0 ms
   (14.6-20.2) without it, p99 6.8 ms against 23.0 ms (5 alternated runs per mode, `evidence/AUDIT.2/`).
 - **Read-ahead for files.** A regular file opened read-only is read with positional requests, up to
   4 x 64 KiB ahead of the reader; devices, FIFOs and other servers never are, so no device data is taken
-  early (`tests/qnx/M9.2.sh`). Remote file reads went from 2.4 to 41.9 MiB/s with 4 KiB reads on QEMU
-  ([benchmarks](docs/BENCHMARKS.md)).
+  early (`tests/qnx/M9.2.sh`). Remote file reads went from 2.4 to 41.7-41.9 MiB/s with 4 KiB reads on QEMU
+  (medians of two sets of 5 alternated runs; [benchmarks](docs/BENCHMARKS.md)).
 - **Operable.** `tether status | ls | ping | keygen | fingerprint | check-policy | audit` on the node
   ([docs/CLI.md](docs/CLI.md)), plus `/net/<node>/.status` and a host dashboard
   (`tools/host/tether_dash.py`).
@@ -205,8 +205,9 @@ No mmap or shared memory across nodes, no interrupts, no forwarding of arbitrary
 real-time guarantee over the network, and no certification claims. Remote `select`/`poll`/`ionotify` work
 as a long-poll with documented limits.
 Regular files opened read-only are read ahead (up to 4 x 64 KiB); devices never are. On QEMU this raised
-reads of a remote file from 2.4 to 41.9 MiB/s with 4 KiB reads and from 20.2 to 41.1 MiB/s with 64 KiB
-reads (medians of 5 alternated runs, `evidence/M9.2-bench/`; `tetherd -R` turns it off). A single read
+reads of a remote file from 2.4 to 41.7-41.9 MiB/s with 4 KiB reads and from 20.2-20.7 to 41.1-42.3 MiB/s with
+64 KiB reads (medians of 5 alternated runs in each of two sets, `evidence/M9.2-bench/`,
+`evidence/AUDIT.1/session4/readahead/`; `tetherd -R` turns it off). A single read
 returns at most 64 KiB. Details are in [docs/LIMITATIONS.md](docs/LIMITATIONS.md) and
 [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
 

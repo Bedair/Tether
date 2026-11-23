@@ -1,0 +1,1 @@
+timeout-open: fd=-1 errno=260 (Connection timed out) elapsed_ms=2001.7

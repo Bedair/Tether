@@ -1,0 +1,24 @@
+
+$ tests/qnx/M3.4.sh
+node_setup: OK
+2026-11-23T00:36:41.331Z tetherd-exporter[9371677] info: exporter listening on 0.0.0.0:7755, 7 export(s), 1 peer(s)
+2026-11-23T00:36:42.071Z tetherd[10027037] info: /net/qnxqemu-b: link up to qnxqemu-b (192.168.122.147:7755, TLS 1.3, generation 1) in 10 ms
+PASS: ls of an exported folder equals ls on B
+PASS: ls -la of a sub-folder matches B (the parent '..' entry may differ: synthetic)
+PASS: cat
+PASS: head -c
+PASS: wc -c of a 4 MiB file
+PASS: grep
+PASS: od of /dev/zero
+PASS: cp of a 4 MiB file from B to A keeps the content (sha256)
+PASS: dd bs=512 reads the whole file
+PASS: dd bs=4096 reads the whole file
+PASS: dd bs=65536 reads the whole file
+PASS: dd writes 1 MiB to B (64 KiB writes)
+/net/qnxqemu-b/data/share/sub/nested.txt
+PASS: find walks the remote tree
+PASS: python3 open/read
+demo_sensor seq=1 temp_c=24.429 rate_hz=10
+PASS: the demo client (an ordinary program) reads the remote sensor
+== result: 0 failure(s)
+[exit 0]

@@ -1,0 +1,4 @@
+tether_up: stopped
+node B stopped
+stopped at 2026-11-23 01:28:53
+no qemu running

@@ -1,0 +1,1 @@
+rtt /net/qnxqemu-b/dev/demo_sensor n=200 open+read+close us: p50=4795 p99=7333 p99.9=8615 max=8615
